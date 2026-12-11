@@ -1923,20 +1923,28 @@
         writeSave();
       }
 
+      function getUnitMaxLevel(u) {
+        if (!u) return 4;
+        if (u.rarity === "mythic" || u.rarity === "godly" || u.rarity === "exclusive") return 6;
+        if (u.rarity === "epic" || u.rarity === "legendary") return 5;
+        return 4;
+      }
+
       function openInspector(t) {
         selectedTower = t;
         sellConfirmArmed = false;
         clearTimeout(sellConfirmTimer);
         const u = UNITS.find(x => x.id === t.unitId);
-        inspName.textContent = `${t.isShiny ? "✨ " : ""}${u.name} (Lv ${t.level})`;
+        const maxLv = getUnitMaxLevel(u);
+        inspName.textContent = `${t.isShiny ? "✨ " : ""}${u.name} (Lv ${t.level}/${maxLv})`;
         const upgCost = Math.floor(u.cost * 0.75 * t.level);
         const sellVal = Math.floor(t.spent * 0.75);
         const feats = getUnitFeatures(u).join(", ");
         inspStats.innerHTML = u.farm
-          ? `Income: +$${Math.floor(u.farm * (1 + (t.level - 1) * 0.6))}/wave`
+          ? `Income: +$${Math.floor((t.isShiny ? Math.round(u.farm * 1.25) : u.farm) * (1 + (t.level - 1) * 0.6))}/wave`
           : `DMG: ${Math.floor(t.dmg)} • RNG: ${Math.floor(t.range)}<br>Traits: ${feats}<br>Kills: ${t.kills}`;
-        btnUpgradeTower.textContent = t.level >= 3 ? "Max Level (E)" : `Upgrade $${upgCost} (E)`;
-        btnUpgradeTower.disabled = t.level >= 3 || battle.cash < upgCost;
+        btnUpgradeTower.textContent = t.level >= maxLv ? "Max Level (E)" : `Upgrade $${upgCost} (E)`;
+        btnUpgradeTower.disabled = t.level >= maxLv || battle.cash < upgCost;
         btnTargetMode.textContent = "Target: " + t.targetMode;
         btnSellTower.textContent = `Sell +$${sellVal} (XX)`;
         inspector.classList.remove("hidden");
@@ -2567,8 +2575,9 @@
       });
 
       btnUpgradeTower.addEventListener("click", () => {
-        if (!selectedTower || selectedTower.level >= 3) return;
+        if (!selectedTower) return;
         const u = UNITS.find(x => x.id === selectedTower.unitId);
+        if (selectedTower.level >= getUnitMaxLevel(u)) return;
         const cost = Math.floor(u.cost * 0.75 * selectedTower.level);
         if (battle.cash < cost) return;
         battle.cash -= cost; selectedTower.spent += cost; selectedTower.level++;
@@ -2710,7 +2719,9 @@
         }
         let maxed = 0;
         battle.towers.forEach(t => {
-          while (t.level < 3) {
+          const u = UNITS.find(x => x.id === t.unitId);
+          const maxLv = getUnitMaxLevel(u);
+          while (t.level < maxLv) {
             t.level++;
             t.dmg *= 1.45;
             t.range *= 1.08;
@@ -2720,7 +2731,7 @@
         });
         if (selectedTower) openInspector(selectedTower);
         updateBattleHUD();
-        showToast(maxed > 0 ? "⚡ All placed units upgraded to Lv 3!" : "All placed units are already Lv 3!");
+        showToast(maxed > 0 ? "⚡ All placed units upgraded to Max Level!" : "All placed units are already Max Level!");
       });
       document.getElementById("admSkipWave").addEventListener("click", () => {
         if (!adminUnlocked || !battle) return;
@@ -2773,8 +2784,9 @@
           selectedUnitId = null; selectedTower = null; sellConfirmArmed = false; inspector.classList.add("hidden"); renderDock(); return;
         }
         if ((e.key === "e" || e.key === "E") && selectedTower) {
+          const maxLv = getUnitMaxLevel(UNITS.find(x => x.id === selectedTower.unitId));
           if (!btnUpgradeTower.disabled) btnUpgradeTower.click();
-          else showToast(selectedTower.level >= 3 ? "Already Max Level!" : "Not enough cash to upgrade!");
+          else showToast(selectedTower.level >= maxLv ? "Already Max Level!" : "Not enough cash to upgrade!");
           return;
         }
         if ((e.key === "x" || e.key === "X") && selectedTower) {
