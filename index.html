@@ -431,9 +431,9 @@
     }
 
     /* Battle */
-    .battle-view { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-    .canvas-wrap { flex: 1; position: relative; overflow: hidden; background: #1e293b; }
-    #battleCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .battle-view { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+    .canvas-wrap { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #1e293b; }
+    #battleCanvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
 
     .ability-bar { position: absolute; bottom: 12px; left: 12px; display: flex; gap: 8px; z-index: 15; }
     .ability-btn {
@@ -2248,7 +2248,17 @@
       }
 
       function saveBattleState() {
-        save.battle = (!battle || battle.ended) ? null : battle;
+        if (!battle || battle.ended) {
+          save.battle = null;
+        } else {
+          save.battle = {
+            ...battle,
+            projectiles: [],
+            particles: [],
+            beams: [],
+            floatTexts: []
+          };
+        }
         writeSave();
       }
 
@@ -2386,8 +2396,9 @@
         updateBattleHUD();
       }
 
-      function spawnSparks(x, y, color, count = 7) {
-        for (let i = 0; i < count; i++) {
+      function spawnSparks(x, y, color, count = 5) {
+        if (battle.particles.length > 50) return;
+        for (let i = 0; i < Math.min(count, 5); i++) {
           const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
           const spd = 45 + Math.random() * 90;
           battle.particles.push({
@@ -2509,9 +2520,9 @@
                     if (w.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
                     if (w.stun) e.stunTimer = Math.max(e.stunTimer, w.stun);
                   }
-                  battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.14, isWave: true });
+                  if (battle.beams.length < 36) battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.14, isWave: true });
                 } else if (w.kind === "beam") {
-                  battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.13 });
+                  if (battle.beams.length < 36) battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.13 });
                   if (w.splash > 0) {
                     spawnSparks(target.x, target.y, w.color, 6);
                     for (const e of battle.enemies) {
@@ -2948,24 +2959,15 @@
           tScene.fog = new THREE.FogExp2(0x0b1120, 0.00055);
 
           tCamera = new THREE.PerspectiveCamera(45, battleW / battleH, 10, 3000);
-          tRenderer = new THREE.WebGLRenderer({ canvas: battle3DCanvas, antialias: true, powerPreference: "high-performance" });
-          tRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          tRenderer = new THREE.WebGLRenderer({ canvas: battle3DCanvas, antialias: false, powerPreference: "default" });
+          tRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
           tRenderer.setSize(battleW, battleH, false);
-          tRenderer.shadowMap.enabled = true;
-          tRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          tRenderer.shadowMap.enabled = false;
 
-          const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.85);
+          const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.95);
           tScene.add(hemi);
-          const dir = new THREE.DirectionalLight(0xffffff, 1.05);
+          const dir = new THREE.DirectionalLight(0xffffff, 0.95);
           dir.position.set(220, 460, 260);
-          dir.castShadow = true;
-          dir.shadow.mapSize.width = 1024;
-          dir.shadow.mapSize.height = 1024;
-          dir.shadow.camera.near = 50;
-          dir.shadow.camera.far = 1400;
-          const d = 550;
-          dir.shadow.camera.left = -d; dir.shadow.camera.right = d;
-          dir.shadow.camera.top = d; dir.shadow.camera.bottom = -d;
           tScene.add(dir);
 
           tWorldGroup = new THREE.Group();
@@ -3036,7 +3038,11 @@
         const mp = getActiveMap();
         if (tBuiltW === battleW && tBuiltH === battleH && tBuiltMapId === mp.id) return;
         tBuiltW = battleW; tBuiltH = battleH; tBuiltMapId = mp.id;
-        while (tStaticGroup.children.length) tStaticGroup.remove(tStaticGroup.children[0]);
+        while (tStaticGroup.children.length) {
+          const ch = tStaticGroup.children[0];
+          tStaticGroup.remove(ch);
+          ch.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) { if (Array.isArray(n.material)) n.material.forEach(m => m.dispose()); else n.material.dispose(); } });
+        }
 
         if (tScene) {
           tScene.background = new THREE.Color(mp.bgHex);
@@ -3393,100 +3399,125 @@
         return g;
       }
 
+      function getToiletAssetCache() {
+        if (window._tdToiletCache) return window._tdToiletCache;
+        const g = {
+          bowl: new THREE.CylinderGeometry(9.5, 6.5, 11, 10),
+          rim: new THREE.CylinderGeometry(6.8, 6.8, 1, 10),
+          tank: new THREE.BoxGeometry(14, 15, 7),
+          neck: new THREE.CylinderGeometry(3.2, 3.8, 6, 8),
+          head: new THREE.SphereGeometry(5.5, 10, 8),
+          helmet: new THREE.SphereGeometry(6.2, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.58),
+          hair: new THREE.SphereGeometry(5.7, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.48),
+          plate: new THREE.BoxGeometry(2, 9, 12),
+          shades: new THREE.BoxGeometry(9, 2.6, 2),
+          eye: new THREE.SphereGeometry(0.95, 6, 6),
+          gun: new THREE.CylinderGeometry(1.6, 1.6, 12, 6),
+          tip: new THREE.SphereGeometry(1.7, 6, 6),
+          warpRing: new THREE.TorusGeometry(13, 1.2, 6, 16),
+          visor: new THREE.BoxGeometry(8.5, 2.2, 2),
+          jetPack: new THREE.CylinderGeometry(2.5, 3, 12, 6),
+          jetFlame: new THREE.ConeGeometry(2.2, 6, 6),
+          arm: new THREE.BoxGeometry(4, 4, 14)
+        };
+        const m = {
+          rim: new THREE.MeshStandardMaterial({ color: 0x1e293b }),
+          skin: new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.65 }),
+          skinMut: new THREE.MeshStandardMaterial({ color: 0xd8b4fe, roughness: 0.65 }),
+          hairDark: new THREE.MeshStandardMaterial({ color: 0x27272a }),
+          hairGold: new THREE.MeshStandardMaterial({ color: 0xfbbf24 }),
+          armor: new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.35 }),
+          shades: new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.85 }),
+          eyeDark: new THREE.MeshBasicMaterial({ color: 0x090d16 }),
+          eyeGold: new THREE.MeshBasicMaterial({ color: 0xfef08a }),
+          eyeCyan: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
+          eyeRed: new THREE.MeshBasicMaterial({ color: 0xf43f5e }),
+          eyePurp: new THREE.MeshBasicMaterial({ color: 0xe879f9 }),
+          gun: new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8 }),
+          jet: new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 }),
+          arm: new THREE.MeshStandardMaterial({ color: 0x7e22ce, metalness: 0.5 }),
+          bowlDefault: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }),
+          bowlBoss: new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.25 }),
+          bowlMutant: new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.4 }),
+          bowlArmor: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4, metalness: 0.6 }),
+          bowlAstro: new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.3 }),
+          tankDefault: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 }),
+          tankBoss: new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.3 }),
+          tankArmor: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 }),
+          tankAstro: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 }),
+          tankGlasses: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35 })
+        };
+        Object.values(g).forEach(x => { x.userData.shared = true; });
+        Object.values(m).forEach(x => { x.userData.shared = true; });
+        window._tdToiletCache = { g, m };
+        return window._tdToiletCache;
+      }
+
       function buildToiletMesh3D(e) {
-        const g = new THREE.Group();
+        const { g: geo, m: mat } = getToiletAssetCache();
+        const grp = new THREE.Group();
         const s = Math.max(1.05, e.r / 10);
-        g.scale.set(s, s, s);
+        grp.scale.set(s, s, s);
 
-        const bowlColor = e.type === "gman_boss" ? 0xfef08a : e.type === "mutant_toilet" ? 0x4c1d95 : e.type === "armored_toilet" ? 0x475569 : e.type === "astro_toilet" ? 0x1e1b4b : 0xf8fafc;
-        const tankColor = e.type === "gman_boss" ? 0xfbbf24 : e.type === "armored_toilet" ? 0x334155 : e.type === "astro_toilet" ? 0x0f172a : e.type === "glasses_toilet" ? 0xcbd5e1 : 0xe2e8f0;
+        const bowlMat = e.type === "gman_boss" ? mat.bowlBoss : e.type === "mutant_toilet" ? mat.bowlMutant : e.type === "armored_toilet" ? mat.bowlArmor : e.type === "astro_toilet" ? mat.bowlAstro : mat.bowlDefault;
+        const tankMat = e.type === "gman_boss" ? mat.tankBoss : e.type === "armored_toilet" ? mat.tankArmor : e.type === "astro_toilet" ? mat.tankAstro : e.type === "glasses_toilet" ? mat.tankGlasses : mat.tankDefault;
+        const headMat = e.type === "mutant_toilet" ? mat.skinMut : mat.skin;
 
-        // Porcelain / Armored Bowl
-        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 6.5, 11, 14), new THREE.MeshStandardMaterial({ color: bowlColor, roughness: e.type === "armored_toilet" ? 0.4 : 0.25, metalness: e.type === "armored_toilet" ? 0.6 : 0.05 }));
-        bowl.position.set(0, 5.5, 2); bowl.castShadow = true;
-        const rim = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 1, 14), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-        rim.position.set(0, 11, 2);
-        const tank = new THREE.Mesh(new THREE.BoxGeometry(14, 15, 7), new THREE.MeshStandardMaterial({ color: tankColor, roughness: 0.35 }));
-        tank.position.set(0, 11.5, -7); tank.castShadow = true;
+        const bowl = new THREE.Mesh(geo.bowl, bowlMat); bowl.position.set(0, 5.5, 2);
+        const rim = new THREE.Mesh(geo.rim, mat.rim); rim.position.set(0, 11, 2);
+        const tank = new THREE.Mesh(geo.tank, tankMat); tank.position.set(0, 11.5, -7);
+        const neck = new THREE.Mesh(geo.neck, headMat); neck.position.set(0, 13, 2);
+        const head = new THREE.Mesh(geo.head, headMat); head.position.set(0, 18.5, 2);
+        grp.add(bowl, rim, tank, neck, head);
 
-        // Neck & Head popping out
-        const headMat = new THREE.MeshStandardMaterial({ color: e.type === "mutant_toilet" ? 0xd8b4fe : 0xfdba74, roughness: 0.65 });
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.8, 6, 10), headMat);
-        neck.position.set(0, 13, 2);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(5.5, 14, 12), headMat);
-        head.position.set(0, 18.5, 2); head.castShadow = true;
-
-        // Hair / Helmet / Crown
         if (e.type === "armored_toilet") {
-          const helmet = new THREE.Mesh(new THREE.SphereGeometry(6.2, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.3 }));
-          helmet.position.set(0, 18.8, 2);
-          const plateL = new THREE.Mesh(new THREE.BoxGeometry(2, 9, 12), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 })); plateL.position.set(-10.5, 6, 1);
-          const plateR = new THREE.Mesh(new THREE.BoxGeometry(2, 9, 12), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 })); plateR.position.set(10.5, 6, 1);
-          g.add(helmet, plateL, plateR);
+          const helmet = new THREE.Mesh(geo.helmet, mat.armor); helmet.position.set(0, 18.8, 2);
+          const pL = new THREE.Mesh(geo.plate, mat.armor); pL.position.set(-10.5, 6, 1);
+          const pR = new THREE.Mesh(geo.plate, mat.armor); pR.position.set(10.5, 6, 1);
+          grp.add(helmet, pL, pR);
         } else {
-          const hair = new THREE.Mesh(
-            new THREE.SphereGeometry(5.7, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.48),
-            new THREE.MeshStandardMaterial({ color: e.type === "gman_boss" ? 0xfbbf24 : 0x27272a })
-          );
+          const hair = new THREE.Mesh(geo.hair, e.type === "gman_boss" ? mat.hairGold : mat.hairDark);
           hair.position.set(0, 19.2, 2);
-          g.add(hair);
+          grp.add(hair);
         }
 
-        // Eyes / Sunglasses / Laser Eyes
         if (e.type === "glasses_toilet") {
-          const shades = new THREE.Mesh(new THREE.BoxGeometry(9, 2.6, 2), new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.85 }));
-          shades.position.set(0, 19, 6.8);
-          g.add(shades);
+          const shades = new THREE.Mesh(geo.shades, mat.shades); shades.position.set(0, 19, 6.8);
+          grp.add(shades);
         } else if (e.type === "gman_boss") {
-          // Glowing Laser Eyes + Quad Laser Cannons
-          const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-          const eL = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 8), eyeMat); eL.position.set(-2, 19, 7);
-          const eR = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 8), eyeMat); eR.position.set(2, 19, 7);
-          const gunMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8 });
+          const eL = new THREE.Mesh(geo.eye, mat.eyeGold); eL.position.set(-2, 19, 7);
+          const eR = new THREE.Mesh(geo.eye, mat.eyeGold); eR.position.set(2, 19, 7);
+          grp.add(eL, eR);
           for (const side of [-1, 1]) {
-            const g1 = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 12, 8), gunMat);
-            g1.rotation.x = Math.PI / 2; g1.position.set(side * 12, 9, 4);
-            const tip = new THREE.Mesh(new THREE.SphereGeometry(1.7, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-            tip.position.set(side * 12, 9, 10.5);
-            g.add(g1, tip);
+            const g1 = new THREE.Mesh(geo.gun, mat.gun); g1.rotation.x = Math.PI / 2; g1.position.set(side * 12, 9, 4);
+            const tip = new THREE.Mesh(geo.tip, mat.hairGold); tip.position.set(side * 12, 9, 10.5);
+            grp.add(g1, tip);
           }
-          g.add(eL, eR);
         } else if (e.type === "astro_toilet") {
-          // Glowing crimson warp ring + red visor eyes
-          const warpRing = new THREE.Mesh(new THREE.TorusGeometry(13, 1.2, 8, 24), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
-          warpRing.rotation.x = Math.PI / 2; warpRing.position.set(0, 6, 0);
-          const visor = new THREE.Mesh(new THREE.BoxGeometry(8.5, 2.2, 2), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
-          visor.position.set(0, 19, 6.8);
-          g.add(warpRing, visor);
+          const wr = new THREE.Mesh(geo.warpRing, mat.eyeRed); wr.rotation.x = Math.PI / 2; wr.position.set(0, 6, 0);
+          const vs = new THREE.Mesh(geo.visor, mat.eyeRed); vs.position.set(0, 19, 6.8);
+          grp.add(wr, vs);
         } else if (e.type === "jet_toilet") {
-          // Dual Jetpack Thrusters + Blue Exhaust Cones
-          const packMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 });
-          const pL = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 3, 12, 8), packMat); pL.position.set(-9, 11, -5);
-          const pR = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 3, 12, 8), packMat); pR.position.set(9, 11, -5);
-          const fL = new THREE.Mesh(new THREE.ConeGeometry(2.2, 6, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); fL.rotation.x = Math.PI; fL.position.set(-9, 3, -5);
-          const fR = new THREE.Mesh(new THREE.ConeGeometry(2.2, 6, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); fR.rotation.x = Math.PI; fR.position.set(9, 3, -5);
-          const eyeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-          const eL = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 8), eyeMat); eL.position.set(-2, 19, 6.8);
-          const eR = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 8), eyeMat); eR.position.set(2, 19, 6.8);
-          g.add(pL, pR, fL, fR, eL, eR);
+          const pL = new THREE.Mesh(geo.jetPack, mat.jet); pL.position.set(-9, 11, -5);
+          const pR = new THREE.Mesh(geo.jetPack, mat.jet); pR.position.set(9, 11, -5);
+          const fL = new THREE.Mesh(geo.jetFlame, mat.eyeCyan); fL.rotation.x = Math.PI; fL.position.set(-9, 3, -5);
+          const fR = new THREE.Mesh(geo.jetFlame, mat.eyeCyan); fR.rotation.x = Math.PI; fR.position.set(9, 3, -5);
+          const eL = new THREE.Mesh(geo.eye, mat.eyeCyan); eL.position.set(-2, 19, 6.8);
+          const eR = new THREE.Mesh(geo.eye, mat.eyeCyan); eR.position.set(2, 19, 6.8);
+          grp.add(pL, pR, fL, fR, eL, eR);
         } else if (e.type === "mutant_toilet") {
-          // Muscular Mechanical Arms + Purple Core
-          const armMat = new THREE.MeshStandardMaterial({ color: 0x7e22ce, metalness: 0.5 });
-          const aL = new THREE.Mesh(new THREE.BoxGeometry(4, 4, 14), armMat); aL.position.set(-11, 10, 5);
-          const aR = new THREE.Mesh(new THREE.BoxGeometry(4, 4, 14), armMat); aR.position.set(11, 10, 5);
-          const eyeMat = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
-          const eL = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 8), eyeMat); eL.position.set(-2, 19, 6.8);
-          const eR = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 8), eyeMat); eR.position.set(2, 19, 6.8);
-          g.add(aL, aR, eL, eR);
+          const aL = new THREE.Mesh(geo.arm, mat.arm); aL.position.set(-11, 10, 5);
+          const aR = new THREE.Mesh(geo.arm, mat.arm); aR.position.set(11, 10, 5);
+          const eL = new THREE.Mesh(geo.eye, mat.eyePurp); eL.position.set(-2, 19, 6.8);
+          const eR = new THREE.Mesh(geo.eye, mat.eyePurp); eR.position.set(2, 19, 6.8);
+          grp.add(aL, aR, eL, eR);
         } else {
-          const eyeMat = new THREE.MeshBasicMaterial({ color: 0x090d16 });
-          const eL = new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 8), eyeMat); eL.position.set(-2, 19, 6.8);
-          const eR = new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 8), eyeMat); eR.position.set(2, 19, 6.8);
-          g.add(eL, eR);
+          const eL = new THREE.Mesh(geo.eye, mat.eyeDark); eL.position.set(-2, 19, 6.8);
+          const eR = new THREE.Mesh(geo.eye, mat.eyeDark); eR.position.set(2, 19, 6.8);
+          grp.add(eL, eR);
         }
 
-        g.add(bowl, rim, tank, neck, head);
-        return g;
+        return grp;
       }
 
       function renderBattle3D() {
@@ -3530,11 +3561,22 @@
           }
         }
 
+        const disposeGroup3D = (obj) => {
+          obj.traverse(ch => {
+            if (ch.geometry && !ch.geometry.userData?.shared) ch.geometry.dispose();
+            if (ch.material) {
+              if (Array.isArray(ch.material)) ch.material.forEach(m => { if (!m.userData?.shared) m.dispose(); });
+              else if (!ch.material.userData?.shared) ch.material.dispose();
+            }
+          });
+        };
+
         // Sync Towers (rebuild mesh automatically when level upgrades!)
         const activeTowers = new Set(battle.towers);
         for (const [t, mesh] of tTowerMeshes.entries()) {
           if (!activeTowers.has(t) || mesh.userData.level !== t.level) {
             tWorldGroup.remove(mesh);
+            disposeGroup3D(mesh);
             tTowerMeshes.delete(t);
           }
         }
@@ -3558,7 +3600,7 @@
         // Sync Enemies
         const activeEnemies = new Set(battle.enemies);
         for (const [e, mesh] of tEnemyMeshes.entries()) {
-          if (!activeEnemies.has(e)) { tWorldGroup.remove(mesh); tEnemyMeshes.delete(e); }
+          if (!activeEnemies.has(e)) { tWorldGroup.remove(mesh); disposeGroup3D(mesh); tEnemyMeshes.delete(e); }
         }
         for (const e of battle.enemies) {
           let mesh = tEnemyMeshes.get(e);
@@ -3577,22 +3619,38 @@
           }
         }
 
-        // Sync Projectiles (distinct 3D shapes: wave rings, rockets, bolts)
+        // Shared lightweight Geometries & Materials (prevents Chrome GPU crashes)
+        if (!window._tdGeoCache) {
+          window._tdGeoCache = {
+            wave: new THREE.TorusGeometry(8, 1.8, 6, 12),
+            rocket: new THREE.CylinderGeometry(2.5, 3.5, 12, 6),
+            bolt: new THREE.SphereGeometry(4, 6, 6),
+            beam: new THREE.CylinderGeometry(2.0, 2.0, 1, 6),
+            part: new THREE.BoxGeometry(4, 4, 4)
+          };
+        }
+        const gc = window._tdGeoCache;
+
+        // Sync Projectiles
         const activeProjs = new Set(battle.projectiles);
         for (const [pr, mesh] of tProjMeshes.entries()) {
-          if (!activeProjs.has(pr)) { tWorldGroup.remove(mesh); tProjMeshes.delete(pr); }
+          if (!activeProjs.has(pr)) {
+            tWorldGroup.remove(mesh);
+            if (mesh.material) mesh.material.dispose();
+            tProjMeshes.delete(pr);
+          }
         }
         for (const pr of battle.projectiles) {
           let mesh = tProjMeshes.get(pr);
           if (!mesh) {
-            const pCol = new THREE.Color(pr.color);
+            const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(pr.color) });
             if (pr.kind === "wave") {
-              mesh = new THREE.Mesh(new THREE.TorusGeometry(8, 1.8, 8, 16), new THREE.MeshBasicMaterial({ color: pCol }));
+              mesh = new THREE.Mesh(gc.wave, mat);
             } else if (pr.kind === "rocket") {
-              mesh = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 3.5, 12, 8), new THREE.MeshBasicMaterial({ color: pCol }));
+              mesh = new THREE.Mesh(gc.rocket, mat);
               mesh.rotation.x = Math.PI / 2;
             } else {
-              mesh = new THREE.Mesh(new THREE.SphereGeometry(4, 8, 8), new THREE.MeshBasicMaterial({ color: pCol }));
+              mesh = new THREE.Mesh(gc.bolt, mat);
             }
             tWorldGroup.add(mesh);
             tProjMeshes.set(pr, mesh);
@@ -3601,10 +3659,14 @@
           mesh.position.set(wp.x, 15, wp.z);
         }
 
-        // Sync 3D Beams & Shockwaves
+        // Sync 3D Beams & Shockwaves (reuse unit cylinder scaled to length)
         const activeBeams = new Set(battle.beams || []);
         for (const [bm, mesh] of tBeamMeshes.entries()) {
-          if (!activeBeams.has(bm)) { tWorldGroup.remove(mesh); tBeamMeshes.delete(bm); }
+          if (!activeBeams.has(bm)) {
+            tWorldGroup.remove(mesh);
+            if (mesh.material) mesh.material.dispose();
+            tBeamMeshes.delete(bm);
+          }
         }
         for (const bm of (battle.beams || [])) {
           let mesh = tBeamMeshes.get(bm);
@@ -3612,9 +3674,10 @@
             const a = toWorld(bm.x1, bm.y1), b = toWorld(bm.x2, bm.y2);
             const len = Math.max(4, Math.hypot(b.x - a.x, b.z - a.z));
             mesh = new THREE.Mesh(
-              new THREE.CylinderGeometry(bm.isWave ? 3.2 : 1.8, bm.isWave ? 3.2 : 1.8, len, 6),
+              gc.beam,
               new THREE.MeshBasicMaterial({ color: new THREE.Color(bm.color), transparent: true, opacity: 0.85 })
             );
+            mesh.scale.set(bm.isWave ? 1.5 : 0.9, len, bm.isWave ? 1.5 : 0.9);
             mesh.position.set((a.x + b.x) / 2, 16, (a.z + b.z) / 2);
             mesh.rotation.z = Math.PI / 2;
             mesh.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
@@ -3627,13 +3690,17 @@
         // Sync Spark Particles
         const activeParts = new Set(battle.particles);
         for (const [pt, mesh] of tPartMeshes.entries()) {
-          if (!activeParts.has(pt)) { tWorldGroup.remove(mesh); tPartMeshes.delete(pt); }
+          if (!activeParts.has(pt)) {
+            tWorldGroup.remove(mesh);
+            if (mesh.material) mesh.material.dispose();
+            tPartMeshes.delete(pt);
+          }
         }
         for (const pt of battle.particles) {
           let mesh = tPartMeshes.get(pt);
           if (!mesh) {
             mesh = new THREE.Mesh(
-              new THREE.BoxGeometry(4, 4, 4),
+              gc.part,
               new THREE.MeshBasicMaterial({ color: new THREE.Color(pt.color), transparent: true })
             );
             tWorldGroup.add(mesh);
@@ -3999,6 +4066,10 @@
         document.getElementById("howToPlayModal").classList.remove("hidden");
       });
       window.addEventListener("resize", applyViewMode);
+      window.addEventListener("beforeunload", () => {
+        if (frameAnim) cancelAnimationFrame(frameAnim);
+        if (tRenderer) { tRenderer.dispose(); tRenderer.forceContextLoss(); }
+      });
       applyViewMode();
 
       document.getElementById("btnHelp").addEventListener("click", () => {
@@ -4207,7 +4278,7 @@
       function mainLoop(ts) {
         const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
         lastTs = ts;
-        drawLobbyBackground(dt);
+        if (!lobbyView.classList.contains("hidden")) drawLobbyBackground(dt);
         if (!battleView.classList.contains("hidden")) {
           if (use3D && keysDown.size > 0) {
             const panSpd = 380 * dt;
