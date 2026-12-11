@@ -590,7 +590,53 @@
       outline: none;
     }
 
-    .admin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .admin-terminal { max-width: 500px !important; }
+    .term-telemetry {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(3, 7, 10, 0.85);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 8px;
+      padding: 7px 8px;
+      margin-bottom: 10px;
+      font-size: 10px;
+      text-align: center;
+    }
+    .term-tel-val { font-size: 12px; font-weight: 800; color: #4ade80; }
+    .term-section-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin: 10px 0 6px;
+      border-left: 2px solid #22c55e;
+      padding-left: 6px;
+    }
+    .admin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .adm-tile {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .adm-tile:hover { background: rgba(34, 197, 94, 0.12); border-color: #4ade80; }
+    .adm-tile:active { transform: scale(0.97); }
+    .adm-tile.active-toggle { background: rgba(251, 191, 36, 0.16); border-color: #fbbf24; color: #fde047; }
+    .adm-tile.danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .adm-tile.danger:hover { background: rgba(239, 68, 68, 0.16); border-color: #ef4444; }
+    .adm-sub { font-size: 9px; color: #94a3b8; font-weight: 500; }
 
     .toast {
       position: fixed;
@@ -621,7 +667,7 @@
         <div class="stat-pill">🪙 <span id="lblCredits">350</span> Coins</div>
         <div class="stat-pill">💎 <span id="lblGems">50</span> Gems</div>
         <div class="stat-pill">♾️ Rank <span id="lblEndlessRank">0</span></div>
-        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/32</div>
+        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/38</div>
       </div>
 
       <div class="hud-stats hidden" id="battleStats">
@@ -753,7 +799,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div>
               <h2 style="margin:0;font-size:18px;">📖 Alliance Unit Index</h2>
-              <div style="font-size:12px;color:var(--muted);">All 32 units across Common to Exclusive. Hover any unit for stats, traits &amp; Exists count.</div>
+              <div style="font-size:12px;color:var(--muted);">All 38 units across Common to Exclusive. Hover any unit for stats, traits &amp; Exists count.</div>
             </div>
           </div>
           <div class="filter-row" id="indexFilters"></div>
@@ -815,20 +861,36 @@
         <div id="adminError" style="color:#fca5a5;font-size:11px;min-height:16px;"></div>
       </div>
       <div id="adminPanelView" class="hidden">
-        <div style="font-size:11px;color:#86efac;margin-bottom:8px;">&gt; CLEARANCE GRANTED — OVERRIDES ONLINE</div>
+        <div class="term-telemetry">
+          <div><div class="adm-sub">COINS</div><div class="term-tel-val" id="telCoins">0</div></div>
+          <div><div class="adm-sub">GEMS</div><div class="term-tel-val" id="telGems">0</div></div>
+          <div><div class="adm-sub">RANK</div><div class="term-tel-val" id="telRank">0</div></div>
+          <div><div class="adm-sub">WAVE</div><div class="term-tel-val" id="telWave">-</div></div>
+        </div>
+
+        <div class="term-section-lbl">Economy &amp; Roster</div>
         <div class="admin-grid">
-          <button class="btn primary" id="admCash">+5,000 Battle Cash</button>
-          <button class="btn amber" id="admCredits">+1,000 Coins</button>
-          <button class="btn gem" id="admGems">+100 Gems</button>
-          <button class="btn" id="admUnlockAll">Unlock All Units</button>
-          <button class="btn amber" id="admShinyAll">✨ Grant All Shiny</button>
-          <button class="btn" id="admShinyToggle">✨ Shiny Odds: 10%</button>
-          <button class="btn" id="admRankUp">+5 Endless Ranks</button>
-          <button class="btn" id="admSkipWave">Skip +1 Wave</button>
-          <button class="btn" id="admGodMode">God Mode (9999 HP)</button>
-          <button class="btn" id="admClearEnemies">Nuke Active Toilets</button>
-          <button class="btn" id="admSpawnBoss">Spawn Astro Boss</button>
-          <button class="btn danger" id="admResetSave">Wipe Local Save Data</button>
+          <button class="adm-tile" id="admCredits"><span>🪙 +1,000 Coins</span><span class="adm-sub">Add lobby currency</span></button>
+          <button class="adm-tile" id="admGems"><span>💎 +100 Gems</span><span class="adm-sub">Exclusive shop currency</span></button>
+          <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All 38 Units</span><span class="adm-sub">Populate full inventory</span></button>
+          <button class="adm-tile" id="admShinyAll"><span>✨ Grant All Shiny</span><span class="adm-sub">+1 Shiny of every unit</span></button>
+          <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 10%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
+          <button class="adm-tile" id="admRankUp"><span>♾️ +5 Endless Ranks</span><span class="adm-sub">Unlock slots &amp; abilities</span></button>
+        </div>
+
+        <div class="term-section-lbl">Battlefield Overrides</div>
+        <div class="admin-grid">
+          <button class="adm-tile" id="admCash"><span>💵 +5,000 Battle Cash</span><span class="adm-sub">Instant deployment funds</span></button>
+          <button class="adm-tile" id="admMaxAll"><span>⚡ Max All Units</span><span class="adm-sub">Upgrade placed units to Lv 3</span></button>
+          <button class="adm-tile" id="admSkipWave"><span>⏭ Skip +1 Wave</span><span class="adm-sub">Advance wave immediately</span></button>
+          <button class="adm-tile" id="admGodMode"><span>🛡️ God Mode (9999 HP)</span><span class="adm-sub">Fortify Alliance HQ</span></button>
+          <button class="adm-tile" id="admClearEnemies"><span>💥 Nuke Active Toilets</span><span class="adm-sub">Clear current threats</span></button>
+          <button class="adm-tile" id="admSpawnBoss"><span>👑 Spawn Astro Boss</span><span class="adm-sub">Deploy 5,000 HP test boss</span></button>
+        </div>
+
+        <div class="term-section-lbl">System</div>
+        <div class="admin-grid">
+          <button class="adm-tile danger" id="admResetSave" style="grid-column: span 2; text-align:center; align-items:center;"><span>⚠️ Wipe Local Save Data</span><span class="adm-sub">Reset all progress to defaults</span></button>
         </div>
       </div>
     </div>
@@ -900,7 +962,13 @@
         // EXCLUSIVE (3 — Gem Shop Limited Crates!)
         { id:"corrupted_cam", name:"Corrupted Cameraman", cat:"Exclusive", rarity:"exclusive", cost:720, dmg:135, range:195, rate:0.35, air:true, splash:55, aoe:true, slow:0.4, stun:0.5, farm:0, color:"#f472b6", head:"#fbcfe8", suit:"#500724", desc:"EXCLUSIVE: Void-glitch AOE slows & stuns." },
         { id:"astro_speaker", name:"Astro-Tech Speakerman", cat:"Exclusive", rarity:"exclusive", cost:1150, dmg:210, range:235, rate:0.28, air:true, splash:65, aoe:true, slow:0.45, stun:0, farm:0, color:"#f472b6", head:"#f9a8d4", suit:"#3b0764", desc:"EXCLUSIVE: Orbital warp-bass shreds air & ground." },
-        { id:"golden_tv_titan", name:"Golden Titan TV Man", cat:"Exclusive", rarity:"exclusive", cost:1950, dmg:420, range:245, rate:0.4, air:true, splash:85, aoe:true, slow:0.65, stun:1.1, farm:0, color:"#f472b6", head:"#fde047", suit:"#4a044e", titan:true, desc:"EXCLUSIVE: Radiant gold screen obliterates waves." }
+        { id:"golden_tv_titan", name:"Golden Titan TV Man", cat:"Exclusive", rarity:"exclusive", cost:1950, dmg:420, range:245, rate:0.4, air:true, splash:85, aoe:true, slow:0.65, stun:1.1, farm:0, color:"#f472b6", head:"#fde047", suit:"#4a044e", titan:true, desc:"EXCLUSIVE: Radiant gold screen obliterates waves." },
+        { id:"dj_speaker", name:"DJ Speakerman", cat:"Speaker", rarity:"uncommon", cost:175, dmg:18, range:135, rate:0.55, air:true, splash:0, aoe:true, slow:0.25, stun:0, buffRate:0.12, farm:0, color:"#fb7185", head:"#1e293b", suit:"#4c0519", desc:"AOE bass slows toilets & boosts nearby units +12%." },
+        { id:"spider_cam", name:"Spider Camera", cat:"Camera", rarity:"rare", cost:260, dmg:24, range:170, rate:0.22, air:true, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#0f172a", desc:"Agile 4-legged walker with rapid anti-air laser." },
+        { id:"laser_tv", name:"Laser TV Man", cat:"TV", rarity:"epic", cost:540, dmg:78, range:185, rate:0.6, air:true, splash:45, aoe:true, slow:0.35, stun:0.6, farm:0, color:"#c084fc", head:"#d8b4fe", suit:"#1e1b4b", desc:"Focused violet beam with AOE stun & splash." },
+        { id:"chief_clock", name:"Chief Clockman", cat:"Clock", rarity:"legendary", cost:980, dmg:165, range:205, rate:0.65, air:true, splash:55, aoe:true, slow:0.65, stun:1.1, farm:0, color:"#fbbf24", head:"#fde047", suit:"#451a03", desc:"Master chronomancer that freezes entire waves." },
+        { id:"upg_titan_tv", name:"Upgraded Titan TV Man", cat:"Titan", rarity:"mythic", cost:1580, dmg:290, range:230, rate:0.48, air:true, splash:75, aoe:true, slow:0.55, stun:1.0, farm:0, color:"#a855f7", head:"#e9d5ff", suit:"#2e1065", titan:true, desc:"Triple-screen overload & core blade devastation." },
+        { id:"astro_core", name:"Astro Mothership Core", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:520, range:270, rate:0.36, air:true, splash:95, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#f472b6", head:"#fbcfe8", suit:"#3b0764", titan:true, desc:"EXCLUSIVE: Orbital warp core vaporizes all threats." }
       ];
 
       const COIN_CRATES = [
@@ -1750,8 +1818,8 @@
             glasses_toilet: { hp: 115 * scale, spd: 65 * m.spdMult,  reward: 20, dmg: 10, air: false, color: "#94a3b8", r: 12 },
             armored_toilet: { hp: 250 * scale, spd: 40 * m.spdMult,  reward: 32, dmg: 18, air: false, color: "#64748b", r: 14 },
             mutant_toilet:  { hp: 540 * scale, spd: 32 * m.spdMult,  reward: 55, dmg: 25, air: false, color: "#a855f7", r: 16 },
-            jet_toilet:     { hp: 150 * scale, spd: 75 * m.spdMult,  reward: 28, dmg: 14, air: true,  color: "#38bdf8", r: 13 },
-            astro_toilet:   { hp: 200 * scale, spd: 112 * m.spdMult, reward: 38, dmg: 16, air: true,  color: "#f43f5e", r: 13 }
+            jet_toilet:     { hp: 150 * scale, spd: 75 * m.spdMult,  reward: 28, dmg: 14, air: false, color: "#38bdf8", r: 13 },
+            astro_toilet:   { hp: 200 * scale, spd: 105 * m.spdMult, reward: 38, dmg: 16, air: false, color: "#f43f5e", r: 13 }
           }[type];
           q.push({ type, ...stats, maxHp: stats.hp });
         }
@@ -1946,7 +2014,8 @@
 
               if (u.aoe) {
                 // Full-radius AOE pulse around unit
-                battle.particles.push({ x: t.x, y: t.y, r: t.range, life: 0.22, color: u.color, ring: true });
+                const rippleColor = (u.color === "#ef4444" || u.color === "#f87171" || u.color === "#f43f5e") ? "#7dd3fc" : u.color;
+                battle.particles.push({ x: t.x, y: t.y, r: t.range, life: 0.16, color: rippleColor, ring: true });
                 for (const e of candidates) {
                   e.hp -= t.dmg;
                   if (u.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
@@ -1997,7 +2066,7 @@
           if (e.hp <= 0) {
             battle.cash += e.reward;
             save.questProgress.kills++;
-            battle.particles.push({ x: e.x, y: e.y, r: e.r + 8, life: 0.22, color: "#fde047" });
+            battle.particles.push({ x: e.x, y: e.y, r: 5, life: 0.16, color: "#fde047" });
             battle.enemies.splice(i, 1);
           }
         }
@@ -2171,26 +2240,101 @@
       function drawToiletEnemy(e) {
         bCtx.save();
         bCtx.translate(e.x, e.y);
-        // Porcelain base + tank
-        bCtx.fillStyle = e.color;
+        const s = Math.max(1.15, e.r / 9.5);
+
+        // Drop shadow
+        bCtx.fillStyle = "rgba(0, 0, 0, 0.35)";
         bCtx.beginPath();
-        bCtx.arc(0, 2, e.r * 0.85, 0, Math.PI * 2);
+        bCtx.ellipse(0, 8 * s, 11 * s, 5 * s, 0, 0, Math.PI * 2);
         bCtx.fill();
-        bCtx.fillStyle = "#cbd5e1";
-        bCtx.fillRect(-e.r * 0.65, -e.r * 0.85, e.r * 1.3, e.r * 0.55);
-        // Head popping out
-        bCtx.fillStyle = "#fed7aa";
+
+        // Back Toilet Tank (Cistern) + Flush Handle
+        bCtx.fillStyle = e.type === "gman_boss" ? "#fbbf24" : e.type === "armored_toilet" ? "#64748b" : "#e2e8f0";
+        bCtx.strokeStyle = "#1e293b";
+        bCtx.lineWidth = 1.4;
         bCtx.beginPath();
-        bCtx.arc(0, -2, e.r * 0.45, 0, Math.PI * 2);
+        bCtx.roundRect(-8 * s, -12 * s, 16 * s, 10 * s, 2 * s);
         bCtx.fill();
-        if (e.stunTimer > 0) {
-          bCtx.strokeStyle = "#fde047"; bCtx.lineWidth = 2;
-          bCtx.beginPath(); bCtx.arc(0, 0, e.r + 3, 0, Math.PI * 2); bCtx.stroke();
+        bCtx.stroke();
+        // Flush handle
+        bCtx.fillStyle = "#94a3b8";
+        bCtx.fillRect(6 * s, -10 * s, 3.5 * s, 2 * s);
+
+        // Porcelain Toilet Bowl
+        bCtx.fillStyle = e.type === "mutant_toilet" ? "#d8b4fe" : e.type === "gman_boss" ? "#fef08a" : "#f8fafc";
+        bCtx.beginPath();
+        bCtx.ellipse(0, 2 * s, 10 * s, 7.5 * s, 0, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.stroke();
+
+        // Toilet Seat Rim (inner opening)
+        bCtx.fillStyle = "#334155";
+        bCtx.beginPath();
+        bCtx.ellipse(0, 1.5 * s, 6.8 * s, 4.8 * s, 0, 0, Math.PI * 2);
+        bCtx.fill();
+
+        // Astro ring / Jetpack wings
+        if (e.type === "astro_toilet") {
+          bCtx.strokeStyle = "#f43f5e";
+          bCtx.lineWidth = 2;
+          bCtx.beginPath();
+          bCtx.ellipse(0, 3 * s, 14 * s, 4 * s, 0, 0, Math.PI * 2);
+          bCtx.stroke();
+        } else if (e.type === "jet_toilet") {
+          bCtx.fillStyle = "#38bdf8";
+          bCtx.fillRect(-11 * s, -4 * s, 3 * s, 7 * s);
+          bCtx.fillRect(8 * s, -4 * s, 3 * s, 7 * s);
         }
-        const bw = e.r * 2.2;
-        bCtx.fillStyle = "rgba(0,0,0,0.65)"; bCtx.fillRect(-bw / 2, -e.r - 9, bw, 4);
+
+        // Neck & Head popping out of the bowl
+        bCtx.fillStyle = "#fdba74";
+        bCtx.fillRect(-2.5 * s, -3 * s, 5 * s, 5 * s);
+        bCtx.beginPath();
+        bCtx.arc(0, -5 * s, 5.2 * s, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.strokeStyle = "#7c2d12";
+        bCtx.lineWidth = 1;
+        bCtx.stroke();
+
+        // Hair / Crown
+        bCtx.fillStyle = e.type === "gman_boss" ? "#fbbf24" : "#27272a";
+        bCtx.beginPath();
+        bCtx.arc(0, -7.2 * s, 4.6 * s, Math.PI, Math.PI * 2);
+        bCtx.fill();
+
+        // Eyes or Sunglasses
+        if (e.type === "glasses_toilet" || e.type === "gman_boss") {
+          bCtx.fillStyle = "#090d16";
+          bCtx.fillRect(-4.2 * s, -6.4 * s, 3.6 * s, 2.2 * s);
+          bCtx.fillRect(0.6 * s, -6.4 * s, 3.6 * s, 2.2 * s);
+        } else {
+          bCtx.fillStyle = "#fff";
+          bCtx.beginPath();
+          bCtx.arc(-1.8 * s, -5.4 * s, 1.3 * s, 0, Math.PI * 2);
+          bCtx.arc(1.8 * s, -5.4 * s, 1.3 * s, 0, Math.PI * 2);
+          bCtx.fill();
+          bCtx.fillStyle = "#090d16";
+          bCtx.beginPath();
+          bCtx.arc(-1.8 * s, -5.4 * s, 0.6 * s, 0, Math.PI * 2);
+          bCtx.arc(1.8 * s, -5.4 * s, 0.6 * s, 0, Math.PI * 2);
+          bCtx.fill();
+        }
+
+        // Grinning mouth
+        bCtx.strokeStyle = "#090d16";
+        bCtx.lineWidth = 1.2;
+        bCtx.beginPath();
+        bCtx.arc(0, -3.5 * s, 2.2 * s, 0.1 * Math.PI, 0.9 * Math.PI);
+        bCtx.stroke();
+
+        if (e.stunTimer > 0) {
+          bCtx.fillStyle = "#fde047"; bCtx.font = "bold 11px sans-serif"; bCtx.textAlign = "center";
+          bCtx.fillText("⚡", 0, -16 * s);
+        }
+        const bw = 24 * s;
+        bCtx.fillStyle = "rgba(0,0,0,0.7)"; bCtx.fillRect(-bw / 2, -15 * s, bw, 4);
         bCtx.fillStyle = e.slowTimer > 0 ? "#38bdf8" : "#22c55e";
-        bCtx.fillRect(-bw / 2, -e.r - 9, bw * Math.max(0, e.hp / e.maxHp), 4);
+        bCtx.fillRect(-bw / 2, -15 * s, bw * Math.max(0, e.hp / e.maxHp), 4);
         bCtx.restore();
       }
 
@@ -2217,8 +2361,7 @@
         pts.forEach((p, idx) => idx === 0 ? bCtx.moveTo(p.x, p.y) : bCtx.lineTo(p.x, p.y));
         bCtx.stroke(); bCtx.setLineDash([]);
 
-        bCtx.strokeStyle = "rgba(168, 85, 247, 0.16)"; bCtx.lineWidth = 24;
-        bCtx.beginPath(); bCtx.moveTo(0, h * 0.48); bCtx.lineTo(w, h * 0.48); bCtx.stroke();
+
 
         drawSpawnAndBase(pts);
 
@@ -2412,8 +2555,17 @@
       // Classified Admin Terminal (0321)
       let adminUnlocked = false;
       const adminModal = document.getElementById("adminModal");
+      function refreshAdminTelemetry() {
+        const tc = document.getElementById("telCoins");
+        if (!tc) return;
+        tc.textContent = save.credits.toLocaleString();
+        document.getElementById("telGems").textContent = save.gems.toLocaleString();
+        document.getElementById("telRank").textContent = save.endlessRank;
+        document.getElementById("telWave").textContent = battle && !battleView.classList.contains("hidden") ? battle.wave : "-";
+      }
       document.getElementById("btnOpenAdmin").addEventListener("click", () => {
         document.getElementById("adminError").textContent = "";
+        refreshAdminTelemetry();
         adminModal.classList.remove("hidden");
       });
       document.getElementById("btnCloseAdmin").addEventListener("click", () => adminModal.classList.add("hidden"));
@@ -2451,7 +2603,7 @@
         UNITS.forEach(u => { if (!save.unitCounts[u.id]) save.unitCounts[u.id] = 1; });
         writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
         if (battle) renderDock();
-        showToast("All 32 Units Unlocked!");
+        showToast("All 38 Units Unlocked!");
       });
       document.getElementById("admShinyAll").addEventListener("click", () => {
         if (!adminUnlocked) return;
@@ -2460,13 +2612,14 @@
         UNITS.forEach(u => { save.shinyCounts[u.id] = (save.shinyCounts[u.id] || 0) + 1; });
         writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
         if (battle) renderDock();
-        showToast("✨ Granted 1 Shiny copy of all 32 Units!");
+        showToast("✨ Granted 1 Shiny copy of all 38 Units!");
       });
       document.getElementById("admShinyToggle").addEventListener("click", e => {
         if (!adminUnlocked) return;
         adminForceShiny = !adminForceShiny;
-        e.target.textContent = adminForceShiny ? "✨ Shiny Odds: 100%" : "✨ Shiny Odds: 10%";
-        e.target.classList.toggle("active-toggle", adminForceShiny);
+        const btn = document.getElementById("admShinyToggle");
+        btn.querySelector("span").textContent = adminForceShiny ? "🎲 Shiny Odds: 100%" : "🎲 Shiny Odds: 10%";
+        btn.classList.toggle("active-toggle", adminForceShiny);
         showToast(adminForceShiny ? "✨ Guaranteed Shiny Rolls ON!" : "Shiny Rolls reset to 10%");
       });
       document.getElementById("admRankUp").addEventListener("click", () => {
@@ -2474,6 +2627,26 @@
         save.endlessRank += 5; writeSave(); renderLobbyStats(); renderModeCards(); renderInventory();
         if (battle) { renderDock(); updateBattleHUD(); }
         showToast(`Endless Rank: ${save.endlessRank}`);
+      });
+      document.getElementById("admMaxAll").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        if (!battle || battle.towers.length === 0) {
+          showToast("Deploy units in battle first!");
+          return;
+        }
+        let maxed = 0;
+        battle.towers.forEach(t => {
+          while (t.level < 3) {
+            t.level++;
+            t.dmg *= 1.45;
+            t.range *= 1.08;
+            t.rate *= 0.88;
+            maxed++;
+          }
+        });
+        if (selectedTower) openInspector(selectedTower);
+        updateBattleHUD();
+        showToast(maxed > 0 ? "⚡ All placed units upgraded to Lv 3!" : "All placed units are already Lv 3!");
       });
       document.getElementById("admSkipWave").addEventListener("click", () => {
         if (!adminUnlocked || !battle) return;
