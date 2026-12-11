@@ -1596,11 +1596,21 @@
         const cap = getMaxSlots();
         if (!save.unitCounts) save.unitCounts = {};
         if (!save.shinyCounts) save.shinyCounts = {};
+        if (Object.keys(save.unitCounts).length === 0 && Array.isArray(save.unlocked)) {
+          save.unlocked.forEach(id => { save.unitCounts[id] = 1; });
+        }
         save.loadout = save.loadout.filter(entry => {
           const p = parseLoadoutEntry(entry);
           if (!p) return false;
           return p.isShiny ? (save.shinyCounts[p.unitId] || 0) > 0 : (save.unitCounts[p.unitId] || 0) > 0;
         }).slice(0, cap);
+        if (save.loadout.length === 0) {
+          const avail = [
+            ...Object.keys(save.shinyCounts).filter(k => save.shinyCounts[k] > 0).map(k => "shiny:" + k),
+            ...Object.keys(save.unitCounts).filter(k => save.unitCounts[k] > 0)
+          ];
+          save.loadout = (avail.length ? avail : UNITS.filter(u => u.starter).map(u => u.id)).slice(0, cap);
+        }
 
         document.getElementById("lblLoadoutCount").textContent = save.loadout.length;
         document.getElementById("lblLoadoutCap").textContent = cap;
@@ -2128,11 +2138,27 @@
 
       function renderDock() {
         const cap = getMaxSlots();
-        const equipped = save.loadout.slice(0, cap).map(entry => {
+        if (!Array.isArray(save.loadout) || save.loadout.length === 0) {
+          const avail = [
+            ...Object.keys(save.shinyCounts || {}).filter(k => save.shinyCounts[k] > 0).map(k => "shiny:" + k),
+            ...Object.keys(save.unitCounts || {}).filter(k => save.unitCounts[k] > 0),
+            ...(Array.isArray(save.unlocked) ? save.unlocked : [])
+          ];
+          const unique = [...new Set(avail)];
+          save.loadout = (unique.length ? unique : UNITS.filter(u => u.starter).map(u => u.id)).slice(0, cap);
+          writeSave();
+        }
+        let equipped = save.loadout.slice(0, cap).map(entry => {
           const p = parseLoadoutEntry(entry);
           const u = p ? UNITS.find(x => x.id === p.unitId) : null;
           return u ? { entry, u, isShiny: p.isShiny } : null;
         }).filter(Boolean);
+        if (equipped.length === 0) {
+          const starters = UNITS.filter(u => u.starter).slice(0, cap);
+          save.loadout = starters.map(u => u.id);
+          equipped = starters.map(u => ({ entry: u.id, u, isShiny: false }));
+          writeSave();
+        }
         const du = document.getElementById("dockUnits");
         du.innerHTML = equipped.map(({ entry, u, isShiny }, idx) => {
           const cant = battle && battle.cash < u.cost;
