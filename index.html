@@ -1035,7 +1035,7 @@
         medium:     { id:"medium",     name:"Medium",     waves:25, startCash:650,  hp:100, hpMult:1.25, spdMult:1.08, rewardCoins:220, rewardGems:40, desc:"25 Waves • +40 💎" },
         hard:       { id:"hard",       name:"Hard",       waves:30, startCash:600,  hp:80,  hpMult:1.6,  spdMult:1.18, rewardCoins:320, rewardGems:65, desc:"30 Waves • +65 💎" },
         impossible: { id:"impossible", name:"Impossible", waves:35, startCash:550,  hp:40,  hpMult:2.35, spdMult:1.3,  rewardCoins:550, rewardGems:100, desc:"35 Waves • +100 💎" },
-        endless:    { id:"endless",    name:"Endless",    waves:9999, startCash:700, hp:100, hpMult:2.3, spdMult:1.25, rewardCoins:0, rewardGems:0, desc:"2x+ Harder • Wave-scaled 🪙 & 💎" }
+        endless:    { id:"endless",    name:"Endless",    waves:9999, startCash:550, hp:75,  hpMult:3.4, spdMult:1.38, rewardCoins:0, rewardGems:0, desc:"Brutal Scaling • Wave-scaled 🪙 & 💎" }
       };
 
       const QUEST_TEMPLATES = [
@@ -1190,7 +1190,6 @@
         if (u.splash > 0) feats.push(`Splash (${u.splash}px)`);
         if (u.slow > 0) feats.push(`Slowing (${Math.round(u.slow * 100)}%)`);
         if (u.stun > 0) feats.push(`Stunning (${u.stun}s)`);
-        if (u.air) feats.push("Anti-Air");
         if (u.buffRate) feats.push(`Rate Buff (+${Math.round(u.buffRate * 100)}%)`);
         return feats.length ? feats : ["Single Target"];
       }
@@ -1836,8 +1835,9 @@
 
       function buildWaveQueue(waveNum) {
         const m = MODES[battle.modeId];
-        const perWave = battle.modeId === "endless" ? 0.42 : 0.24;
-        const scale = (1 + waveNum * perWave) * m.hpMult;
+        const scale = battle.modeId === "endless"
+          ? (1 + waveNum * 0.55 + Math.pow(Math.max(0, waveNum - 10), 1.45) * 0.14) * m.hpMult
+          : (1 + waveNum * 0.24) * m.hpMult;
         const count = Math.min(24, 5 + Math.floor(waveNum * 0.45));
         const q = [];
         for (let i = 0; i < count; i++) {
@@ -1860,7 +1860,7 @@
           q.push({ type, ...stats, maxHp: stats.hp });
         }
         if (waveNum % 5 === 0) {
-          const bossHp = 1300 * scale;
+          const bossHp = (battle.modeId === "endless" ? 1850 : 1300) * scale;
           q.push({ type: "gman_boss", hp: bossHp, maxHp: bossHp, spd: 26 * m.spdMult, reward: 190, dmg: 45, air: false, color: "#fbbf24", r: 22 });
         }
         return q;
@@ -2735,8 +2735,10 @@
       });
       document.getElementById("admSkipWave").addEventListener("click", () => {
         if (!adminUnlocked || !battle) return;
+        battle.enemies = [];
+        battle.spawnQueue = [];
         startNextWave(true);
-        showToast("Wave Skipped!");
+        showToast("Admin: Wave cleared & skipped!");
       });
       document.getElementById("admGodMode").addEventListener("click", () => {
         if (!adminUnlocked || !battle) return;
