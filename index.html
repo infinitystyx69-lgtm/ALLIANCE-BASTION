@@ -684,6 +684,7 @@
           <button class="btn" id="btnAutoSkip">Auto: OFF</button>
           <button class="btn" id="btnBackLobby">Base</button>
         </div>
+        <button class="btn" id="btnHelp" title="How to Play">📖 GUIDE</button>
         <button class="btn" id="btnMute" title="Toggle Sound">🔊</button>
         <button class="btn" id="btnOpenAdmin" title="System Console" style="opacity:0.65;font-family:monospace;letter-spacing:0.05em;">⌘ SYS</button>
       </div>
@@ -875,6 +876,7 @@
           <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All 38 Units</span><span class="adm-sub">Populate full inventory</span></button>
           <button class="adm-tile" id="admShinyAll"><span>✨ Grant All Shiny</span><span class="adm-sub">+1 Shiny of every unit</span></button>
           <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 10%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
+          <button class="adm-tile" id="admLuckToggle"><span>🍀 Roll Luck: Normal</span><span class="adm-sub">Boost rare/mythic/godly odds</span></button>
           <button class="adm-tile" id="admRankUp"><span>♾️ +5 Endless Ranks</span><span class="adm-sub">Unlock slots &amp; abilities</span></button>
         </div>
 
@@ -893,6 +895,31 @@
           <button class="adm-tile danger" id="admResetSave" style="grid-column: span 2; text-align:center; align-items:center;"><span>⚠️ Wipe Local Save Data</span><span class="adm-sub">Reset all progress to defaults</span></button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- How to Play Modal (Auto-shown for new players) -->
+  <div class="modal-backdrop hidden" id="howToPlayModal">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:#7dd3fc;">Welcome to ALLIANCE BASTION</h3>
+        <button class="btn" id="btnCloseHelp" style="padding:3px 8px;">✕</button>
+      </div>
+      <div style="font-size:12px;color:#cbd5e1;line-height:1.5;display:flex;flex-direction:column;gap:8px;">
+        <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
+          <strong style="color:#fde047;">1. Summon &amp; Equip Loadout</strong><br>
+          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect 38 Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
+        </div>
+        <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
+          <strong style="color:#4ade80;">2. Deploy &amp; Keyboard Controls</strong><br>
+          Click a hotbar unit (or press <strong>1–7</strong>) and click off the road to place it. Your cursor returns to idle after placing. Click a placed unit and press <strong>E</strong> to upgrade or <strong>X</strong> twice to sell.
+        </div>
+        <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
+          <strong style="color:#c084fc;">3. Farms, Quests &amp; Endless Ranks</strong><br>
+          Place <strong>Farms</strong> for cash every wave, use <strong>1x–3x Speed</strong> &amp; <strong>Auto-Skip</strong>, complete <strong>Quests</strong> for Gems, and climb <strong>Endless Ranks</strong> (5, 10, 15, 20) for extra slots &amp; abilities!
+        </div>
+      </div>
+      <button class="btn primary" id="btnStartPlaying" style="width:100%;justify-content:center;margin-top:12px;padding:10px;font-size:13px;">Got It — Let's Play!</button>
     </div>
   </div>
 
@@ -975,17 +1002,17 @@
         {
           id: "basic", name: "Alliance Supply", icon: "📦", cost: 100,
           desc: "Standard Camera & Speaker reinforcements.",
-          odds: { common: 45, uncommon: 30, rare: 15, epic: 7, legendary: 2.5, mythic: 0.4, godly: 0.1 }
+          odds: { common: 62, uncommon: 25, rare: 9, epic: 3, legendary: 0.85, mythic: 0.13, godly: 0.02 }
         },
         {
           id: "tech", name: "TV & Clock Crate", icon: "📺", cost: 260,
           desc: "Boosted Rare, Epic & Legendary Titan odds.",
-          odds: { common: 15, uncommon: 28, rare: 30, epic: 18, legendary: 7, mythic: 1.7, godly: 0.3 }
+          odds: { common: 35, uncommon: 34, rare: 20, epic: 8, legendary: 2.5, mythic: 0.45, godly: 0.05 }
         },
         {
           id: "titan", name: "Titan Core Crate", icon: "⚡", cost: 600,
-          desc: "High Legendary, Mythic & Godly drop rates.",
-          odds: { common: 0, uncommon: 10, rare: 25, epic: 35, legendary: 20, mythic: 8, godly: 2 }
+          desc: "High-tier crate for Rare+ and Titan units.",
+          odds: { common: 0, uncommon: 28, rare: 38, epic: 24, legendary: 8, mythic: 1.7, godly: 0.3 }
         }
       ];
 
@@ -993,12 +1020,12 @@
         {
           id: "glitch_limited", name: "Corrupted Limited Crate", icon: "🔮", cost: 50,
           desc: "Limited Gem Crate with Exclusive units!",
-          odds: { epic: 45, legendary: 30, mythic: 10, exclusive: 15 }
+          odds: { epic: 58, legendary: 29, mythic: 8, exclusive: 5 }
         },
         {
           id: "astro_limited", name: "Titan Vault (Limited)", icon: "👑", cost: 100,
           desc: "High-tier Limited Crate for Exclusives & Godlies!",
-          odds: { legendary: 35, mythic: 25, godly: 10, exclusive: 30 }
+          odds: { legendary: 46, mythic: 30, godly: 12, exclusive: 12 }
         }
       ];
 
@@ -1008,7 +1035,7 @@
         medium:     { id:"medium",     name:"Medium",     waves:25, startCash:650,  hp:100, hpMult:1.25, spdMult:1.08, rewardCoins:220, rewardGems:40, desc:"25 Waves • +40 💎" },
         hard:       { id:"hard",       name:"Hard",       waves:30, startCash:600,  hp:80,  hpMult:1.6,  spdMult:1.18, rewardCoins:320, rewardGems:65, desc:"30 Waves • +65 💎" },
         impossible: { id:"impossible", name:"Impossible", waves:35, startCash:550,  hp:40,  hpMult:2.35, spdMult:1.3,  rewardCoins:550, rewardGems:100, desc:"35 Waves • +100 💎" },
-        endless:    { id:"endless",    name:"Endless",    waves:9999, startCash:750, hp:100, hpMult:1.1, spdMult:1.05, rewardCoins:0, rewardGems:0, desc:"Infinite • Wave-scaled 🪙 & 💎" }
+        endless:    { id:"endless",    name:"Endless",    waves:9999, startCash:700, hp:100, hpMult:2.3, spdMult:1.25, rewardCoins:0, rewardGems:0, desc:"2x+ Harder • Wave-scaled 🪙 & 💎" }
       };
 
       const QUEST_TEMPLATES = [
@@ -1064,6 +1091,7 @@
           endlessRank: 0,
           questProgress: { kills: 0, waves: 0, placed: 0, wins: 0 },
           claimedQuests: {},
+          seenTutorial: false,
           battle: null
         };
       }
@@ -1094,6 +1122,7 @@
       }
 
       let adminForceShiny = false;
+      let adminLuckBoost = false;
       const SHINY_CHANCE = 0.10;
 
       function parseLoadoutEntry(entry) {
@@ -1275,10 +1304,18 @@
       }
 
       function rollRarity(odds) {
-        const roll = Math.random() * 100;
-        let acc = 0;
+        const boosted = {};
+        let total = 0;
+        const mults = { common: 0.2, uncommon: 0.4, rare: 0.8, epic: 2.5, legendary: 8, mythic: 20, godly: 35, exclusive: 15 };
         for (const [r, pct] of Object.entries(odds)) {
-          acc += pct;
+          const w = adminLuckBoost ? pct * (mults[r] || 1) : pct;
+          boosted[r] = w;
+          total += w;
+        }
+        const roll = Math.random() * total;
+        let acc = 0;
+        for (const [r, w] of Object.entries(boosted)) {
+          acc += w;
           if (roll <= acc) return r;
         }
         return Object.keys(odds)[0];
@@ -1302,9 +1339,7 @@
         const rarity = rollRarity(crate.odds);
         let pool = UNITS.filter(u => u.rarity === rarity);
         if (pool.length === 0) pool = UNITS;
-        const unowned = pool.filter(u => !save.unlocked.includes(u.id));
-        const pickPool = unowned.length > 0 ? unowned : pool;
-        const pick = pickPool[Math.floor(Math.random() * pickPool.length)];
+        const pick = pool[Math.floor(Math.random() * pool.length)];
 
         const RARITY_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "mythic", "godly", "exclusive"];
         const tierSel = document.getElementById(isGem ? "autoSellTierGem" : "autoSellTierCoin").value;
@@ -1801,7 +1836,8 @@
 
       function buildWaveQueue(waveNum) {
         const m = MODES[battle.modeId];
-        const scale = (1 + waveNum * 0.24) * m.hpMult;
+        const perWave = battle.modeId === "endless" ? 0.42 : 0.24;
+        const scale = (1 + waveNum * perWave) * m.hpMult;
         const count = 6 + Math.floor(waveNum * 1.9);
         const q = [];
         for (let i = 0; i < count; i++) {
@@ -1895,7 +1931,7 @@
         const sorted = [...battle.enemies].sort((a, b) => (b.wp - a.wp) || (b.x - a.x));
         const targets = sorted.slice(0, 3);
         targets.forEach(e => {
-          battle.particles.push({ x: e.x, y: e.y, r: 24, life: 0.35, color: "#38bdf8" });
+          spawnSparks(e.x, e.y, "#38bdf8", 7);
           e.x = pts[0].x; e.y = pts[0].y; e.wp = 1;
           battle.floatTexts.push({ x: e.x, y: e.y - 16, text: "FLUSHED!", life: 1.0, color: "#38bdf8" });
         });
@@ -1911,13 +1947,28 @@
         const smiteDmg = 650 + battle.wave * 95;
         targets.forEach(e => {
           e.hp -= smiteDmg;
-          battle.particles.push({ x: e.x, y: e.y, r: 34, life: 0.4, color: "#fde047" });
+          spawnSparks(e.x, e.y, "#fde047", 10);
           battle.floatTexts.push({ x: e.x, y: e.y - 18, text: `⚡-${smiteDmg}`, life: 1.1, color: "#fde047" });
         });
         battle.smiteCd = 35;
         AudioSys.beep(780, 0.22, "sawtooth", 0.10);
         showToast("Orbital Smite deployed!");
         updateBattleHUD();
+      }
+
+      function spawnSparks(x, y, color, count = 7) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+          const spd = 45 + Math.random() * 90;
+          battle.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2.2 + Math.random() * 1.8,
+            life: 0.22 + Math.random() * 0.12,
+            color
+          });
+        }
       }
 
       function updateBattle(dt) {
@@ -1960,14 +2011,14 @@
             e.y = battleH * 0.48 + Math.sin(e.x * 0.02) * 18;
             if (e.x >= pts[pts.length - 1].x) {
               battle.hp -= e.dmg;
-              battle.particles.push({ x: e.x, y: e.y, r: 22, life: 0.25, color: "#ef4444" });
+              spawnSparks(e.x, e.y, "#ef4444", 6);
               battle.enemies.splice(i, 1);
             }
           } else {
             const target = pts[e.wp];
             if (!target) {
               battle.hp -= e.dmg;
-              battle.particles.push({ x: e.x, y: e.y, r: 22, life: 0.25, color: "#ef4444" });
+              spawnSparks(e.x, e.y, "#ef4444", 6);
               battle.enemies.splice(i, 1);
               continue;
             }
@@ -2014,8 +2065,7 @@
 
               if (u.aoe) {
                 // Full-radius AOE pulse around unit
-                const rippleColor = (u.color === "#ef4444" || u.color === "#f87171" || u.color === "#f43f5e") ? "#7dd3fc" : u.color;
-                battle.particles.push({ x: t.x, y: t.y, r: t.range, life: 0.16, color: rippleColor, ring: true });
+
                 for (const e of candidates) {
                   e.hp -= t.dmg;
                   if (u.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
@@ -2041,7 +2091,7 @@
           const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
           if (d <= p.spd * simDt) {
             if (p.splash > 0) {
-              battle.particles.push({ x: tx, y: ty, r: p.splash, life: 0.24, color: p.color });
+              spawnSparks(tx, ty, p.color, 8);
               for (const e of battle.enemies) {
                 if (Math.hypot(e.x - tx, e.y - ty) <= p.splash) {
                   e.hp -= p.dmg;
@@ -2066,14 +2116,17 @@
           if (e.hp <= 0) {
             battle.cash += e.reward;
             save.questProgress.kills++;
-            battle.particles.push({ x: e.x, y: e.y, r: 5, life: 0.16, color: "#fde047" });
+
             battle.enemies.splice(i, 1);
           }
         }
 
         for (let i = battle.particles.length - 1; i >= 0; i--) {
-          battle.particles[i].life -= simDt;
-          if (battle.particles[i].life <= 0) battle.particles.splice(i, 1);
+          const pt = battle.particles[i];
+          if (pt.vx) pt.x += pt.vx * simDt;
+          if (pt.vy) pt.y += pt.vy * simDt;
+          pt.life -= simDt;
+          if (pt.life <= 0) battle.particles.splice(i, 1);
         }
         for (let i = battle.floatTexts.length - 1; i >= 0; i--) {
           const ft = battle.floatTexts[i];
@@ -2275,11 +2328,9 @@
 
         // Astro ring / Jetpack wings
         if (e.type === "astro_toilet") {
-          bCtx.strokeStyle = "#f43f5e";
-          bCtx.lineWidth = 2;
-          bCtx.beginPath();
-          bCtx.ellipse(0, 3 * s, 14 * s, 4 * s, 0, 0, Math.PI * 2);
-          bCtx.stroke();
+          bCtx.fillStyle = "#f43f5e";
+          bCtx.fillRect(-13 * s, -2 * s, 4 * s, 6 * s);
+          bCtx.fillRect(9 * s, -2 * s, 4 * s, 6 * s);
         } else if (e.type === "jet_toilet") {
           bCtx.fillStyle = "#38bdf8";
           bCtx.fillRect(-11 * s, -4 * s, 3 * s, 7 * s);
@@ -2399,13 +2450,8 @@
         for (const pt of battle.particles) {
           bCtx.save();
           bCtx.globalAlpha = Math.max(0, pt.life * 2.5);
-          if (pt.ring) {
-            bCtx.strokeStyle = pt.color; bCtx.lineWidth = 3;
-            bCtx.beginPath(); bCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); bCtx.stroke();
-          } else {
-            bCtx.fillStyle = pt.color;
-            bCtx.beginPath(); bCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); bCtx.fill();
-          }
+          bCtx.fillStyle = pt.color;
+          bCtx.beginPath(); bCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); bCtx.fill();
           bCtx.restore();
         }
         for (const ft of battle.floatTexts) {
@@ -2538,6 +2584,19 @@
         renderDock(); updateBattleHUD();
       });
 
+      function closeHowToPlay() {
+        document.getElementById("howToPlayModal").classList.add("hidden");
+        if (!save.seenTutorial) {
+          save.seenTutorial = true;
+          writeSave();
+        }
+      }
+      document.getElementById("btnHelp").addEventListener("click", () => {
+        document.getElementById("howToPlayModal").classList.remove("hidden");
+      });
+      document.getElementById("btnCloseHelp").addEventListener("click", closeHowToPlay);
+      document.getElementById("btnStartPlaying").addEventListener("click", closeHowToPlay);
+
       btnMute.addEventListener("click", () => {
         AudioSys.init(); AudioSys.muted = !AudioSys.muted;
         btnMute.textContent = AudioSys.muted ? "🔇" : "🔊";
@@ -2621,6 +2680,14 @@
         btn.querySelector("span").textContent = adminForceShiny ? "🎲 Shiny Odds: 100%" : "🎲 Shiny Odds: 10%";
         btn.classList.toggle("active-toggle", adminForceShiny);
         showToast(adminForceShiny ? "✨ Guaranteed Shiny Rolls ON!" : "Shiny Rolls reset to 10%");
+      });
+      document.getElementById("admLuckToggle").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        adminLuckBoost = !adminLuckBoost;
+        const btn = document.getElementById("admLuckToggle");
+        btn.querySelector("span").textContent = adminLuckBoost ? "🍀 Roll Luck: 10x BOOST" : "🍀 Roll Luck: Normal";
+        btn.classList.toggle("active-toggle", adminLuckBoost);
+        showToast(adminLuckBoost ? "🍀 Admin Roll Luck Boost ON!" : "Roll Luck reset to Normal");
       });
       document.getElementById("admRankUp").addEventListener("click", () => {
         if (!adminUnlocked) return;
@@ -2734,6 +2801,9 @@
         renderQuests();
         renderInventory();
         renderIndex();
+        if (!save.seenTutorial) {
+          document.getElementById("howToPlayModal").classList.remove("hidden");
+        }
         if (frameAnim) cancelAnimationFrame(frameAnim);
         frameAnim = requestAnimationFrame(mainLoop);
       };
