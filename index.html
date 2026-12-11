@@ -1838,7 +1838,7 @@
         const m = MODES[battle.modeId];
         const perWave = battle.modeId === "endless" ? 0.42 : 0.24;
         const scale = (1 + waveNum * perWave) * m.hpMult;
-        const count = 6 + Math.floor(waveNum * 1.9);
+        const count = Math.min(24, 5 + Math.floor(waveNum * 0.45));
         const q = [];
         for (let i = 0; i < count; i++) {
           let type = "skibidi";
@@ -1880,6 +1880,22 @@
         battle.cash += waveCash;
       }
 
+      function grantEndlessWaveReward(silent = false) {
+        if (battle.modeId !== "endless" || battle.wave <= 0) return;
+        const waveCoins = 20 + battle.wave * 6;
+        const waveGems = Math.min(100, 10 + Math.floor(battle.wave / 2) * 5);
+        save.credits += waveCoins;
+        save.gems += waveGems;
+        battle.endlessCoins = (battle.endlessCoins || 0) + waveCoins;
+        battle.endlessGems = (battle.endlessGems || 0) + waveGems;
+        if (battle.wave > save.endlessRank) {
+          save.endlessRank = battle.wave;
+          if (!silent) showToast(`Rank ${save.endlessRank}! +${waveCoins} 🪙, +${waveGems} 💎`);
+        } else if (!silent) {
+          showToast(`Wave ${battle.wave} cleared! +${waveCoins} 🪙, +${waveGems} 💎`);
+        }
+      }
+
       function startNextWave(fromSkip = false) {
         if (!battle || battle.ended) return;
         const m = MODES[battle.modeId];
@@ -1889,6 +1905,7 @@
         if (fromSkip && battle.wave > 0) {
           payoutWaveIncome();
           save.questProgress.waves++;
+          grantEndlessWaveReward(true);
         }
         battle.wave++;
         battle.waveActive = true;
@@ -1986,11 +2003,11 @@
             if (battle.spawnTimer <= 0) {
               const next = battle.spawnQueue.shift();
               battle.enemies.push({ ...next, x: pts[0].x, y: pts[0].y, wp: 1, slowTimer: 0, stunTimer: 0 });
-              battle.spawnTimer = Math.max(0.25, 0.70 - battle.wave * 0.012);
+              battle.spawnTimer = Math.max(0.12, 0.44 - battle.wave * 0.008);
             }
           }
-          // Working Auto-Skip during active wave once wave's initial spawns finish (or after 12s)
-          if (battle.autoSkip && battle.spawnQueue.length === 0 && battle.waveTime > 6) {
+          // Auto-Skip triggers promptly once spawns finish (min 3s) or after 5.5s
+          if (battle.autoSkip && ((battle.spawnQueue.length === 0 && battle.waveTime >= 3.0) || battle.waveTime >= 5.5)) {
             const m = MODES[battle.modeId];
             if (battle.modeId === "endless" || battle.wave < m.waves) {
               startNextWave(true);
@@ -2140,20 +2157,7 @@
           save.questProgress.waves++;
           payoutWaveIncome();
 
-          if (battle.modeId === "endless") {
-            const waveCoins = 20 + battle.wave * 6;
-            const waveGems = Math.min(100, 10 + Math.floor(battle.wave / 2) * 5);
-            save.credits += waveCoins;
-            save.gems += waveGems;
-            battle.endlessCoins = (battle.endlessCoins || 0) + waveCoins;
-            battle.endlessGems = (battle.endlessGems || 0) + waveGems;
-            if (battle.wave > save.endlessRank) {
-              save.endlessRank = battle.wave;
-              showToast(`Rank ${save.endlessRank}! +${waveCoins} 🪙, +${waveGems} 💎`);
-            } else {
-              showToast(`Wave ${battle.wave} cleared! +${waveCoins} 🪙, +${waveGems} 💎`);
-            }
-          }
+          grantEndlessWaveReward(false);
 
           const m = MODES[battle.modeId];
           if (battle.modeId !== "endless" && battle.wave >= m.waves) {
@@ -2169,7 +2173,7 @@
             document.getElementById("resultModal").classList.remove("hidden");
           } else {
             saveBattleState();
-            battle.autoTimer = 0.8;
+            battle.autoTimer = 0.25;
           }
           renderDock();
         }
@@ -2499,6 +2503,9 @@
       btnAutoSkip.addEventListener("click", () => {
         if (!battle) return;
         battle.autoSkip = !battle.autoSkip;
+        if (battle.autoSkip && !battle.waveActive && !battle.ended) {
+          startNextWave(false);
+        }
         updateBattleHUD();
       });
       document.getElementById("btnBackLobby").addEventListener("click", () => {
