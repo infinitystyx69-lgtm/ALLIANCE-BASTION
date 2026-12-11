@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALLIANCE BASTION — Skibidi Toilet Tower Defense</title>
+  <style>
+    :root {
+      --bg: #090b14;
+      --panel: #121726;
+      --panel-2: #192036;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --olive: #84cc16;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --red: #ef4444;
+      --purple: #a855f7;
+      --cyan: #22d3ee;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .hidden { display: none !important; }
+
+    .app {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 52px;
+      background: rgba(12, 16, 28, 0.95);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      color: #e9d5ff;
+      text-transform: uppercase;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: #26314d; }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; border-color: #7dd3fc; }
+    .btn.amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; border-color: #fbbf24; }
+    .btn.gem { background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; border-color: #f0abfc; }
+    .btn.danger { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .btn.active-toggle { background: rgba(132, 204, 22, 0.22); border-color: #84cc16; color: #bef264; }
+
+    /* Lobby */
+    .lobby-view {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #lobbyCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+    .lobby-overlay {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      pointer-events: none;
+      overflow-y: auto;
+    }
+
+    .lobby-overlay > * { pointer-events: auto; }
+
+    .lobby-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      background: rgba(12, 16, 28, 0.88);
+      backdrop-filter: blur(8px);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active { background: #1e293b; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+
+    .lobby-panel {
+      background: rgba(13, 17, 30, 0.91);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      max-width: 1040px;
+      width: 100%;
+      margin: 10px auto;
+      max-height: calc(100dvh - 140px);
+      overflow-y: auto;
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mode-card {
+      background: var(--panel-2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .mode-card:hover { border-color: #64748b; transform: translateY(-2px); }
+    .mode-card.selected { border-color: var(--sky); background: rgba(56, 189, 248, 0.14); }
+    .mode-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .mode-meta { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+    /* Crates & Hover Odds */
+    .crate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .crate-card {
+      position: relative;
+      background: var(--panel-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .crate-card:hover { border-color: var(--amber); transform: translateY(-2px); }
+    .crate-card.gem-crate:hover { border-color: #e879f9; }
+
+    .crate-info-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: help;
+    }
+
+    .crate-tooltip {
+      position: absolute;
+      top: 34px;
+      right: 8px;
+      width: 185px;
+      background: rgba(9, 13, 22, 0.97);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      text-align: left;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-4px);
+      transition: opacity 0.15s, transform 0.15s;
+      z-index: 25;
+    }
+
+    .crate-info-badge:hover + .crate-tooltip,
+    .crate-card:hover .crate-tooltip { opacity: 1; transform: translateY(0); }
+
+    .summon-results { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+
+    .unit-chip {
+      background: var(--panel-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-width: 150px;
+      text-align: left;
+      font-size: 11px;
+    }
+
+    /* Rarity Colors */
+    .rarity-common { color: #cbd5e1; }
+    .rarity-uncommon { color: #4ade80; }
+    .rarity-rare { color: #38bdf8; }
+    .rarity-epic { color: #c084fc; }
+    .rarity-legendary { color: #fbbf24; }
+    .rarity-mythic { color: #fb7185; }
+    .rarity-godly { color: #22d3ee; text-shadow: 0 0 8px rgba(34,211,238,0.45); }
+    .rarity-exclusive { color: #f472b6; text-shadow: 0 0 8px rgba(244,114,182,0.55); }
+
+    /* Inventory & Loadout */
+    .loadout-bar {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .loadout-slots { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+
+    .slot-box {
+      min-width: 112px;
+      height: 46px;
+      border-radius: 8px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.35);
+      background: rgba(26, 35, 51, 0.7);
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .slot-box.filled { border-style: solid; border-color: var(--sky); background: rgba(56, 189, 248, 0.14); }
+
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    .cat-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cat-pill.active { background: rgba(56, 189, 248, 0.22); border-color: var(--sky); color: #7dd3fc; }
+
+    .armory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+    }
+
+    .armory-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      position: relative;
+    }
+
+    .armory-card.equipped { border-color: var(--sky); background: rgba(56, 189, 248, 0.1); }
+    .armory-card.locked { opacity: 0.45; filter: grayscale(0.7); }
+
+    .trait-row { display: flex; gap: 4px; flex-wrap: wrap; margin: 2px 0; }
+    .trait-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      text-transform: uppercase;
+    }
+
+    /* Quests */
+    .quest-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .quest-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rank-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .milestone-pill {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .milestone-pill.unlocked {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--sky);
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    /* Battle */
+    .battle-view { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+    .canvas-wrap { flex: 1; position: relative; overflow: hidden; background: #1e293b; }
+    #battleCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    .ability-bar { position: absolute; bottom: 12px; left: 12px; display: flex; gap: 8px; z-index: 15; }
+    .ability-btn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid var(--sky);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ability-btn.smite { border-color: var(--amber); color: #fde047; }
+    .ability-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .unit-dock {
+      height: 84px;
+      background: rgba(12, 16, 28, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      gap: 8px;
+      z-index: 20;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+
+    .deploy-btn {
+      min-width: 118px;
+      height: 62px;
+      background: var(--panel-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 9px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      flex-shrink: 0;
+      text-align: left;
+      position: relative;
+    }
+
+    .deploy-btn.selected { border-color: var(--sky); background: rgba(56, 189, 248, 0.18); }
+    .deploy-btn.cant-afford { opacity: 0.45; }
+    .slot-num { position: absolute; top: 4px; right: 6px; font-size: 10px; color: var(--muted); font-weight: 800; }
+
+    /* Global Floating Unit Hover Tooltip */
+    .unit-hover-tip {
+      position: fixed;
+      z-index: 80;
+      width: 230px;
+      background: rgba(9, 13, 24, 0.97);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11px;
+      pointer-events: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+      line-height: 1.4;
+    }
+
+    /* Inspector */
+    .inspector {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 248px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      z-index: 25;
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+
+    /* Modals & Classified Admin Terminal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.6);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .admin-terminal {
+      background: linear-gradient(180deg, #060b0f 0%, #091218 100%) !important;
+      border: 1px solid rgba(34, 197, 94, 0.4) !important;
+      box-shadow: 0 0 40px rgba(16, 185, 129, 0.14), inset 0 0 24px rgba(0, 0, 0, 0.7) !important;
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #d1fae5;
+    }
+
+    .term-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(34, 197, 94, 0.28);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .term-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      letter-spacing: 0.08em;
+    }
+
+    .term-badge.cleared {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+
+    .input-row { display: flex; gap: 8px; margin: 10px 0; }
+
+    .term-input {
+      flex: 1;
+      background: #03070a;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #4ade80;
+      font-family: inherit;
+      font-size: 14px;
+      letter-spacing: 0.28em;
+      text-align: center;
+      outline: none;
+    }
+
+    .admin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+
+    .toast {
+      position: fixed;
+      bottom: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--sky);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 90;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span>ALLIANCE BASTION</span>
+        <span class="brand-tag" id="headerContext">LOBBY</span>
+      </div>
+
+      <div class="hud-stats" id="lobbyStats">
+        <div class="stat-pill">🪙 <span id="lblCredits">350</span> Coins</div>
+        <div class="stat-pill">💎 <span id="lblGems">50</span> Gems</div>
+        <div class="stat-pill">♾️ Rank <span id="lblEndlessRank">0</span></div>
+        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/32</div>
+      </div>
+
+      <div class="hud-stats hidden" id="battleStats">
+        <div class="stat-pill">💵 $<span id="lblCash">650</span></div>
+        <div class="stat-pill">❤️ <span id="lblHP">100</span></div>
+        <div class="stat-pill">🌊 Wave <span id="lblWave">0</span><span id="lblMaxWave">/20</span></div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-stats hidden" id="battleControls">
+          <button class="btn primary" id="btnNextWave">▶ Wave</button>
+          <button class="btn amber hidden" id="btnSkipWaveNow">⏭ Skip</button>
+          <button class="btn" id="btnSpeed">1x</button>
+          <button class="btn" id="btnAutoSkip">Auto: OFF</button>
+          <button class="btn" id="btnBackLobby">Base</button>
+        </div>
+        <button class="btn" id="btnMute" title="Toggle Sound">🔊</button>
+        <button class="btn" id="btnOpenAdmin" title="System Console" style="opacity:0.65;font-family:monospace;letter-spacing:0.05em;">⌘ SYS</button>
+      </div>
+    </div>
+
+    <!-- LOBBY -->
+    <div class="lobby-view" id="lobbyView">
+      <canvas id="lobbyCanvas"></canvas>
+      <div class="lobby-overlay">
+        <div class="lobby-nav">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="deploy">⚔️ Deploy &amp; Modes</button>
+            <button class="tab-btn" data-tab="summon">📦 Coin Crates</button>
+            <button class="tab-btn" data-tab="shop">💎 Gem Shop (Exclusives)</button>
+            <button class="tab-btn" data-tab="quests">📜 Quests</button>
+            <button class="tab-btn" data-tab="inventory">🎒 Inventory</button>
+            <button class="tab-btn" data-tab="index">📖 Unit Index</button>
+          </div>
+          <button class="btn primary hidden" id="btnResumeSaved">▶ Resume Saved Battle</button>
+        </div>
+
+        <!-- Deploy Tab -->
+        <div class="lobby-panel" id="tabDeploy">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Alliance Operations</h2>
+              <div style="font-size:12px;color:var(--muted);">Equip up to <span id="lblMaxSlots">5</span> Alliance units in Inventory. Defeat Skibidi Toilets &amp; earn Endless Ranks!</div>
+            </div>
+            <button class="btn primary" id="btnLaunchBattle" style="padding:10px 18px;font-size:14px;">Deploy to Battlefield →</button>
+          </div>
+          <div class="mode-cards" id="modeCards"></div>
+          <div class="rank-strip" id="rankMilestones"></div>
+        </div>
+
+        <!-- Coin Crates Tab -->
+        <div class="lobby-panel hidden" id="tabSummon">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Alliance Supply Crates (Coins)</h2>
+              <div style="font-size:12px;color:var(--muted);">Hover over any crate's <strong>?</strong> badge to inspect rarity odds. Pulled units stack in your Inventory!</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px;">
+              <label style="color:var(--muted);font-weight:700;">Auto-Sell:</label>
+              <select id="autoSellTierCoin" class="btn" style="padding:4px 8px;">
+                <option value="off">Off</option>
+                <option value="common">Common</option>
+                <option value="uncommon">Up to Uncommon</option>
+                <option value="rare">Up to Rare</option>
+                <option value="epic">Up to Epic</option>
+                <option value="legendary">Up to Legendary</option>
+                <option value="mythic">Up to Mythic</option>
+              </select>
+              <select id="autoSellCurrCoin" class="btn" style="padding:4px 8px;">
+                <option value="coins">For 🪙 Coins</option>
+                <option value="gems">For 💎 Gems</option>
+              </select>
+            </div>
+          </div>
+          <div class="crate-grid" id="crateGrid"></div>
+          <div class="summon-results" id="summonResults"></div>
+        </div>
+
+        <!-- Gem Shop Tab (Limited Exclusive Crates) -->
+        <div class="lobby-panel hidden" id="tabShop">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="margin:0;font-size:18px;">💎 Limited Gem Shop — Exclusive Crates</h2>
+              <div style="font-size:12px;color:var(--muted);">Spend Gems earned from Quests &amp; Wins (10–100 💎) for Limited Crates with <strong>Exclusive</strong> units!</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px;">
+              <label style="color:var(--muted);font-weight:700;">Auto-Sell:</label>
+              <select id="autoSellTierGem" class="btn" style="padding:4px 8px;">
+                <option value="off">Off</option>
+                <option value="common">Common</option>
+                <option value="uncommon">Up to Uncommon</option>
+                <option value="rare">Up to Rare</option>
+                <option value="epic">Up to Epic</option>
+                <option value="legendary">Up to Legendary</option>
+                <option value="mythic">Up to Mythic</option>
+              </select>
+              <select id="autoSellCurrGem" class="btn" style="padding:4px 8px;">
+                <option value="coins">For 🪙 Coins</option>
+                <option value="gems">For 💎 Gems</option>
+              </select>
+            </div>
+          </div>
+          <div class="crate-grid" id="gemCrateGrid"></div>
+          <div class="summon-results" id="gemSummonResults"></div>
+        </div>
+
+        <!-- Quests Tab -->
+        <div class="lobby-panel hidden" id="tabQuests">
+          <h2 style="margin:0;font-size:18px;">📜 Alliance Quests (Earn 10–100 💎 Gems)</h2>
+          <div style="font-size:12px;color:var(--muted);">Complete objectives in battle to claim Gems for the Limited Exclusive Shop.</div>
+          <div class="quest-list" id="questList"></div>
+        </div>
+
+        <!-- Inventory Tab (Owned Multiples, Equip, Sell for Coins/Gems) -->
+        <div class="lobby-panel hidden" id="tabInventory">
+          <div class="loadout-bar">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:13px;">Active Hotbar Loadout (<span id="lblLoadoutCount">5</span>/<span id="lblLoadoutCap">5</span> Slots)</strong>
+              <span style="font-size:11px;color:var(--muted);">Equip owned units or sell duplicates for Coins or Gems.</span>
+            </div>
+            <div class="loadout-slots" id="loadoutSlots"></div>
+          </div>
+          <div class="filter-row" id="inventoryFilters"></div>
+          <div class="armory-grid" id="inventoryGrid"></div>
+        </div>
+
+        <!-- Unit Index Tab (Full 32-Unit Encyclopedia) -->
+        <div class="lobby-panel hidden" id="tabIndex">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0;font-size:18px;">📖 Alliance Unit Index</h2>
+              <div style="font-size:12px;color:var(--muted);">All 32 units across Common to Exclusive. Hover any unit for stats, traits &amp; Exists count.</div>
+            </div>
+          </div>
+          <div class="filter-row" id="indexFilters"></div>
+          <div class="armory-grid" id="indexGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BATTLE -->
+    <div class="battle-view hidden" id="battleView">
+      <div class="canvas-wrap" id="battleWrap">
+        <canvas id="battleCanvas"></canvas>
+
+        <div class="ability-bar" id="abilityBar">
+          <button class="ability-btn hidden" id="btnAbilityEmergency">🚽 Emergency Pushback (3)</button>
+          <button class="ability-btn smite hidden" id="btnAbilitySmite">⚡ Smite</button>
+        </div>
+
+        <div class="inspector hidden" id="inspector">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong id="inspName">Unit</strong>
+            <button class="btn" id="btnCloseInsp" style="padding:2px 7px;">✕</button>
+          </div>
+          <div id="inspStats" style="color:var(--muted);line-height:1.45;margin-bottom:8px;"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn primary" id="btnUpgradeTower" style="flex:1;">Upgrade</button>
+            <button class="btn" id="btnTargetMode">Target: First</button>
+            <button class="btn danger" id="btnSellTower">Sell</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="unit-dock" id="dockUnits"></div>
+    </div>
+  </div>
+
+  <!-- Unit Hover Tooltip -->
+  <div class="unit-hover-tip hidden" id="unitHoverTip"></div>
+
+  <!-- Classified Admin Modal -->
+  <div class="modal-backdrop hidden" id="adminModal">
+    <div class="modal-card admin-terminal">
+      <div class="term-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:#4ade80;font-weight:900;font-size:13px;">ROOT // OVERRIDE</span>
+          <span class="term-badge" id="adminStatusBadge">LOCKED</span>
+        </div>
+        <button class="btn" id="btnCloseAdmin" style="padding:3px 8px;">✕</button>
+      </div>
+      <div id="adminLockView">
+        <div style="font-size:11px;color:#94a3b8;line-height:1.5;margin-bottom:8px;">
+          &gt; SECURE COMMAND CONSOLE<br>
+          &gt; ENTER CLEARANCE PIN TO PROCEED
+        </div>
+        <div class="input-row">
+          <input type="password" class="term-input" id="adminCodeInput" placeholder="••••" maxlength="10" autocomplete="off" />
+          <button class="btn primary" id="btnUnlockAdmin">AUTH</button>
+        </div>
+        <div id="adminError" style="color:#fca5a5;font-size:11px;min-height:16px;"></div>
+      </div>
+      <div id="adminPanelView" class="hidden">
+        <div style="font-size:11px;color:#86efac;margin-bottom:8px;">&gt; CLEARANCE GRANTED — OVERRIDES ONLINE</div>
+        <div class="admin-grid">
+          <button class="btn primary" id="admCash">+5,000 Battle Cash</button>
+          <button class="btn amber" id="admCredits">+1,000 Coins</button>
+          <button class="btn gem" id="admGems">+100 Gems</button>
+          <button class="btn" id="admUnlockAll">Unlock All Units</button>
+          <button class="btn" id="admRankUp">+5 Endless Ranks</button>
+          <button class="btn" id="admSkipWave">Skip +1 Wave</button>
+          <button class="btn" id="admGodMode">God Mode (9999 HP)</button>
+          <button class="btn" id="admClearEnemies">Nuke Active Toilets</button>
+          <button class="btn" id="admSpawnBoss">Spawn Astro Boss</button>
+          <button class="btn danger" id="admResetSave">Wipe Local Save Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div class="modal-backdrop hidden" id="resultModal">
+    <div class="modal-card" style="text-align:center;">
+      <h3 id="resTitle">Operation Complete</h3>
+      <p id="resDesc" style="font-size:13px;color:var(--muted);margin:8px 0 14px;"></p>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button class="btn primary" id="btnResRetry">Play Again</button>
+        <button class="btn" id="btnResLobby">Return to Base</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. 32 SKIBIDI ALLIANCE UNITS (ALL 8 RARITIES + 3 FARMS)
+      // =========================================================
+      const UNITS = [
+        // COMMON (5)
+        { id:"cameraman", name:"Cameraman", cat:"Camera", rarity:"common", cost:80, dmg:14, range:115, rate:0.45, air:false, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#cbd5e1", head:"#e2e8f0", suit:"#1e293b", starter:true, desc:"Frontline Alliance scout with rapid pulse blaster." },
+        { id:"speakerman", name:"Speakerman", cat:"Speaker", rarity:"common", cost:110, dmg:16, range:105, rate:0.55, air:false, splash:0, aoe:true, slow:0, stun:0, farm:0, color:"#f87171", head:"#334155", suit:"#1e293b", starter:true, desc:"Emits 360° AOE bass shockwaves." },
+        { id:"plunger_cam", name:"Plunger Cameraman", cat:"Camera", rarity:"common", cost:130, dmg:24, range:90, rate:0.42, air:false, splash:0, aoe:false, slow:0, stun:0.35, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#0f172a", starter:true, desc:"Melee plunger strike stuns toilets briefly." },
+        { id:"cam_turret", name:"Camera Sentry", cat:"Camera", rarity:"common", cost:150, dmg:18, range:155, rate:0.35, air:true, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#94a3b8", head:"#cbd5e1", suit:"#334155", starter:true, desc:"Automated anti-air & ground sentry." },
+        { id:"cam_hq_farm", name:"Camera HQ Farm", cat:"Farm", rarity:"common", cost:250, dmg:0, range:65, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:125, color:"#eab308", head:"#fde047", suit:"#334155", starter:true, desc:"FARM: Generates +$125 per wave." },
+
+        // UNCOMMON (5)
+        { id:"tv_man", name:"TV Man", cat:"TV", rarity:"uncommon", cost:190, dmg:22, range:130, rate:0.75, air:false, splash:0, aoe:true, slow:0.35, stun:0.4, farm:0, color:"#c084fc", head:"#a855f7", suit:"#1e1b4b", starter:true, desc:"Purple screen AOE slows & stuns toilets." },
+        { id:"knife_speaker", name:"Dark Speakerman", cat:"Speaker", rarity:"uncommon", cost:180, dmg:32, range:105, rate:0.38, air:false, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#ef4444", head:"#1e293b", suit:"#090d16", desc:"Dual-blade & sonic burst specialist." },
+        { id:"laser_cam", name:"Laser Cameraman", cat:"Camera", rarity:"uncommon", cost:210, dmg:26, range:150, rate:0.4, air:true, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#1e293b", desc:"High-precision laser hits ground & air." },
+        { id:"clockman", name:"Clockman", cat:"Clock", rarity:"uncommon", cost:220, dmg:20, range:140, rate:0.65, air:true, splash:35, aoe:false, slow:0.5, stun:0, farm:0, color:"#fbbf24", head:"#fde047", suit:"#451a03", desc:"Time-warp blast heavily slows toilets." },
+        { id:"speaker_van", name:"Speaker Concert", cat:"Farm", rarity:"uncommon", cost:520, dmg:0, range:75, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:275, color:"#f97316", head:"#fb923c", suit:"#431407", desc:"FARM: Generates +$275 per wave." },
+
+        // RARE (5)
+        { id:"large_cam", name:"Large Cameraman", cat:"Camera", rarity:"rare", cost:290, dmg:52, range:135, rate:0.85, air:false, splash:38, aoe:false, slow:0, stun:0, farm:0, color:"#60a5fa", head:"#e2e8f0", suit:"#1e293b", desc:"Rocket launcher deals heavy Splash damage." },
+        { id:"large_speaker", name:"Large Speakerman", cat:"Speaker", rarity:"rare", cost:310, dmg:42, range:130, rate:0.7, air:true, splash:0, aoe:true, slow:0.25, stun:0, farm:0, color:"#f43f5e", head:"#475569", suit:"#1e293b", desc:"Massive AOE sonic boom slows crowds." },
+        { id:"tv_woman", name:"TV Woman", cat:"TV", rarity:"rare", cost:350, dmg:46, range:160, rate:0.65, air:true, splash:40, aoe:false, slow:0, stun:0.75, farm:0, color:"#e879f9", head:"#d946ef", suit:"#3b0764", desc:"Hypnotic beam stuns ground & flying toilets." },
+        { id:"speakerwoman", name:"Speakerwoman", cat:"Speaker", rarity:"rare", cost:330, dmg:36, range:155, rate:0.35, air:true, splash:28, aoe:false, slow:0, stun:0, farm:0, color:"#fb7185", head:"#e2e8f0", suit:"#4c0519", desc:"Sonic daggers with fast splash bursts." },
+        { id:"drillman", name:"Drillman", cat:"Drill", rarity:"rare", cost:340, dmg:68, range:110, rate:0.65, air:false, splash:30, aoe:false, slow:0, stun:0.3, farm:0, color:"#facc15", head:"#eab308", suit:"#422006", desc:"Armor-piercing drill with micro-stun." },
+
+        // EPIC (5)
+        { id:"camerawoman", name:"Camerawoman", cat:"Camera", rarity:"epic", cost:420, dmg:85, range:215, rate:0.75, air:true, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#38bdf8", head:"#cbd5e1", suit:"#0f172a", desc:"Long-range sniper lens targets air & ground." },
+        { id:"large_tv", name:"Polycephaly (Large TV)", cat:"TV", rarity:"epic", cost:480, dmg:64, range:155, rate:0.75, air:true, splash:0, aoe:true, slow:0.45, stun:0.6, farm:0, color:"#a855f7", head:"#9333ea", suit:"#1e1b4b", desc:"Blinding AOE screen slows & stuns waves." },
+        { id:"cam_heli", name:"Camera Chopper", cat:"Camera", rarity:"epic", cost:510, dmg:48, range:195, rate:0.32, air:true, splash:32, aoe:false, slow:0, stun:0, farm:0, color:"#0ea5e9", head:"#bae6fd", suit:"#0c4a6e", desc:"Airborne gunship with splash rockets." },
+        { id:"alarm_clock", name:"Alarm Clockman", cat:"Clock", rarity:"epic", cost:460, dmg:38, range:165, rate:0.8, air:true, splash:0, aoe:true, slow:0.55, stun:0.85, farm:0, color:"#fbbf24", head:"#fde047", suit:"#713f12", desc:"Time-freeze AOE stuns & slows nearby toilets." },
+        { id:"tv_signal_farm", name:"TV Signal Tower", cat:"Farm", rarity:"epic", cost:1050, dmg:0, range:85, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:620, color:"#c084fc", head:"#e879f9", suit:"#3b0764", desc:"FARM: Generates +$620 per wave." },
+
+        // LEGENDARY (4)
+        { id:"titan_cam", name:"Titan Cameraman", cat:"Titan", rarity:"legendary", cost:820, dmg:145, range:185, rate:0.75, air:true, splash:55, aoe:false, slow:0, stun:0.4, farm:0, color:"#38bdf8", head:"#bae6fd", suit:"#1e293b", titan:true, desc:"Core blast & hammer splash stuns targets." },
+        { id:"titan_speaker", name:"Titan Speakerman", cat:"Titan", rarity:"legendary", cost:850, dmg:95, range:190, rate:0.38, air:true, splash:48, aoe:true, slow:0.3, stun:0, farm:0, color:"#ef4444", head:"#fca5a5", suit:"#450a0a", titan:true, desc:"Rapid dual plasma blasters + AOE roar." },
+        { id:"titan_tv", name:"Titan TV Man", cat:"Titan", rarity:"legendary", cost:940, dmg:130, range:195, rate:0.65, air:true, splash:0, aoe:true, slow:0.5, stun:0.9, farm:0, color:"#a855f7", head:"#d8b4fe", suit:"#2e1065", titan:true, desc:"Red/Purple screen AOE stuns & melts toilets." },
+        { id:"scientist_cam", name:"Scientist Cameraman", cat:"Camera", rarity:"legendary", cost:680, dmg:35, range:160, rate:0.5, air:true, splash:0, aoe:false, slow:0, stun:0, buffRate:0.25, farm:0, color:"#22d3ee", head:"#e0f2fe", suit:"#0f172a", desc:"Buffs nearby Alliance units' fire rate +25%." },
+
+        // MYTHIC (3)
+        { id:"upg_titan_cam", name:"Upgraded Titan Camera", cat:"Titan", rarity:"mythic", cost:1350, dmg:240, range:220, rate:0.55, air:true, splash:70, aoe:false, slow:0.35, stun:0.7, farm:0, color:"#0ea5e9", head:"#7dd3fc", suit:"#082f49", titan:true, desc:"Shoulder railguns, core flame & stun slam." },
+        { id:"upg_titan_speaker", name:"Upgraded Titan Speaker", cat:"Titan", rarity:"mythic", cost:1400, dmg:165, range:215, rate:0.24, air:true, splash:60, aoe:true, slow:0.35, stun:0, farm:0, color:"#f43f5e", head:"#fda4af", suit:"#4c0519", titan:true, desc:"Hyper-rapid red core barrage & sonic AOE." },
+        { id:"titan_drill", name:"Titan Drillman", cat:"Titan", rarity:"mythic", cost:1480, dmg:310, range:180, rate:0.65, air:false, splash:75, aoe:true, slow:0, stun:0.85, farm:0, color:"#eab308", head:"#fef08a", suit:"#422006", titan:true, desc:"Earthquake drill AOE stuns entire lanes." },
+
+        // GODLY (2)
+        { id:"titan_clock", name:"Titan Clockman", cat:"Titan", rarity:"godly", cost:1850, dmg:360, range:240, rate:0.5, air:true, splash:80, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#22d3ee", head:"#fde047", suit:"#1e293b", titan:true, desc:"Stops time with massive AOE stun & slow." },
+        { id:"tri_titan", name:"Tri-Titan", cat:"Titan", rarity:"godly", cost:2200, dmg:460, range:260, rate:0.42, air:true, splash:90, aoe:true, slow:0.5, stun:0.8, farm:0, color:"#22d3ee", head:"#a5f3fc", suit:"#0f172a", titan:true, desc:"Cosmic gravity slashes hit every threat." },
+
+        // EXCLUSIVE (3 — Gem Shop Limited Crates!)
+        { id:"corrupted_cam", name:"Corrupted Cameraman", cat:"Exclusive", rarity:"exclusive", cost:720, dmg:135, range:195, rate:0.35, air:true, splash:55, aoe:true, slow:0.4, stun:0.5, farm:0, color:"#f472b6", head:"#fbcfe8", suit:"#500724", desc:"EXCLUSIVE: Void-glitch AOE slows & stuns." },
+        { id:"astro_speaker", name:"Astro-Tech Speakerman", cat:"Exclusive", rarity:"exclusive", cost:1150, dmg:210, range:235, rate:0.28, air:true, splash:65, aoe:true, slow:0.45, stun:0, farm:0, color:"#f472b6", head:"#f9a8d4", suit:"#3b0764", desc:"EXCLUSIVE: Orbital warp-bass shreds air & ground." },
+        { id:"golden_tv_titan", name:"Golden Titan TV Man", cat:"Exclusive", rarity:"exclusive", cost:1950, dmg:420, range:245, rate:0.4, air:true, splash:85, aoe:true, slow:0.65, stun:1.1, farm:0, color:"#f472b6", head:"#fde047", suit:"#4a044e", titan:true, desc:"EXCLUSIVE: Radiant gold screen obliterates waves." }
+      ];
+
+      const COIN_CRATES = [
+        {
+          id: "basic", name: "Alliance Supply", icon: "📦", cost: 100,
+          desc: "Standard Camera & Speaker reinforcements.",
+          odds: { common: 45, uncommon: 30, rare: 15, epic: 7, legendary: 2.5, mythic: 0.4, godly: 0.1 }
+        },
+        {
+          id: "tech", name: "TV & Clock Crate", icon: "📺", cost: 260,
+          desc: "Boosted Rare, Epic & Legendary Titan odds.",
+          odds: { common: 15, uncommon: 28, rare: 30, epic: 18, legendary: 7, mythic: 1.7, godly: 0.3 }
+        },
+        {
+          id: "titan", name: "Titan Core Crate", icon: "⚡", cost: 600,
+          desc: "High Legendary, Mythic & Godly drop rates.",
+          odds: { common: 0, uncommon: 10, rare: 25, epic: 35, legendary: 20, mythic: 8, godly: 2 }
+        }
+      ];
+
+      const GEM_CRATES = [
+        {
+          id: "glitch_limited", name: "Corrupted Limited Crate", icon: "🔮", cost: 50,
+          desc: "Limited Gem Crate with Exclusive units!",
+          odds: { epic: 45, legendary: 30, mythic: 10, exclusive: 15 }
+        },
+        {
+          id: "astro_limited", name: "Titan Vault (Limited)", icon: "👑", cost: 100,
+          desc: "High-tier Limited Crate for Exclusives & Godlies!",
+          odds: { legendary: 35, mythic: 25, godly: 10, exclusive: 30 }
+        }
+      ];
+
+      const MODES = {
+        easy:       { id:"easy",       name:"Easy",       waves:15, startCash:850,  hp:150, hpMult:0.75, spdMult:0.85, rewardCoins:100, rewardGems:15, desc:"15 Waves • +15 💎" },
+        normal:     { id:"normal",     name:"Normal",     waves:20, startCash:700,  hp:120, hpMult:1.0,  spdMult:1.0,  rewardCoins:160, rewardGems:25, desc:"20 Waves • +25 💎" },
+        medium:     { id:"medium",     name:"Medium",     waves:25, startCash:650,  hp:100, hpMult:1.25, spdMult:1.08, rewardCoins:220, rewardGems:40, desc:"25 Waves • +40 💎" },
+        hard:       { id:"hard",       name:"Hard",       waves:30, startCash:600,  hp:80,  hpMult:1.6,  spdMult:1.18, rewardCoins:320, rewardGems:65, desc:"30 Waves • +65 💎" },
+        impossible: { id:"impossible", name:"Impossible", waves:35, startCash:550,  hp:40,  hpMult:2.35, spdMult:1.3,  rewardCoins:550, rewardGems:100, desc:"35 Waves • +100 💎" },
+        endless:    { id:"endless",    name:"Endless",    waves:9999, startCash:750, hp:100, hpMult:1.1, spdMult:1.05, rewardCoins:0, rewardGems:0, desc:"Infinite • Wave-scaled 🪙 & 💎" }
+      };
+
+      const QUEST_TEMPLATES = [
+        { id:"q_kills_30",  title:"Flush 30 Skibidi Toilets", stat:"kills",  goal:30,  gems:20 },
+        { id:"q_waves_8",   title:"Clear 8 Waves",            stat:"waves",  goal:8,   gems:25 },
+        { id:"q_place_10",  title:"Deploy 10 Alliance Units", stat:"placed", goal:10,  gems:15 },
+        { id:"q_wins_1",    title:"Win 1 Operation",          stat:"wins",   goal:1,   gems:50 },
+        { id:"q_kills_100", title:"Flush 100 Skibidi Toilets",stat:"kills",  goal:100, gems:65 },
+        { id:"q_waves_20",  title:"Clear 20 Waves",           stat:"waves",  goal:20,  gems:80 }
+      ];
+
+      const SAVE_KEY = "alliance_bastion_skibidi_v1";
+      const ADMIN_CODE = "0321";
+
+      // =========================================================
+      // 2. AUDIO
+      // =========================================================
+      const AudioSys = {
+        ctx: null, muted: false,
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        },
+        beep(freq, dur, type = "triangle", vol = 0.05) {
+          if (this.muted || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(t); o.stop(t + dur);
+        }
+      };
+
+      // =========================================================
+      // 3. SAVE / LOAD
+      // =========================================================
+      function defaultSave() {
+        const starters = UNITS.filter(u => u.starter).map(u => u.id);
+        return {
+          credits: 350,
+          gems: 50,
+          unlocked: starters,
+          unitCounts: Object.fromEntries(starters.map(id => [id, 1])),
+          loadout: starters.slice(0, 5),
+          clears: {},
+          endlessRank: 0,
+          questProgress: { kills: 0, waves: 0, placed: 0, wins: 0 },
+          claimedQuests: {},
+          battle: null
+        };
+      }
+
+      let save = defaultSave();
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            save = Object.assign(defaultSave(), parsed);
+            if (!Array.isArray(save.unlocked) || save.unlocked.length === 0) {
+              save.unlocked = UNITS.filter(u => u.starter).map(u => u.id);
+            }
+            if (!Array.isArray(save.loadout) || save.loadout.length === 0) {
+              save.loadout = save.unlocked.slice(0, getMaxSlots());
+            }
+          }
+        } catch {}
+      }
+      function writeSave() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+      }
+      function getMaxSlots() {
+        if (save.endlessRank >= 15) return 7;
+        if (save.endlessRank >= 5) return 6;
+        return 5;
+      }
+      loadSave();
+
+      // =========================================================
+      // 4. DOM & TOOLTIP HELPERS
+      // =========================================================
+      const lobbyView = document.getElementById("lobbyView");
+      const battleView = document.getElementById("battleView");
+      const lobbyCanvas = document.getElementById("lobbyCanvas");
+      const lCtx = lobbyCanvas.getContext("2d");
+      const battleCanvas = document.getElementById("battleCanvas");
+      const bCtx = battleCanvas.getContext("2d");
+
+      const headerContext = document.getElementById("headerContext");
+      const lobbyStats = document.getElementById("lobbyStats");
+      const battleStats = document.getElementById("battleStats");
+      const battleControls = document.getElementById("battleControls");
+
+      const lblCredits = document.getElementById("lblCredits");
+      const lblGems = document.getElementById("lblGems");
+      const lblEndlessRank = document.getElementById("lblEndlessRank");
+      const lblUnlocked = document.getElementById("lblUnlocked");
+      const lblCash = document.getElementById("lblCash");
+      const lblHP = document.getElementById("lblHP");
+      const lblWave = document.getElementById("lblWave");
+      const lblMaxWave = document.getElementById("lblMaxWave");
+
+      const btnResumeSaved = document.getElementById("btnResumeSaved");
+      const btnNextWave = document.getElementById("btnNextWave");
+      const btnSkipWaveNow = document.getElementById("btnSkipWaveNow");
+      const btnSpeed = document.getElementById("btnSpeed");
+      const btnAutoSkip = document.getElementById("btnAutoSkip");
+      const btnMute = document.getElementById("btnMute");
+      const btnAbilityEmergency = document.getElementById("btnAbilityEmergency");
+      const btnAbilitySmite = document.getElementById("btnAbilitySmite");
+
+      const inspector = document.getElementById("inspector");
+      const inspName = document.getElementById("inspName");
+      const inspStats = document.getElementById("inspStats");
+      const btnUpgradeTower = document.getElementById("btnUpgradeTower");
+      const btnTargetMode = document.getElementById("btnTargetMode");
+      const btnSellTower = document.getElementById("btnSellTower");
+      const unitHoverTip = document.getElementById("unitHoverTip");
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2200);
+      }
+
+      function getUnitFeatures(u) {
+        const feats = [];
+        if (u.farm > 0) feats.push(`Farm (+$${u.farm}/wave)`);
+        if (u.aoe) feats.push("AOE");
+        if (u.splash > 0) feats.push(`Splash (${u.splash}px)`);
+        if (u.slow > 0) feats.push(`Slowing (${Math.round(u.slow * 100)}%)`);
+        if (u.stun > 0) feats.push(`Stunning (${u.stun}s)`);
+        if (u.air) feats.push("Anti-Air");
+        if (u.buffRate) feats.push(`Rate Buff (+${Math.round(u.buffRate * 100)}%)`);
+        return feats.length ? feats : ["Single Target"];
+      }
+
+      function getUnitExistsCount(u) {
+        const owned = (save.unitCounts && save.unitCounts[u.id]) ? save.unitCounts[u.id] : (save.unlocked.includes(u.id) ? 1 : 0);
+        return owned;
+      }
+
+      function showUnitTooltip(u, clientX, clientY) {
+        const feats = getUnitFeatures(u).map(f => `<span class="trait-tag">${f}</span>`).join(" ");
+        const existsCount = getUnitExistsCount(u);
+        unitHoverTip.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <strong class="rarity-${u.rarity}">${u.name}</strong>
+            <span style="text-transform:uppercase;font-size:9px;" class="rarity-${u.rarity}">${u.rarity}</span>
+          </div>
+          <div style="color:#cbd5e1;margin-bottom:4px;">
+            Cost: <strong>$${u.cost}</strong> • ${u.farm ? `Income: <strong>+$${u.farm}/wave</strong>` : `DMG: <strong>${u.dmg}</strong> • RNG: <strong>${u.range}</strong> • Rate: <strong>${u.rate}s</strong>`}
+          </div>
+          <div class="trait-row" style="margin-bottom:4px;">${feats}</div>
+          <div style="color:#7dd3fc;font-size:10px;font-weight:700;margin-bottom:3px;">Exists (Your Save): ${existsCount.toLocaleString()}</div>
+          <div style="color:var(--muted);font-size:10px;">${u.desc}</div>
+        `;
+        unitHoverTip.classList.remove("hidden");
+        const x = Math.min(window.innerWidth - 242, clientX + 14);
+        const y = Math.min(window.innerHeight - 140, Math.max(10, clientY - 20));
+        unitHoverTip.style.left = x + "px";
+        unitHoverTip.style.top = y + "px";
+      }
+
+      function hideUnitTooltip() {
+        unitHoverTip.classList.add("hidden");
+      }
+
+      // =========================================================
+      // 5. LOBBY, CRATES, GEM SHOP, QUESTS & INVENTORY
+      // =========================================================
+      let selectedMode = "normal";
+      let armoryFilter = "All";
+      let lobbyTime = 0;
+
+      function renderLobbyStats() {
+        lblCredits.textContent = save.credits.toLocaleString();
+        lblGems.textContent = save.gems.toLocaleString();
+        lblEndlessRank.textContent = save.endlessRank;
+        lblUnlocked.textContent = save.unlocked.length;
+        document.getElementById("lblMaxSlots").textContent = getMaxSlots();
+        btnResumeSaved.classList.toggle("hidden", !save.battle);
+        renderRankMilestones();
+      }
+
+      function renderRankMilestones() {
+        const r = save.endlessRank;
+        const items = [
+          { req: 5,  label: "Rank 5: 6th Hotbar Slot" },
+          { req: 10, label: "Rank 10: Emergency Pushback (3)" },
+          { req: 15, label: "Rank 15: 7th Hotbar Slot" },
+          { req: 20, label: "Rank 20: Smite (35s CD)" }
+        ];
+        document.getElementById("rankMilestones").innerHTML = items.map(m =>
+          `<div class="milestone-pill ${r >= m.req ? "unlocked" : ""}">${r >= m.req ? "✓ " : "🔒 "}${m.label}</div>`
+        ).join("");
+      }
+
+      function renderModeCards() {
+        const container = document.getElementById("modeCards");
+        container.innerHTML = Object.values(MODES).map(m => {
+          const cleared = save.clears[m.id] ? "✓ Cleared" : (m.id === "endless" && save.endlessRank > 0 ? `Rank ${save.endlessRank}` : "");
+          return `
+            <div class="mode-card ${selectedMode === m.id ? "selected" : ""}" data-mode="${m.id}">
+              <div class="mode-title">${m.name} <span style="font-size:11px;color:#7dd3fc;">${cleared}</span></div>
+              <div class="mode-meta">${m.desc}<br>${m.id === "endless" ? "No Win — Scales by Wave" : `Win: 🪙 ${m.rewardCoins} • 💎 ${m.rewardGems}`}</div>
+            </div>
+          `;
+        }).join("");
+        container.querySelectorAll(".mode-card").forEach(el => {
+          el.addEventListener("click", () => { selectedMode = el.dataset.mode; renderModeCards(); });
+        });
+      }
+
+      function renderCrateSection(crates, gridId, resultId, isGem) {
+        const grid = document.getElementById(gridId);
+        grid.innerHTML = crates.map(c => {
+          const oddsHtml = Object.entries(c.odds).map(([rar, pct]) =>
+            `<span class="rarity-${rar}" style="text-transform:capitalize;">${rar}: ${pct}%</span>`
+          ).join("<br>");
+          return `
+            <div class="crate-card ${isGem ? "gem-crate" : ""}">
+              <div class="crate-info-badge" tabindex="0">?</div>
+              <div class="crate-tooltip">
+                <strong style="color:#fde047;">${c.name} Odds</strong><br>${oddsHtml}
+              </div>
+              <div style="font-size:36px;">${c.icon}</div>
+              <strong style="font-size:14px;">${c.name}</strong>
+              <div style="font-size:11px;color:var(--muted);min-height:28px;">${c.desc}</div>
+              <button class="btn ${isGem ? "gem" : "amber"} open-crate-btn" data-crate="${c.id}" style="width:100%;justify-content:center;">
+                Open (${c.cost} ${isGem ? "💎 Gems" : "🪙 Coins"})
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".open-crate-btn").forEach(b => {
+          b.addEventListener("click", () => openCrate(b.dataset.crate, isGem, resultId));
+        });
+      }
+
+      function rollRarity(odds) {
+        const roll = Math.random() * 100;
+        let acc = 0;
+        for (const [r, pct] of Object.entries(odds)) {
+          acc += pct;
+          if (roll <= acc) return r;
+        }
+        return Object.keys(odds)[0];
+      }
+
+      function openCrate(crateId, isGem, resultId) {
+        AudioSys.init();
+        const list = isGem ? GEM_CRATES : COIN_CRATES;
+        const crate = list.find(c => c.id === crateId);
+        if (!crate) return;
+
+        if (isGem) {
+          if (save.gems < crate.cost) { showToast("Not enough Gems! Complete Quests or win matches."); return; }
+          save.gems -= crate.cost;
+        } else {
+          if (save.credits < crate.cost) { showToast("Not enough Coins!"); return; }
+          save.credits -= crate.cost;
+        }
+
+        AudioSys.beep(540, 0.14, "triangle", 0.08);
+        const rarity = rollRarity(crate.odds);
+        let pool = UNITS.filter(u => u.rarity === rarity);
+        if (pool.length === 0) pool = UNITS;
+        const unowned = pool.filter(u => !save.unlocked.includes(u.id));
+        const pickPool = unowned.length > 0 ? unowned : pool;
+        const pick = pickPool[Math.floor(Math.random() * pickPool.length)];
+
+        const RARITY_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "mythic", "godly", "exclusive"];
+        const tierSel = document.getElementById(isGem ? "autoSellTierGem" : "autoSellTierCoin").value;
+        const currSel = document.getElementById(isGem ? "autoSellCurrGem" : "autoSellCurrCoin").value;
+        const SELL_VALS = {
+          common:    { coins: 30,   gems: 2 },
+          uncommon:  { coins: 60,   gems: 5 },
+          rare:      { coins: 120,  gems: 10 },
+          epic:      { coins: 240,  gems: 20 },
+          legendary: { coins: 480,  gems: 40 },
+          mythic:    { coins: 900,  gems: 75 },
+          godly:     { coins: 1500, gems: 120 },
+          exclusive: { coins: 2000, gems: 150 }
+        };
+
+        const isNew = !save.unlocked.includes(pick.id);
+        if (isNew) save.unlocked.push(pick.id);
+        if (!save.unitCounts) save.unitCounts = {};
+
+        const shouldAutoSell = tierSel !== "off" && RARITY_ORDER.indexOf(pick.rarity) <= RARITY_ORDER.indexOf(tierSel);
+        let statusLine = "";
+        if (shouldAutoSell) {
+          const val = SELL_VALS[pick.rarity][currSel];
+          if (currSel === "gems") save.gems += val;
+          else save.credits += val;
+          statusLine = `<span style="color:#fbbf24;font-weight:700;">AUTO-SOLD (+${val} ${currSel === "gems" ? "💎" : "🪙"})</span>`;
+        } else {
+          save.unitCounts[pick.id] = (save.unitCounts[pick.id] || 0) + 1;
+          statusLine = isNew
+            ? '<span style="color:#4ade80;font-weight:700;">NEW UNIT ADDED!</span>'
+            : `<span style="color:#7dd3fc;font-weight:700;">ADDED TO INVENTORY (x${save.unitCounts[pick.id]})</span>`;
+        }
+
+        writeSave();
+        renderLobbyStats();
+        renderInventory();
+        renderIndex();
+
+        document.getElementById(resultId).innerHTML = `
+          <div class="unit-chip" style="border-color:${isGem ? "#e879f9" : "#f59e0b"};">
+            <div class="rarity-${pick.rarity}" style="font-weight:800;font-size:13px;">${pick.name} (${pick.rarity.toUpperCase()})</div>
+            <div style="color:var(--muted);margin-top:2px;">${pick.cat} • ${statusLine}</div>
+          </div>
+        `;
+      }
+
+      function renderQuests() {
+        const list = document.getElementById("questList");
+        list.innerHTML = QUEST_TEMPLATES.map(q => {
+          const prog = Math.min(q.goal, save.questProgress[q.stat] || 0);
+          const claimed = !!save.claimedQuests[q.id];
+          const ready = prog >= q.goal && !claimed;
+          return `
+            <div class="quest-row">
+              <div>
+                <strong style="font-size:13px;">${q.title}</strong>
+                <div style="font-size:11px;color:var(--muted);">Progress: ${prog} / ${q.goal} • Reward: 💎 ${q.gems} Gems</div>
+              </div>
+              <button class="btn ${ready ? "gem" : ""}" data-qid="${q.id}" ${ready ? "" : "disabled"}>
+                ${claimed ? "✓ Claimed" : ready ? `Claim +${q.gems} 💎` : "In Progress"}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        list.querySelectorAll("button[data-qid]").forEach(b => {
+          b.addEventListener("click", () => {
+            const q = QUEST_TEMPLATES.find(x => x.id === b.dataset.qid);
+            if (!q || save.claimedQuests[q.id]) return;
+            save.claimedQuests[q.id] = true;
+            save.gems += q.gems;
+            writeSave();
+            renderLobbyStats();
+            renderQuests();
+            showToast(`Claimed +${q.gems} Gems!`);
+          });
+        });
+      }
+
+      let indexFilter = "All";
+
+      function getUnitSellPrice(rarity) {
+        return {
+          common:    { coins: 30,   gems: 2 },
+          uncommon:  { coins: 60,   gems: 5 },
+          rare:      { coins: 120,  gems: 10 },
+          epic:      { coins: 240,  gems: 20 },
+          legendary: { coins: 480,  gems: 40 },
+          mythic:    { coins: 900,  gems: 75 },
+          godly:     { coins: 1500, gems: 120 },
+          exclusive: { coins: 2000, gems: 150 }
+        }[rarity] || { coins: 30, gems: 2 };
+      }
+
+      function renderInventory() {
+        const cap = getMaxSlots();
+        if (!save.unitCounts) save.unitCounts = {};
+        save.loadout = save.loadout.filter(id => (save.unitCounts[id] || 0) > 0).slice(0, cap);
+        document.getElementById("lblLoadoutCount").textContent = save.loadout.length;
+        document.getElementById("lblLoadoutCap").textContent = cap;
+
+        const slotsEl = document.getElementById("loadoutSlots");
+        let slotsHtml = "";
+        for (let i = 0; i < cap; i++) {
+          const uid = save.loadout[i];
+          const u = uid ? UNITS.find(x => x.id === uid) : null;
+          slotsHtml += `
+            <div class="slot-box ${u ? "filled" : ""}" data-slot="${i}">
+              ${u ? `<strong>${i + 1}. ${u.name}</strong><span style="font-size:10px;color:#7dd3fc;">$${u.cost} • Click to remove</span>`
+                  : `<span style="color:var(--muted);">Slot ${i + 1} (Empty)</span>`}
+            </div>
+          `;
+        }
+        slotsEl.innerHTML = slotsHtml;
+        slotsEl.querySelectorAll(".slot-box.filled").forEach(el => {
+          el.addEventListener("click", () => {
+            if (save.loadout.length <= 1) { showToast("Keep at least 1 unit equipped!"); return; }
+            save.loadout.splice(parseInt(el.dataset.slot, 10), 1);
+            writeSave();
+            renderInventory();
+          });
+        });
+
+        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive"];
+        const fRow = document.getElementById("inventoryFilters");
+        fRow.innerHTML = cats.map(c => `<button class="cat-pill ${armoryFilter === c ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
+        fRow.querySelectorAll(".cat-pill").forEach(b => b.addEventListener("click", () => {
+          armoryFilter = b.dataset.cat;
+          renderInventory();
+        }));
+
+        const ownedList = UNITS.filter(u => (save.unitCounts[u.id] || 0) > 0 && (armoryFilter === "All" || u.cat === armoryFilter));
+        const grid = document.getElementById("inventoryGrid");
+        if (ownedList.length === 0) {
+          grid.innerHTML = `<div style="color:var(--muted);font-size:12px;">No units in this category yet. Open crates to collect units!</div>`;
+          return;
+        }
+        grid.innerHTML = ownedList.map(u => {
+          const count = save.unitCounts[u.id] || 0;
+          const equipped = save.loadout.includes(u.id);
+          const sell = getUnitSellPrice(u.rarity);
+          return `
+            <div class="armory-card ${equipped ? "equipped" : ""}" data-unit-hover="${u.id}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong class="rarity-${u.rarity}">${u.name} <span style="color:#fff;">x${count}</span></strong>
+                <span class="rarity-${u.rarity}" style="text-transform:uppercase;font-size:9px;font-weight:800;">${u.rarity}</span>
+              </div>
+              <div style="color:var(--muted);font-size:10px;">${u.cat} • $${u.cost} ${u.farm ? `• +$${u.farm}/wave` : `• DMG ${u.dmg}`}</div>
+              <div style="display:flex;gap:4px;margin-top:auto;padding-top:4px;">
+                <button class="btn ${equipped ? "danger" : "primary"} equip-toggle-btn" data-id="${u.id}" style="flex:1;justify-content:center;padding:4px 6px;">${equipped ? "Unequip" : "Equip"}</button>
+                <button class="btn amber sell-inv-btn" data-id="${u.id}" data-curr="coins" title="Sell 1 for Coins" style="padding:4px 6px;">+${sell.coins}🪙</button>
+                <button class="btn gem sell-inv-btn" data-id="${u.id}" data-curr="gems" title="Sell 1 for Gems" style="padding:4px 6px;">+${sell.gems}💎</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-unit-hover]").forEach(card => {
+          const u = UNITS.find(x => x.id === card.dataset.unitHover);
+          card.addEventListener("mousemove", e => showUnitTooltip(u, e.clientX, e.clientY));
+          card.addEventListener("mouseleave", hideUnitTooltip);
+        });
+
+        grid.querySelectorAll(".equip-toggle-btn").forEach(b => {
+          b.addEventListener("click", () => {
+            const id = b.dataset.id;
+            const idx = save.loadout.indexOf(id);
+            if (idx >= 0) {
+              if (save.loadout.length <= 1) { showToast("Keep at least 1 unit equipped!"); return; }
+              save.loadout.splice(idx, 1);
+            } else {
+              if (save.loadout.length >= cap) { showToast(`Hotbar full (${cap}/${cap} slots)!`); return; }
+              save.loadout.push(id);
+            }
+            writeSave();
+            renderInventory();
+          });
+        });
+
+        grid.querySelectorAll(".sell-inv-btn").forEach(b => {
+          b.addEventListener("click", () => {
+            const id = b.dataset.id;
+            const curr = b.dataset.curr;
+            const totalOwnedUnits = Object.values(save.unitCounts).reduce((a, b) => a + b, 0);
+            if (totalOwnedUnits <= 1) { showToast("You cannot sell your very last unit!"); return; }
+            const u = UNITS.find(x => x.id === id);
+            const sell = getUnitSellPrice(u.rarity);
+            save.unitCounts[id] = Math.max(0, (save.unitCounts[id] || 0) - 1);
+            if (save.unitCounts[id] === 0) {
+              save.loadout = save.loadout.filter(x => x !== id);
+              if (save.loadout.length === 0) {
+                const fallback = Object.keys(save.unitCounts).find(k => save.unitCounts[k] > 0);
+                if (fallback) save.loadout.push(fallback);
+              }
+            }
+            if (curr === "gems") save.gems += sell.gems;
+            else save.credits += sell.coins;
+            writeSave();
+            renderLobbyStats();
+            renderInventory();
+            showToast(`Sold 1 ${u.name} for +${curr === "gems" ? sell.gems + " 💎" : sell.coins + " 🪙"}`);
+          });
+        });
+      }
+
+      function renderIndex() {
+        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive"];
+        const fRow = document.getElementById("indexFilters");
+        fRow.innerHTML = cats.map(c => `<button class="cat-pill ${indexFilter === c ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
+        fRow.querySelectorAll(".cat-pill").forEach(b => b.addEventListener("click", () => {
+          indexFilter = b.dataset.cat;
+          renderIndex();
+        }));
+
+        const list = UNITS.filter(u => indexFilter === "All" || u.cat === indexFilter);
+        const grid = document.getElementById("indexGrid");
+        grid.innerHTML = list.map(u => {
+          const discovered = save.unlocked.includes(u.id);
+          const feats = getUnitFeatures(u).slice(0, 3).map(f => `<span class="trait-tag">${f}</span>`).join("");
+          return `
+            <div class="armory-card ${discovered ? "" : "locked"}" data-unit-hover="${u.id}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong class="rarity-${u.rarity}">${u.name}</strong>
+                <span class="rarity-${u.rarity}" style="text-transform:uppercase;font-size:9px;font-weight:800;">${u.rarity}</span>
+              </div>
+              <div style="color:var(--muted);font-size:10px;">${u.cat} • $${u.cost} ${u.farm ? `• +$${u.farm}/wave` : `• DMG ${u.dmg}`}</div>
+              <div class="trait-row">${feats}</div>
+              <div style="font-size:10px;color:${discovered ? "#4ade80" : "#94a3b8"};font-weight:700;margin-top:auto;">
+                ${discovered ? `DISCOVERED • Owned: x${(save.unitCounts && save.unitCounts[u.id]) || 0}` : `UNDISCOVERED (${u.rarity === "exclusive" ? "Gem Shop" : "Coin Crates"})`}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-unit-hover]").forEach(card => {
+          const u = UNITS.find(x => x.id === card.dataset.unitHover);
+          card.addEventListener("mousemove", e => showUnitTooltip(u, e.clientX, e.clientY));
+          card.addEventListener("mouseleave", hideUnitTooltip);
+        });
+      }
+
+      function drawLobbyBackground(dt) {
+        if (lobbyView.classList.contains("hidden")) return;
+        const rect = lobbyView.getBoundingClientRect();
+        if (lobbyCanvas.width !== Math.floor(rect.width) || lobbyCanvas.height !== Math.floor(rect.height)) {
+          lobbyCanvas.width = Math.max(300, Math.floor(rect.width));
+          lobbyCanvas.height = Math.max(300, Math.floor(rect.height));
+        }
+        const w = lobbyCanvas.width, h = lobbyCanvas.height;
+        lobbyTime += dt;
+
+        const grad = lCtx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, "#080b18");
+        grad.addColorStop(0.45, "#1a1438");
+        grad.addColorStop(0.46, "#161d2e");
+        grad.addColorStop(1, "#090d16");
+        lCtx.fillStyle = grad;
+        lCtx.fillRect(0, 0, w, h);
+
+        // Neon City Skyline
+        const horizon = h * 0.45;
+        lCtx.fillStyle = "#0e1326";
+        for (let i = 0; i < 14; i++) {
+          const bx = (i / 14) * w;
+          const bw = w / 13;
+          const bh = 30 + ((i * 37) % 65);
+          lCtx.fillRect(bx, horizon - bh, bw - 3, bh);
+          lCtx.fillStyle = i % 2 === 0 ? "rgba(56,189,248,0.22)" : "rgba(168,85,247,0.22)";
+          lCtx.fillRect(bx + 6, horizon - bh + 8, bw - 15, 4);
+          lCtx.fillStyle = "#0e1326";
+        }
+
+        // Perspective grid
+        lCtx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+        lCtx.lineWidth = 1;
+        for (let i = -6; i <= 6; i++) {
+          lCtx.beginPath();
+          lCtx.moveTo(w / 2 + i * 55, horizon);
+          lCtx.lineTo(w / 2 + i * 190, h);
+          lCtx.stroke();
+        }
+        for (let r = 0; r < 7; r++) {
+          const y = horizon + Math.pow(r / 6, 1.5) * (h - horizon);
+          lCtx.beginPath();
+          lCtx.moveTo(0, y); lCtx.lineTo(w, y); lCtx.stroke();
+        }
+
+        // Sweeping spotlights (TV purple & Camera cyan)
+        [0.25, 0.75].forEach((px, idx) => {
+          lCtx.save();
+          lCtx.translate(w * px, horizon);
+          lCtx.rotate(Math.sin(lobbyTime * (0.7 + idx * 0.25) + idx * 2) * 0.45);
+          const beam = lCtx.createLinearGradient(0, 0, 0, -horizon);
+          beam.addColorStop(0, idx === 0 ? "rgba(56,189,248,0.18)" : "rgba(168,85,247,0.18)");
+          beam.addColorStop(1, "rgba(0,0,0,0)");
+          lCtx.fillStyle = beam;
+          lCtx.beginPath();
+          lCtx.moveTo(-6, 0); lCtx.lineTo(-42, -horizon); lCtx.lineTo(42, -horizon); lCtx.lineTo(6, 0);
+          lCtx.closePath();
+          lCtx.fill();
+          lCtx.restore();
+        });
+      }
+
+      // =========================================================
+      // 6. BATTLE ENGINE (WORKING SKIP, AUTO-SKIP, REAL UNITS, AOE/SLOW/STUN)
+      // =========================================================
+      const WAYPOINTS_NORM = [
+        [0.05, 0.22], [0.28, 0.22], [0.28, 0.72], [0.55, 0.72],
+        [0.55, 0.28], [0.78, 0.28], [0.78, 0.72], [0.94, 0.72]
+      ];
+
+      let battle = null;
+      let battleW = 800, battleH = 500;
+      let selectedUnitId = null;
+      let selectedTower = null;
+      let hoverPos = null;
+      let sellConfirmArmed = false;
+      let sellConfirmTimer = null;
+
+      function getPathPoints() {
+        return WAYPOINTS_NORM.map(([nx, ny]) => ({ x: nx * battleW, y: ny * battleH }));
+      }
+
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
+        if (len2 === 0) return Math.hypot(px - x1, py - y1);
+        let t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function isValidPlacement(x, y, unit) {
+        if (x < 28 || x > battleW - 28 || y < 28 || y > battleH - 28) return false;
+        const pts = getPathPoints();
+        if (Math.hypot(x - pts[0].x, y - pts[0].y) < 48) return false;
+        if (Math.hypot(x - pts[pts.length - 1].x, y - pts[pts.length - 1].y) < 55) return false;
+        if (unit.cat !== "Titan" || unit.id !== "cam_heli") {
+          for (let i = 0; i < pts.length - 1; i++) {
+            if (distToSegment(x, y, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) < 30) return false;
+          }
+        }
+        for (const t of battle.towers) {
+          if (Math.hypot(t.x - x, t.y - y) < 34) return false;
+        }
+        return true;
+      }
+
+      function startNewBattle(modeId, resumeData = null) {
+        const m = MODES[modeId] || MODES.normal;
+        if (resumeData) {
+          battle = resumeData;
+        } else {
+          battle = {
+            modeId,
+            cash: m.startCash,
+            hp: m.hp,
+            maxHp: m.hp,
+            wave: 0,
+            speed: 1,
+            autoSkip: false,
+            autoTimer: 0,
+            waveTime: 0,
+            waveActive: false,
+            spawnQueue: [],
+            spawnTimer: 0,
+            towers: [],
+            enemies: [],
+            projectiles: [],
+            particles: [],
+            floatTexts: [],
+            emergencyCd: 0,
+            smiteCd: 0,
+            ended: false
+          };
+        }
+
+        selectedUnitId = null;
+        selectedTower = null;
+        inspector.classList.add("hidden");
+        lobbyView.classList.add("hidden");
+        battleView.classList.remove("hidden");
+        lobbyStats.classList.add("hidden");
+        battleStats.classList.remove("hidden");
+        battleControls.classList.remove("hidden");
+        headerContext.textContent = m.name.toUpperCase();
+
+        resizeBattleCanvas();
+        renderDock();
+        updateBattleHUD();
+      }
+
+      function resizeBattleCanvas() {
+        const rect = document.getElementById("battleWrap").getBoundingClientRect();
+        battleW = Math.max(320, Math.floor(rect.width));
+        battleH = Math.max(260, Math.floor(rect.height));
+        battleCanvas.width = battleW;
+        battleCanvas.height = battleH;
+      }
+
+      function updateBattleHUD() {
+        if (!battle) return;
+        const m = MODES[battle.modeId];
+        lblCash.textContent = Math.floor(battle.cash).toLocaleString();
+        lblHP.textContent = Math.max(0, Math.floor(battle.hp));
+        lblWave.textContent = battle.wave;
+        lblMaxWave.textContent = battle.modeId === "endless" ? " (∞)" : "/" + m.waves;
+        btnSpeed.textContent = battle.speed + "x";
+        btnAutoSkip.textContent = "Auto: " + (battle.autoSkip ? "ON" : "OFF");
+        btnAutoSkip.classList.toggle("active-toggle", battle.autoSkip);
+
+        btnNextWave.classList.toggle("hidden", battle.waveActive);
+        const canSkipMidWave = battle.waveActive && !battle.ended && (battle.modeId === "endless" || battle.wave < m.waves);
+        btnSkipWaveNow.classList.toggle("hidden", !canSkipMidWave);
+
+        const hasEmerg = save.endlessRank >= 10;
+        btnAbilityEmergency.classList.toggle("hidden", !hasEmerg);
+        if (hasEmerg) {
+          btnAbilityEmergency.disabled = battle.emergencyCd > 0 || battle.enemies.length === 0;
+          btnAbilityEmergency.textContent = battle.emergencyCd > 0
+            ? `🚽 Pushback (${Math.ceil(battle.emergencyCd)}s)` : "🚽 Emergency Pushback (3)";
+        }
+
+        const hasSmite = save.endlessRank >= 20;
+        btnAbilitySmite.classList.toggle("hidden", !hasSmite);
+        if (hasSmite) {
+          btnAbilitySmite.disabled = battle.smiteCd > 0 || battle.enemies.length === 0;
+          btnAbilitySmite.textContent = battle.smiteCd > 0
+            ? `⚡ Smite (${Math.ceil(battle.smiteCd)}s)` : "⚡ Smite";
+        }
+      }
+
+      function renderDock() {
+        const cap = getMaxSlots();
+        const equipped = save.loadout.slice(0, cap).map(id => UNITS.find(u => u.id === id)).filter(Boolean);
+        const du = document.getElementById("dockUnits");
+        du.innerHTML = equipped.map((u, idx) => {
+          const cant = battle && battle.cash < u.cost;
+          return `
+            <button class="deploy-btn ${selectedUnitId === u.id ? "selected" : ""} ${cant ? "cant-afford" : ""}" data-id="${u.id}">
+              <span class="slot-num">${idx + 1}</span>
+              <div style="font-size:11px;font-weight:800;white-space:nowrap;padding-right:14px;" class="rarity-${u.rarity}">${u.name}</div>
+              <div style="font-size:10px;color:#bef264;font-weight:700;">$${u.cost} ${u.farm ? "• Farm" : u.aoe ? "• AOE" : u.splash ? "• Splash" : ""}</div>
+            </button>
+          `;
+        }).join("");
+
+        du.querySelectorAll(".deploy-btn").forEach(b => {
+          const u = UNITS.find(x => x.id === b.dataset.id);
+          b.addEventListener("mousemove", e => showUnitTooltip(u, e.clientX, e.clientY));
+          b.addEventListener("mouseleave", hideUnitTooltip);
+          b.addEventListener("click", () => {
+            selectedUnitId = (selectedUnitId === b.dataset.id) ? null : b.dataset.id;
+            selectedTower = null;
+            sellConfirmArmed = false;
+            inspector.classList.add("hidden");
+            renderDock();
+          });
+        });
+      }
+
+      function buildWaveQueue(waveNum) {
+        const m = MODES[battle.modeId];
+        const scale = (1 + waveNum * 0.24) * m.hpMult;
+        const count = 6 + Math.floor(waveNum * 1.9);
+        const q = [];
+        for (let i = 0; i < count; i++) {
+          let type = "skibidi";
+          const r = Math.random();
+          if (waveNum >= 3 && r < 0.22) type = "glasses_toilet";
+          if (waveNum >= 4 && r >= 0.22 && r < 0.36) type = "jet_toilet";
+          if (waveNum >= 6 && r >= 0.36 && r < 0.56) type = "armored_toilet";
+          if (waveNum >= 9 && r >= 0.56 && r < 0.68) type = "astro_toilet";
+          if (waveNum >= 12 && r >= 0.68 && r < 0.80) type = "mutant_toilet";
+
+          const stats = {
+            skibidi:        { hp: 45 * scale,  spd: 54 * m.spdMult,  reward: 12, dmg: 5,  air: false, color: "#e2e8f0", r: 10 },
+            glasses_toilet: { hp: 115 * scale, spd: 65 * m.spdMult,  reward: 20, dmg: 10, air: false, color: "#94a3b8", r: 12 },
+            armored_toilet: { hp: 250 * scale, spd: 40 * m.spdMult,  reward: 32, dmg: 18, air: false, color: "#64748b", r: 14 },
+            mutant_toilet:  { hp: 540 * scale, spd: 32 * m.spdMult,  reward: 55, dmg: 25, air: false, color: "#a855f7", r: 16 },
+            jet_toilet:     { hp: 150 * scale, spd: 75 * m.spdMult,  reward: 28, dmg: 14, air: true,  color: "#38bdf8", r: 13 },
+            astro_toilet:   { hp: 200 * scale, spd: 112 * m.spdMult, reward: 38, dmg: 16, air: true,  color: "#f43f5e", r: 13 }
+          }[type];
+          q.push({ type, ...stats, maxHp: stats.hp });
+        }
+        if (waveNum % 5 === 0) {
+          const bossHp = 1300 * scale;
+          q.push({ type: "gman_boss", hp: bossHp, maxHp: bossHp, spd: 26 * m.spdMult, reward: 190, dmg: 45, air: false, color: "#fbbf24", r: 22 });
+        }
+        return q;
+      }
+
+      function payoutWaveIncome() {
+        let waveCash = 65 + battle.wave * 14;
+        for (const t of battle.towers) {
+          const u = UNITS.find(x => x.id === t.unitId);
+          if (u.farm > 0) {
+            const income = Math.floor(u.farm * (1 + (t.level - 1) * 0.6));
+            waveCash += income;
+            battle.floatTexts.push({ x: t.x, y: t.y - 16, text: `+$${income}`, life: 1.4, color: "#fde047" });
+          }
+        }
+        battle.cash += waveCash;
+      }
+
+      function startNextWave(fromSkip = false) {
+        if (!battle || battle.ended) return;
+        const m = MODES[battle.modeId];
+        if (battle.modeId !== "endless" && battle.wave >= m.waves) return;
+
+        AudioSys.init();
+        if (fromSkip && battle.wave > 0) {
+          payoutWaveIncome();
+          save.questProgress.waves++;
+        }
+        battle.wave++;
+        battle.waveActive = true;
+        battle.waveTime = 0;
+        const newEnemies = buildWaveQueue(battle.wave);
+        battle.spawnQueue = battle.spawnQueue.concat(newEnemies);
+        battle.spawnTimer = 0;
+        AudioSys.beep(440, 0.15, "sawtooth", 0.05);
+        updateBattleHUD();
+        renderDock();
+      }
+
+      function saveBattleState() {
+        save.battle = (!battle || battle.ended) ? null : battle;
+        writeSave();
+      }
+
+      function openInspector(t) {
+        selectedTower = t;
+        sellConfirmArmed = false;
+        clearTimeout(sellConfirmTimer);
+        const u = UNITS.find(x => x.id === t.unitId);
+        inspName.textContent = `${u.name} (Lv ${t.level})`;
+        const upgCost = Math.floor(u.cost * 0.75 * t.level);
+        const sellVal = Math.floor(t.spent * 0.75);
+        const feats = getUnitFeatures(u).join(", ");
+        inspStats.innerHTML = u.farm
+          ? `Income: +$${Math.floor(u.farm * (1 + (t.level - 1) * 0.6))}/wave`
+          : `DMG: ${Math.floor(t.dmg)} • RNG: ${Math.floor(t.range)}<br>Traits: ${feats}<br>Kills: ${t.kills}`;
+        btnUpgradeTower.textContent = t.level >= 3 ? "Max Level (E)" : `Upgrade $${upgCost} (E)`;
+        btnUpgradeTower.disabled = t.level >= 3 || battle.cash < upgCost;
+        btnTargetMode.textContent = "Target: " + t.targetMode;
+        btnSellTower.textContent = `Sell +$${sellVal} (XX)`;
+        inspector.classList.remove("hidden");
+      }
+
+      function triggerEmergencyAbility() {
+        if (!battle || save.endlessRank < 10 || battle.emergencyCd > 0 || battle.enemies.length === 0) return;
+        const pts = getPathPoints();
+        const sorted = [...battle.enemies].sort((a, b) => (b.wp - a.wp) || (b.x - a.x));
+        const targets = sorted.slice(0, 3);
+        targets.forEach(e => {
+          battle.particles.push({ x: e.x, y: e.y, r: 24, life: 0.35, color: "#38bdf8" });
+          e.x = pts[0].x; e.y = pts[0].y; e.wp = 1;
+          battle.floatTexts.push({ x: e.x, y: e.y - 16, text: "FLUSHED!", life: 1.0, color: "#38bdf8" });
+        });
+        battle.emergencyCd = 25;
+        AudioSys.beep(320, 0.25, "sine", 0.09);
+        showToast(`Sent ${targets.length} leading toilets back to start!`);
+        updateBattleHUD();
+      }
+
+      function triggerSmiteAbility() {
+        if (!battle || save.endlessRank < 20 || battle.smiteCd > 0 || battle.enemies.length === 0) return;
+        const targets = [...battle.enemies].sort((a, b) => b.hp - a.hp).slice(0, 8);
+        const smiteDmg = 650 + battle.wave * 95;
+        targets.forEach(e => {
+          e.hp -= smiteDmg;
+          battle.particles.push({ x: e.x, y: e.y, r: 34, life: 0.4, color: "#fde047" });
+          battle.floatTexts.push({ x: e.x, y: e.y - 18, text: `⚡-${smiteDmg}`, life: 1.1, color: "#fde047" });
+        });
+        battle.smiteCd = 35;
+        AudioSys.beep(780, 0.22, "sawtooth", 0.10);
+        showToast("Orbital Smite deployed!");
+        updateBattleHUD();
+      }
+
+      function updateBattle(dt) {
+        if (!battle || battle.ended) return;
+        const simDt = dt * battle.speed;
+        const pts = getPathPoints();
+
+        if (battle.emergencyCd > 0) battle.emergencyCd = Math.max(0, battle.emergencyCd - simDt);
+        if (battle.smiteCd > 0) battle.smiteCd = Math.max(0, battle.smiteCd - simDt);
+
+        if (battle.waveActive) {
+          battle.waveTime += simDt;
+          if (battle.spawnQueue.length > 0) {
+            battle.spawnTimer -= simDt;
+            if (battle.spawnTimer <= 0) {
+              const next = battle.spawnQueue.shift();
+              battle.enemies.push({ ...next, x: pts[0].x, y: pts[0].y, wp: 1, slowTimer: 0, stunTimer: 0 });
+              battle.spawnTimer = Math.max(0.25, 0.70 - battle.wave * 0.012);
+            }
+          }
+          // Working Auto-Skip during active wave once wave's initial spawns finish (or after 12s)
+          if (battle.autoSkip && battle.spawnQueue.length === 0 && battle.waveTime > 6) {
+            const m = MODES[battle.modeId];
+            if (battle.modeId === "endless" || battle.wave < m.waves) {
+              startNextWave(true);
+              return;
+            }
+          }
+        }
+
+        // Enemies
+        for (let i = battle.enemies.length - 1; i >= 0; i--) {
+          const e = battle.enemies[i];
+          if (e.stunTimer > 0) { e.stunTimer -= simDt; continue; }
+          if (e.slowTimer > 0) e.slowTimer -= simDt;
+          const spd = e.spd * (e.slowTimer > 0 ? 0.5 : 1);
+
+          if (e.air) {
+            e.x += spd * simDt;
+            e.y = battleH * 0.48 + Math.sin(e.x * 0.02) * 18;
+            if (e.x >= pts[pts.length - 1].x) {
+              battle.hp -= e.dmg;
+              battle.particles.push({ x: e.x, y: e.y, r: 22, life: 0.25, color: "#ef4444" });
+              battle.enemies.splice(i, 1);
+            }
+          } else {
+            const target = pts[e.wp];
+            if (!target) {
+              battle.hp -= e.dmg;
+              battle.particles.push({ x: e.x, y: e.y, r: 22, life: 0.25, color: "#ef4444" });
+              battle.enemies.splice(i, 1);
+              continue;
+            }
+            const dx = target.x - e.x, dy = target.y - e.y, d = Math.hypot(dx, dy);
+            if (d <= spd * simDt) { e.x = target.x; e.y = target.y; e.wp++; }
+            else { e.x += (dx / d) * spd * simDt; e.y += (dy / d) * spd * simDt; }
+          }
+        }
+
+        if (battle.hp <= 0) {
+          battle.hp = 0; battle.ended = true; save.battle = null;
+          if (battle.modeId === "endless" && battle.wave > save.endlessRank) save.endlessRank = battle.wave;
+          writeSave();
+          document.getElementById("resTitle").textContent = battle.modeId === "endless" ? "Endless Run Ended" : "Base Destroyed!";
+          document.getElementById("resDesc").textContent = battle.modeId === "endless"
+            ? `Survived to Wave ${battle.wave}! Earned 🪙 ${battle.endlessCoins || 0} Coins & 💎 ${battle.endlessGems || 0} Gems.`
+            : `Reached Wave ${battle.wave} on ${MODES[battle.modeId].name}.`;
+          document.getElementById("resultModal").classList.remove("hidden");
+          updateBattleHUD();
+          return;
+        }
+
+        // Towers Fire (AOE, Splash, Slowing, Stunning)
+        for (const t of battle.towers) {
+          const u = UNITS.find(x => x.id === t.unitId);
+          if (u.farm) continue;
+
+          let rateMult = 1;
+          for (const other of battle.towers) {
+            const ou = UNITS.find(x => x.id === other.unitId);
+            if (ou.buffRate && Math.hypot(other.x - t.x, other.y - t.y) <= other.range) rateMult += ou.buffRate;
+          }
+
+          t.cd -= simDt * rateMult;
+          if (t.cd <= 0) {
+            const candidates = battle.enemies.filter(e => (!e.air || u.air) && Math.hypot(e.x - t.x, e.y - t.y) <= t.range);
+            if (candidates.length > 0) {
+              let target = candidates[0];
+              if (t.targetMode === "Strong") target = candidates.reduce((a, b) => b.hp > a.hp ? b : a, candidates[0]);
+              else if (t.targetMode === "Close") target = candidates.reduce((a, b) => Math.hypot(b.x - t.x, b.y - t.y) < Math.hypot(a.x - t.x, a.y - t.y) ? b : a, candidates[0]);
+
+              t.angle = Math.atan2(target.y - t.y, target.x - t.x);
+              t.cd = t.rate;
+
+              if (u.aoe) {
+                // Full-radius AOE pulse around unit
+                battle.particles.push({ x: t.x, y: t.y, r: t.range, life: 0.22, color: u.color, ring: true });
+                for (const e of candidates) {
+                  e.hp -= t.dmg;
+                  if (u.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
+                  if (u.stun) e.stunTimer = Math.max(e.stunTimer, u.stun);
+                }
+              } else {
+                battle.projectiles.push({
+                  x: t.x, y: t.y, tx: target.x, ty: target.y, target,
+                  dmg: t.dmg, splash: u.splash || 0, slow: u.slow || 0, stun: u.stun || 0,
+                  spd: 440, color: u.color, owner: t
+                });
+              }
+              AudioSys.beep(260 + (u.cost % 200), 0.04, "square", 0.02);
+            }
+          }
+        }
+
+        // Projectiles
+        for (let i = battle.projectiles.length - 1; i >= 0; i--) {
+          const p = battle.projectiles[i];
+          const tx = p.target && battle.enemies.includes(p.target) ? p.target.x : p.tx;
+          const ty = p.target && battle.enemies.includes(p.target) ? p.target.y : p.ty;
+          const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+          if (d <= p.spd * simDt) {
+            if (p.splash > 0) {
+              battle.particles.push({ x: tx, y: ty, r: p.splash, life: 0.24, color: p.color });
+              for (const e of battle.enemies) {
+                if (Math.hypot(e.x - tx, e.y - ty) <= p.splash) {
+                  e.hp -= p.dmg;
+                  if (p.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
+                  if (p.stun) e.stunTimer = Math.max(e.stunTimer, p.stun);
+                }
+              }
+            } else if (p.target && battle.enemies.includes(p.target)) {
+              p.target.hp -= p.dmg;
+              if (p.slow) p.target.slowTimer = Math.max(p.target.slowTimer, 2.0);
+              if (p.stun) p.target.stunTimer = Math.max(p.target.stunTimer, p.stun);
+            }
+            battle.projectiles.splice(i, 1);
+          } else {
+            p.x += (dx / d) * p.spd * simDt;
+            p.y += (dy / d) * p.spd * simDt;
+          }
+        }
+
+        for (let i = battle.enemies.length - 1; i >= 0; i--) {
+          const e = battle.enemies[i];
+          if (e.hp <= 0) {
+            battle.cash += e.reward;
+            save.questProgress.kills++;
+            battle.particles.push({ x: e.x, y: e.y, r: e.r + 8, life: 0.22, color: "#fde047" });
+            battle.enemies.splice(i, 1);
+          }
+        }
+
+        for (let i = battle.particles.length - 1; i >= 0; i--) {
+          battle.particles[i].life -= simDt;
+          if (battle.particles[i].life <= 0) battle.particles.splice(i, 1);
+        }
+        for (let i = battle.floatTexts.length - 1; i >= 0; i--) {
+          const ft = battle.floatTexts[i];
+          ft.y -= 24 * simDt; ft.life -= simDt;
+          if (ft.life <= 0) battle.floatTexts.splice(i, 1);
+        }
+
+        // Wave Complete
+        if (battle.waveActive && battle.spawnQueue.length === 0 && battle.enemies.length === 0) {
+          battle.waveActive = false;
+          save.questProgress.waves++;
+          payoutWaveIncome();
+
+          if (battle.modeId === "endless") {
+            const waveCoins = 20 + battle.wave * 6;
+            const waveGems = Math.min(100, 10 + Math.floor(battle.wave / 2) * 5);
+            save.credits += waveCoins;
+            save.gems += waveGems;
+            battle.endlessCoins = (battle.endlessCoins || 0) + waveCoins;
+            battle.endlessGems = (battle.endlessGems || 0) + waveGems;
+            if (battle.wave > save.endlessRank) {
+              save.endlessRank = battle.wave;
+              showToast(`Rank ${save.endlessRank}! +${waveCoins} 🪙, +${waveGems} 💎`);
+            } else {
+              showToast(`Wave ${battle.wave} cleared! +${waveCoins} 🪙, +${waveGems} 💎`);
+            }
+          }
+
+          const m = MODES[battle.modeId];
+          if (battle.modeId !== "endless" && battle.wave >= m.waves) {
+            battle.ended = true;
+            save.credits += m.rewardCoins;
+            save.gems += m.rewardGems;
+            save.clears[m.id] = true;
+            save.questProgress.wins++;
+            save.battle = null;
+            writeSave();
+            document.getElementById("resTitle").textContent = "Alliance Victory!";
+            document.getElementById("resDesc").textContent = `Cleared ${m.name}! Earned 🪙 ${m.rewardCoins} Coins & 💎 ${m.rewardGems} Gems.`;
+            document.getElementById("resultModal").classList.remove("hidden");
+          } else {
+            saveBattleState();
+            battle.autoTimer = 0.8;
+          }
+          renderDock();
+        }
+
+        if (!battle.waveActive && battle.autoSkip && !battle.ended && battle.wave > 0) {
+          battle.autoTimer -= simDt;
+          if (battle.autoTimer <= 0) startNextWave(false);
+        }
+
+        updateBattleHUD();
+      }
+
+      function drawSpawnAndBase(pts) {
+        const start = pts[0], end = pts[pts.length - 1];
+        bCtx.save();
+        bCtx.translate(start.x, start.y);
+        bCtx.fillStyle = "#1e293b"; bCtx.strokeStyle = "#ef4444"; bCtx.lineWidth = 2.5;
+        bCtx.beginPath(); bCtx.roundRect(-22, -22, 44, 44, 8); bCtx.fill(); bCtx.stroke();
+        bCtx.fillStyle = "#fca5a5"; bCtx.font = "bold 9px sans-serif"; bCtx.textAlign = "center";
+        bCtx.fillText("TOILET GATE", 0, -27);
+        bCtx.restore();
+
+        const ratio = battle.maxHp > 0 ? battle.hp / battle.maxHp : 0;
+        bCtx.save();
+        bCtx.translate(end.x, end.y);
+        bCtx.fillStyle = ratio <= 0 ? "#1f2937" : "#1e293b";
+        bCtx.strokeStyle = ratio > 0.75 ? "#38bdf8" : ratio > 0.4 ? "#f59e0b" : "#ef4444";
+        bCtx.lineWidth = 3;
+        bCtx.beginPath(); bCtx.roundRect(-26, -26, 52, 52, 10); bCtx.fill(); bCtx.stroke();
+        if (ratio <= 0) {
+          bCtx.font = "bold 18px sans-serif"; bCtx.textAlign = "center"; bCtx.fillText("💥", 0, 6);
+        } else if (ratio < 0.75) {
+          bCtx.strokeStyle = "#090d16"; bCtx.lineWidth = 2;
+          bCtx.beginPath(); bCtx.moveTo(-16, -12); bCtx.lineTo(0, 4);
+          if (ratio < 0.4) { bCtx.moveTo(15, -14); bCtx.lineTo(4, 6); }
+          bCtx.stroke();
+        }
+        bCtx.fillStyle = "#e2e8f0"; bCtx.font = "bold 9px sans-serif"; bCtx.textAlign = "center";
+        bCtx.fillText("ALLIANCE HQ", 0, -32);
+        bCtx.fillStyle = "rgba(0,0,0,0.7)"; bCtx.fillRect(-24, 29, 48, 5);
+        bCtx.fillStyle = ratio > 0.75 ? "#22c55e" : ratio > 0.4 ? "#f59e0b" : "#ef4444";
+        bCtx.fillRect(-24, 29, 48 * Math.max(0, ratio), 5);
+        bCtx.restore();
+      }
+
+      function drawUnitSprite(t, u) {
+        bCtx.save();
+        bCtx.translate(t.x, t.y);
+        const s = u.titan ? 1.35 : 1.0;
+        bCtx.scale(s, s);
+
+        if (u.farm > 0) {
+          bCtx.fillStyle = u.suit;
+          bCtx.fillRect(-14, -14, 28, 28);
+          bCtx.fillStyle = u.color;
+          bCtx.fillRect(-10, -10, 20, 20);
+          bCtx.fillStyle = "#fff";
+          bCtx.font = "bold 13px sans-serif";
+          bCtx.textAlign = "center";
+          bCtx.textBaseline = "middle";
+          bCtx.fillText("$", 0, 1);
+        } else {
+          // Shoulders / Suit
+          bCtx.fillStyle = u.suit;
+          bCtx.beginPath();
+          bCtx.roundRect(-11, -6, 22, 16, 5);
+          bCtx.fill();
+
+          // Titan Core Glow
+          if (u.titan) {
+            bCtx.fillStyle = u.color;
+            bCtx.beginPath();
+            bCtx.arc(0, 3, 4, 0, Math.PI * 2);
+            bCtx.fill();
+          }
+
+          // Head rotated toward target
+          bCtx.rotate(t.angle || 0);
+          if (u.cat === "TV" || u.id.includes("tv")) {
+            bCtx.fillStyle = "#0f172a";
+            bCtx.fillRect(-7, -8, 14, 16);
+            bCtx.fillStyle = u.head;
+            bCtx.fillRect(-4, -6, 9, 12);
+          } else if (u.cat === "Speaker" || u.id.includes("speaker")) {
+            bCtx.fillStyle = u.head;
+            bCtx.fillRect(-6, -8, 12, 16);
+            bCtx.fillStyle = "#0f172a";
+            bCtx.beginPath(); bCtx.arc(1, -3, 2.5, 0, Math.PI * 2); bCtx.arc(1, 3, 2.5, 0, Math.PI * 2); bCtx.fill();
+          } else if (u.cat === "Clock") {
+            bCtx.fillStyle = u.head;
+            bCtx.beginPath(); bCtx.arc(0, 0, 8, 0, Math.PI * 2); bCtx.fill();
+            bCtx.strokeStyle = "#451a03"; bCtx.lineWidth = 1.5;
+            bCtx.beginPath(); bCtx.moveTo(0, 0); bCtx.lineTo(0, -5); bCtx.moveTo(0, 0); bCtx.lineTo(4, 0); bCtx.stroke();
+          } else {
+            // Cameraman / Drillman head + lens
+            bCtx.fillStyle = u.head;
+            bCtx.fillRect(-6, -6, 13, 12);
+            bCtx.fillStyle = u.color;
+            bCtx.beginPath(); bCtx.arc(6, 0, 4, 0, Math.PI * 2); bCtx.fill();
+          }
+        }
+        bCtx.restore();
+
+        if (t.level > 1) {
+          bCtx.fillStyle = "#fde047";
+          bCtx.font = "bold 10px sans-serif";
+          bCtx.textAlign = "center";
+          bCtx.fillText("★".repeat(t.level - 1), t.x, t.y + 22);
+        }
+      }
+
+      function drawToiletEnemy(e) {
+        bCtx.save();
+        bCtx.translate(e.x, e.y);
+        // Porcelain base + tank
+        bCtx.fillStyle = e.color;
+        bCtx.beginPath();
+        bCtx.arc(0, 2, e.r * 0.85, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.fillStyle = "#cbd5e1";
+        bCtx.fillRect(-e.r * 0.65, -e.r * 0.85, e.r * 1.3, e.r * 0.55);
+        // Head popping out
+        bCtx.fillStyle = "#fed7aa";
+        bCtx.beginPath();
+        bCtx.arc(0, -2, e.r * 0.45, 0, Math.PI * 2);
+        bCtx.fill();
+        if (e.stunTimer > 0) {
+          bCtx.strokeStyle = "#fde047"; bCtx.lineWidth = 2;
+          bCtx.beginPath(); bCtx.arc(0, 0, e.r + 3, 0, Math.PI * 2); bCtx.stroke();
+        }
+        const bw = e.r * 2.2;
+        bCtx.fillStyle = "rgba(0,0,0,0.65)"; bCtx.fillRect(-bw / 2, -e.r - 9, bw, 4);
+        bCtx.fillStyle = e.slowTimer > 0 ? "#38bdf8" : "#22c55e";
+        bCtx.fillRect(-bw / 2, -e.r - 9, bw * Math.max(0, e.hp / e.maxHp), 4);
+        bCtx.restore();
+      }
+
+      function renderBattle() {
+        if (!battle) return;
+        const w = battleW, h = battleH;
+        bCtx.fillStyle = "#1a2234";
+        bCtx.fillRect(0, 0, w, h);
+
+        bCtx.strokeStyle = "rgba(56,189,248,0.05)";
+        bCtx.lineWidth = 1;
+        for (let x = 0; x < w; x += 40) { bCtx.beginPath(); bCtx.moveTo(x, 0); bCtx.lineTo(x, h); bCtx.stroke(); }
+        for (let y = 0; y < h; y += 40) { bCtx.beginPath(); bCtx.moveTo(0, y); bCtx.lineTo(w, y); bCtx.stroke(); }
+
+        const pts = getPathPoints();
+        bCtx.lineCap = "round"; bCtx.lineJoin = "round";
+        bCtx.strokeStyle = "#334155"; bCtx.lineWidth = 40;
+        bCtx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? bCtx.moveTo(p.x, p.y) : bCtx.lineTo(p.x, p.y));
+        bCtx.stroke();
+
+        bCtx.strokeStyle = "#64748b"; bCtx.lineWidth = 2; bCtx.setLineDash([10, 10]);
+        bCtx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? bCtx.moveTo(p.x, p.y) : bCtx.lineTo(p.x, p.y));
+        bCtx.stroke(); bCtx.setLineDash([]);
+
+        bCtx.strokeStyle = "rgba(168, 85, 247, 0.16)"; bCtx.lineWidth = 24;
+        bCtx.beginPath(); bCtx.moveTo(0, h * 0.48); bCtx.lineTo(w, h * 0.48); bCtx.stroke();
+
+        drawSpawnAndBase(pts);
+
+        if (hoverPos && !selectedTower && selectedUnitId) {
+          const u = UNITS.find(x => x.id === selectedUnitId);
+          if (u) {
+            const valid = isValidPlacement(hoverPos.x, hoverPos.y, u) && battle.cash >= u.cost;
+            bCtx.save();
+            bCtx.fillStyle = valid ? "rgba(56, 189, 248, 0.14)" : "rgba(239, 68, 68, 0.14)";
+            bCtx.strokeStyle = valid ? "#38bdf8" : "#ef4444";
+            bCtx.lineWidth = 1.5;
+            bCtx.beginPath(); bCtx.arc(hoverPos.x, hoverPos.y, u.range, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+            bCtx.restore();
+          }
+        }
+
+        for (const t of battle.towers) {
+          const u = UNITS.find(x => x.id === t.unitId);
+          if (selectedTower === t) {
+            bCtx.strokeStyle = "rgba(255,255,255,0.45)";
+            bCtx.fillStyle = "rgba(255,255,255,0.08)";
+            bCtx.lineWidth = 1.5;
+            bCtx.beginPath(); bCtx.arc(t.x, t.y, t.range, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+          }
+          drawUnitSprite(t, u);
+        }
+
+        for (const e of battle.enemies) drawToiletEnemy(e);
+
+        for (const p of battle.projectiles) {
+          bCtx.fillStyle = p.color;
+          bCtx.beginPath(); bCtx.arc(p.x, p.y, 3.6, 0, Math.PI * 2); bCtx.fill();
+        }
+        for (const pt of battle.particles) {
+          bCtx.save();
+          bCtx.globalAlpha = Math.max(0, pt.life * 2.5);
+          if (pt.ring) {
+            bCtx.strokeStyle = pt.color; bCtx.lineWidth = 3;
+            bCtx.beginPath(); bCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); bCtx.stroke();
+          } else {
+            bCtx.fillStyle = pt.color;
+            bCtx.beginPath(); bCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); bCtx.fill();
+          }
+          bCtx.restore();
+        }
+        for (const ft of battle.floatTexts) {
+          bCtx.save();
+          bCtx.globalAlpha = Math.min(1, ft.life);
+          bCtx.fillStyle = ft.color; bCtx.font = "bold 13px sans-serif"; bCtx.textAlign = "center";
+          bCtx.fillText(ft.text, ft.x, ft.y);
+          bCtx.restore();
+        }
+      }
+
+      // =========================================================
+      // 7. EVENTS & KEYBOARD
+      // =========================================================
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const tab = btn.dataset.tab;
+          document.getElementById("tabDeploy").classList.toggle("hidden", tab !== "deploy");
+          document.getElementById("tabSummon").classList.toggle("hidden", tab !== "summon");
+          document.getElementById("tabShop").classList.toggle("hidden", tab !== "shop");
+          document.getElementById("tabQuests").classList.toggle("hidden", tab !== "quests");
+          document.getElementById("tabInventory").classList.toggle("hidden", tab !== "inventory");
+          document.getElementById("tabIndex").classList.toggle("hidden", tab !== "index");
+          if (tab === "quests") renderQuests();
+          if (tab === "inventory") renderInventory();
+          if (tab === "index") renderIndex();
+        });
+      });
+
+      document.getElementById("btnLaunchBattle").addEventListener("click", () => startNewBattle(selectedMode));
+      btnResumeSaved.addEventListener("click", () => { if (save.battle) startNewBattle(save.battle.modeId, save.battle); });
+
+      btnNextWave.addEventListener("click", () => startNextWave(false));
+      btnSkipWaveNow.addEventListener("click", () => startNextWave(true));
+      btnAbilityEmergency.addEventListener("click", triggerEmergencyAbility);
+      btnAbilitySmite.addEventListener("click", triggerSmiteAbility);
+
+      btnSpeed.addEventListener("click", () => {
+        if (!battle) return;
+        battle.speed = battle.speed === 1 ? 2 : battle.speed === 2 ? 3 : 1;
+        updateBattleHUD();
+      });
+      btnAutoSkip.addEventListener("click", () => {
+        if (!battle) return;
+        battle.autoSkip = !battle.autoSkip;
+        updateBattleHUD();
+      });
+      document.getElementById("btnBackLobby").addEventListener("click", () => {
+        saveBattleState();
+        battleView.classList.add("hidden");
+        lobbyView.classList.remove("hidden");
+        battleStats.classList.add("hidden");
+        battleControls.classList.add("hidden");
+        lobbyStats.classList.remove("hidden");
+        headerContext.textContent = "LOBBY";
+        renderLobbyStats();
+        renderModeCards();
+        renderInventory();
+        renderQuests();
+      });
+
+      battleCanvas.addEventListener("pointermove", e => {
+        const r = battleCanvas.getBoundingClientRect();
+        hoverPos = { x: e.clientX - r.left, y: e.clientY - r.top };
+      });
+      battleCanvas.addEventListener("pointerleave", () => { hoverPos = null; });
+      battleCanvas.addEventListener("pointerdown", e => {
+        if (!battle || battle.ended) return;
+        AudioSys.init();
+        const r = battleCanvas.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+
+        for (const t of battle.towers) {
+          if (Math.hypot(t.x - x, t.y - y) < 20) { openInspector(t); return; }
+        }
+        selectedTower = null;
+        sellConfirmArmed = false;
+        inspector.classList.add("hidden");
+
+        if (!selectedUnitId) return; // Idle
+        const u = UNITS.find(un => un.id === selectedUnitId);
+        if (!u) return;
+        if (battle.cash < u.cost) { showToast("Not enough cash!"); return; }
+        if (!isValidPlacement(x, y, u)) { showToast("Invalid placement!"); return; }
+
+        battle.cash -= u.cost;
+        save.questProgress.placed++;
+        battle.towers.push({
+          unitId: u.id, x, y, level: 1, spent: u.cost,
+          dmg: u.dmg, range: u.range, rate: u.rate,
+          cd: 0, angle: 0, targetMode: "First", kills: 0
+        });
+        selectedUnitId = null; // Return to idle
+        AudioSys.beep(380, 0.08, "triangle", 0.07);
+        saveBattleState();
+        renderDock();
+        updateBattleHUD();
+      });
+
+      document.getElementById("btnCloseInsp").addEventListener("click", () => {
+        selectedTower = null; sellConfirmArmed = false; inspector.classList.add("hidden");
+      });
+
+      btnUpgradeTower.addEventListener("click", () => {
+        if (!selectedTower || selectedTower.level >= 3) return;
+        const u = UNITS.find(x => x.id === selectedTower.unitId);
+        const cost = Math.floor(u.cost * 0.75 * selectedTower.level);
+        if (battle.cash < cost) return;
+        battle.cash -= cost; selectedTower.spent += cost; selectedTower.level++;
+        selectedTower.dmg *= 1.45; selectedTower.range *= 1.08; selectedTower.rate *= 0.88;
+        openInspector(selectedTower); renderDock(); updateBattleHUD();
+      });
+
+      btnTargetMode.addEventListener("click", () => {
+        if (!selectedTower) return;
+        const order = ["First", "Strong", "Close"];
+        selectedTower.targetMode = order[(order.indexOf(selectedTower.targetMode) + 1) % order.length];
+        openInspector(selectedTower);
+      });
+
+      btnSellTower.addEventListener("click", () => {
+        if (!selectedTower) return;
+        battle.cash += Math.floor(selectedTower.spent * 0.75);
+        battle.towers = battle.towers.filter(t => t !== selectedTower);
+        selectedTower = null; sellConfirmArmed = false; inspector.classList.add("hidden");
+        renderDock(); updateBattleHUD();
+      });
+
+      btnMute.addEventListener("click", () => {
+        AudioSys.init(); AudioSys.muted = !AudioSys.muted;
+        btnMute.textContent = AudioSys.muted ? "🔇" : "🔊";
+      });
+
+      document.getElementById("btnResRetry").addEventListener("click", () => {
+        document.getElementById("resultModal").classList.add("hidden");
+        startNewBattle(battle.modeId);
+      });
+      document.getElementById("btnResLobby").addEventListener("click", () => {
+        document.getElementById("resultModal").classList.add("hidden");
+        document.getElementById("btnBackLobby").click();
+      });
+
+      // Classified Admin Terminal (0321)
+      let adminUnlocked = false;
+      const adminModal = document.getElementById("adminModal");
+      document.getElementById("btnOpenAdmin").addEventListener("click", () => {
+        document.getElementById("adminError").textContent = "";
+        adminModal.classList.remove("hidden");
+      });
+      document.getElementById("btnCloseAdmin").addEventListener("click", () => adminModal.classList.add("hidden"));
+      function attemptAdminUnlock() {
+        const inp = document.getElementById("adminCodeInput");
+        if (inp.value.trim() === ADMIN_CODE) {
+          adminUnlocked = true; inp.value = "";
+          document.getElementById("adminLockView").classList.add("hidden");
+          document.getElementById("adminPanelView").classList.remove("hidden");
+          const badge = document.getElementById("adminStatusBadge");
+          badge.textContent = "CLEARANCE L5"; badge.classList.add("cleared");
+        } else {
+          document.getElementById("adminError").textContent = "> ACCESS DENIED: INVALID PIN";
+        }
+      }
+      document.getElementById("btnUnlockAdmin").addEventListener("click", attemptAdminUnlock);
+      document.getElementById("adminCodeInput").addEventListener("keydown", e => { if (e.key === "Enter") attemptAdminUnlock(); });
+
+      document.getElementById("admCash").addEventListener("click", () => {
+        if (!adminUnlocked || !battle) return;
+        battle.cash += 5000; updateBattleHUD(); renderDock(); showToast("+$5,000 Battle Cash");
+      });
+      document.getElementById("admCredits").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        save.credits += 1000; writeSave(); renderLobbyStats(); showToast("+1,000 Coins");
+      });
+      document.getElementById("admGems").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        save.gems += 100; writeSave(); renderLobbyStats(); showToast("+100 Gems");
+      });
+      document.getElementById("admUnlockAll").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        save.unlocked = UNITS.map(u => u.id);
+        if (!save.unitCounts) save.unitCounts = {};
+        UNITS.forEach(u => { if (!save.unitCounts[u.id]) save.unitCounts[u.id] = 1; });
+        writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
+        if (battle) renderDock();
+        showToast("All 32 Units Unlocked!");
+      });
+      document.getElementById("admRankUp").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        save.endlessRank += 5; writeSave(); renderLobbyStats(); renderModeCards(); renderInventory();
+        if (battle) { renderDock(); updateBattleHUD(); }
+        showToast(`Endless Rank: ${save.endlessRank}`);
+      });
+      document.getElementById("admSkipWave").addEventListener("click", () => {
+        if (!adminUnlocked || !battle) return;
+        startNextWave(true);
+        showToast("Wave Skipped!");
+      });
+      document.getElementById("admGodMode").addEventListener("click", () => {
+        if (!adminUnlocked || !battle) return;
+        battle.hp = 9999; battle.maxHp = Math.max(battle.maxHp, 9999); updateBattleHUD(); showToast("God Mode: 9,999 HP");
+      });
+      document.getElementById("admClearEnemies").addEventListener("click", () => {
+        if (!adminUnlocked || !battle) return;
+        battle.enemies = []; showToast("All toilets flushed!");
+      });
+      document.getElementById("admSpawnBoss").addEventListener("click", () => {
+        if (!adminUnlocked || !battle) return;
+        const pts = getPathPoints();
+        battle.enemies.push({
+          type: "gman_boss", hp: 5000, maxHp: 5000, spd: 28, reward: 300, dmg: 50,
+          air: false, color: "#fbbf24", r: 22, x: pts[0].x, y: pts[0].y, wp: 1, slowTimer: 0, stunTimer: 0
+        });
+        showToast("Astro Boss Deployed!");
+      });
+      document.getElementById("admResetSave").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        save = defaultSave(); writeSave(); renderLobbyStats(); renderModeCards(); renderInventory(); renderQuests();
+        showToast("Save data wiped.");
+      });
+
+      window.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        if (battleView.classList.contains("hidden") || !battle || battle.ended) return;
+
+        let slotNum = null;
+        if (e.key >= "1" && e.key <= "7") slotNum = parseInt(e.key, 10);
+        else if (e.code && e.code.startsWith("Numpad")) {
+          const n = parseInt(e.code.replace("Numpad", ""), 10);
+          if (n >= 1 && n <= 7) slotNum = n;
+        }
+        if (slotNum !== null) {
+          const cap = getMaxSlots();
+          if (slotNum <= cap && save.loadout[slotNum - 1]) {
+            const uid = save.loadout[slotNum - 1];
+            selectedUnitId = (selectedUnitId === uid) ? null : uid;
+            selectedTower = null; sellConfirmArmed = false; inspector.classList.add("hidden"); renderDock();
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          selectedUnitId = null; selectedTower = null; sellConfirmArmed = false; inspector.classList.add("hidden"); renderDock(); return;
+        }
+        if ((e.key === "e" || e.key === "E") && selectedTower) {
+          if (!btnUpgradeTower.disabled) btnUpgradeTower.click();
+          else showToast(selectedTower.level >= 3 ? "Already Max Level!" : "Not enough cash to upgrade!");
+          return;
+        }
+        if ((e.key === "x" || e.key === "X") && selectedTower) {
+          if (!sellConfirmArmed) {
+            sellConfirmArmed = true; btnSellTower.textContent = "Confirm Sell (X)";
+            showToast("Press X again to sell!");
+            clearTimeout(sellConfirmTimer);
+            sellConfirmTimer = setTimeout(() => { sellConfirmArmed = false; if (selectedTower) openInspector(selectedTower); }, 2500);
+          } else {
+            sellConfirmArmed = false; clearTimeout(sellConfirmTimer); btnSellTower.click();
+          }
+        }
+      });
+
+      window.addEventListener("resize", () => { if (!battleView.classList.contains("hidden")) resizeBattleCanvas(); });
+
+      let lastTs = 0, frameAnim = null;
+      function mainLoop(ts) {
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+        lastTs = ts;
+        drawLobbyBackground(dt);
+        if (!battleView.classList.contains("hidden")) { updateBattle(dt); renderBattle(); }
+        frameAnim = requestAnimationFrame(mainLoop);
+      }
+
+      window.onload = () => {
+        renderLobbyStats();
+        renderModeCards();
+        renderCrateSection(COIN_CRATES, "crateGrid", "summonResults", false);
+        renderCrateSection(GEM_CRATES, "gemCrateGrid", "gemSummonResults", true);
+        renderQuests();
+        renderInventory();
+        renderIndex();
+        if (frameAnim) cancelAnimationFrame(frameAnim);
+        frameAnim = requestAnimationFrame(mainLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
