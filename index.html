@@ -300,6 +300,21 @@
     .rarity-mythic { color: #fb7185; }
     .rarity-godly { color: #22d3ee; text-shadow: 0 0 8px rgba(34,211,238,0.45); }
     .rarity-exclusive { color: #f472b6; text-shadow: 0 0 8px rgba(244,114,182,0.55); }
+    .shiny-card {
+      border-color: #fbbf24 !important;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(168, 85, 247, 0.14)) !important;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+    }
+    .shiny-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #fde047, #f472b6);
+      color: #090d16;
+      letter-spacing: 0.04em;
+    }
 
     /* Inventory & Loadout */
     .loadout-bar {
@@ -806,6 +821,8 @@
           <button class="btn amber" id="admCredits">+1,000 Coins</button>
           <button class="btn gem" id="admGems">+100 Gems</button>
           <button class="btn" id="admUnlockAll">Unlock All Units</button>
+          <button class="btn amber" id="admShinyAll">✨ Grant All Shiny</button>
+          <button class="btn" id="admShinyToggle">✨ Shiny Odds: 10%</button>
           <button class="btn" id="admRankUp">+5 Endless Ranks</button>
           <button class="btn" id="admSkipWave">Skip +1 Wave</button>
           <button class="btn" id="admGodMode">God Mode (9999 HP)</button>
@@ -973,6 +990,7 @@
           gems: 50,
           unlocked: starters,
           unitCounts: Object.fromEntries(starters.map(id => [id, 1])),
+          shinyCounts: {},
           loadout: starters.slice(0, 5),
           clears: {},
           endlessRank: 0,
@@ -1005,6 +1023,16 @@
         if (save.endlessRank >= 15) return 7;
         if (save.endlessRank >= 5) return 6;
         return 5;
+      }
+
+      let adminForceShiny = false;
+      const SHINY_CHANCE = 0.10;
+
+      function parseLoadoutEntry(entry) {
+        if (!entry) return null;
+        const isShiny = entry.startsWith("shiny:");
+        const unitId = isShiny ? entry.slice(6) : entry;
+        return { entry, unitId, isShiny };
       }
       loadSave();
 
@@ -1075,20 +1103,24 @@
         return owned;
       }
 
-      function showUnitTooltip(u, clientX, clientY) {
+      function showUnitTooltip(u, clientX, clientY, isShiny = false) {
         const feats = getUnitFeatures(u).map(f => `<span class="trait-tag">${f}</span>`).join(" ");
-        const existsCount = getUnitExistsCount(u);
+        const normOwned = (save.unitCounts && save.unitCounts[u.id]) || 0;
+        const shinyOwned = (save.shinyCounts && save.shinyCounts[u.id]) || 0;
+        const existsCount = normOwned + shinyOwned;
+        const dmgVal = isShiny ? Math.round(u.dmg * 1.35) : u.dmg;
+        const farmVal = isShiny ? Math.round(u.farm * 1.25) : u.farm;
         unitHoverTip.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-            <strong class="rarity-${u.rarity}">${u.name}</strong>
+            <strong class="rarity-${u.rarity}">${isShiny ? '<span class="shiny-badge">✨ SHINY</span> ' : ""}${u.name}</strong>
             <span style="text-transform:uppercase;font-size:9px;" class="rarity-${u.rarity}">${u.rarity}</span>
           </div>
           <div style="color:#cbd5e1;margin-bottom:4px;">
-            Cost: <strong>$${u.cost}</strong> • ${u.farm ? `Income: <strong>+$${u.farm}/wave</strong>` : `DMG: <strong>${u.dmg}</strong> • RNG: <strong>${u.range}</strong> • Rate: <strong>${u.rate}s</strong>`}
+            Cost: <strong>$${u.cost}</strong> • ${u.farm ? `Income: <strong>+$${farmVal}/wave</strong>` : `DMG: <strong>${dmgVal}</strong> • RNG: <strong>${u.range}</strong> • Rate: <strong>${u.rate}s</strong>`}
           </div>
           <div class="trait-row" style="margin-bottom:4px;">${feats}</div>
-          <div style="color:#7dd3fc;font-size:10px;font-weight:700;margin-bottom:3px;">Exists (Your Save): ${existsCount.toLocaleString()}</div>
-          <div style="color:var(--muted);font-size:10px;">${u.desc}</div>
+          <div style="color:#7dd3fc;font-size:10px;font-weight:700;margin-bottom:3px;">Exists (Your Save): ${existsCount.toLocaleString()} (✨${shinyOwned} Shiny)</div>
+          <div style="color:var(--muted);font-size:10px;">${isShiny ? "SHINY BONUS: +35% DMG / +25% Farm! " : ""}${u.desc}</div>
         `;
         unitHoverTip.classList.remove("hidden");
         const x = Math.min(window.innerWidth - 242, clientX + 14);
@@ -1220,17 +1252,22 @@
           exclusive: { coins: 2000, gems: 150 }
         };
 
+        const isShiny = adminForceShiny || (Math.random() < SHINY_CHANCE);
         const isNew = !save.unlocked.includes(pick.id);
         if (isNew) save.unlocked.push(pick.id);
         if (!save.unitCounts) save.unitCounts = {};
+        if (!save.shinyCounts) save.shinyCounts = {};
 
-        const shouldAutoSell = tierSel !== "off" && RARITY_ORDER.indexOf(pick.rarity) <= RARITY_ORDER.indexOf(tierSel);
+        const shouldAutoSell = !isShiny && tierSel !== "off" && RARITY_ORDER.indexOf(pick.rarity) <= RARITY_ORDER.indexOf(tierSel);
         let statusLine = "";
         if (shouldAutoSell) {
           const val = SELL_VALS[pick.rarity][currSel];
           if (currSel === "gems") save.gems += val;
           else save.credits += val;
           statusLine = `<span style="color:#fbbf24;font-weight:700;">AUTO-SOLD (+${val} ${currSel === "gems" ? "💎" : "🪙"})</span>`;
+        } else if (isShiny) {
+          save.shinyCounts[pick.id] = (save.shinyCounts[pick.id] || 0) + 1;
+          statusLine = `<span style="color:#fde047;font-weight:800;">✨ SHINY PULLED! (x${save.shinyCounts[pick.id]})</span>`;
         } else {
           save.unitCounts[pick.id] = (save.unitCounts[pick.id] || 0) + 1;
           statusLine = isNew
@@ -1244,8 +1281,8 @@
         renderIndex();
 
         document.getElementById(resultId).innerHTML = `
-          <div class="unit-chip" style="border-color:${isGem ? "#e879f9" : "#f59e0b"};">
-            <div class="rarity-${pick.rarity}" style="font-weight:800;font-size:13px;">${pick.name} (${pick.rarity.toUpperCase()})</div>
+          <div class="unit-chip ${isShiny ? "shiny-card" : ""}" style="border-color:${isShiny ? "#fbbf24" : isGem ? "#e879f9" : "#f59e0b"};">
+            <div class="rarity-${pick.rarity}" style="font-weight:800;font-size:13px;">${isShiny ? '<span class="shiny-badge">✨ SHINY</span> ' : ""}${pick.name} (${pick.rarity.toUpperCase()})</div>
             <div style="color:var(--muted);margin-top:2px;">${pick.cat} • ${statusLine}</div>
           </div>
         `;
@@ -1302,18 +1339,24 @@
       function renderInventory() {
         const cap = getMaxSlots();
         if (!save.unitCounts) save.unitCounts = {};
-        save.loadout = save.loadout.filter(id => (save.unitCounts[id] || 0) > 0).slice(0, cap);
+        if (!save.shinyCounts) save.shinyCounts = {};
+        save.loadout = save.loadout.filter(entry => {
+          const p = parseLoadoutEntry(entry);
+          if (!p) return false;
+          return p.isShiny ? (save.shinyCounts[p.unitId] || 0) > 0 : (save.unitCounts[p.unitId] || 0) > 0;
+        }).slice(0, cap);
+
         document.getElementById("lblLoadoutCount").textContent = save.loadout.length;
         document.getElementById("lblLoadoutCap").textContent = cap;
 
         const slotsEl = document.getElementById("loadoutSlots");
         let slotsHtml = "";
         for (let i = 0; i < cap; i++) {
-          const uid = save.loadout[i];
-          const u = uid ? UNITS.find(x => x.id === uid) : null;
+          const parsed = parseLoadoutEntry(save.loadout[i]);
+          const u = parsed ? UNITS.find(x => x.id === parsed.unitId) : null;
           slotsHtml += `
-            <div class="slot-box ${u ? "filled" : ""}" data-slot="${i}">
-              ${u ? `<strong>${i + 1}. ${u.name}</strong><span style="font-size:10px;color:#7dd3fc;">$${u.cost} • Click to remove</span>`
+            <div class="slot-box ${u ? "filled" : ""} ${parsed && parsed.isShiny ? "shiny-card" : ""}" data-slot="${i}">
+              ${u ? `<strong>${i + 1}. ${parsed.isShiny ? "✨ " : ""}${u.name}</strong><span style="font-size:10px;color:#7dd3fc;">$${u.cost} • Click to remove</span>`
                   : `<span style="color:var(--muted);">Slot ${i + 1} (Empty)</span>`}
             </div>
           `;
@@ -1336,48 +1379,59 @@
           renderInventory();
         }));
 
-        const ownedList = UNITS.filter(u => (save.unitCounts[u.id] || 0) > 0 && (armoryFilter === "All" || u.cat === armoryFilter));
+        const entries = [];
+        UNITS.forEach(u => {
+          if (armoryFilter !== "All" && u.cat !== armoryFilter) return;
+          if ((save.shinyCounts[u.id] || 0) > 0) entries.push({ u, isShiny: true, count: save.shinyCounts[u.id] });
+          if ((save.unitCounts[u.id] || 0) > 0) entries.push({ u, isShiny: false, count: save.unitCounts[u.id] });
+        });
+
         const grid = document.getElementById("inventoryGrid");
-        if (ownedList.length === 0) {
+        if (entries.length === 0) {
           grid.innerHTML = `<div style="color:var(--muted);font-size:12px;">No units in this category yet. Open crates to collect units!</div>`;
           return;
         }
-        grid.innerHTML = ownedList.map(u => {
-          const count = save.unitCounts[u.id] || 0;
-          const equipped = save.loadout.includes(u.id);
+        grid.innerHTML = entries.map(({ u, isShiny, count }) => {
+          const entryKey = isShiny ? "shiny:" + u.id : u.id;
+          const equipped = save.loadout.includes(entryKey);
           const sell = getUnitSellPrice(u.rarity);
+          const sCoins = isShiny ? sell.coins * 2 : sell.coins;
+          const sGems = isShiny ? sell.gems * 2 : sell.gems;
+          const dmgShow = isShiny ? Math.round(u.dmg * 1.35) : u.dmg;
+          const farmShow = isShiny ? Math.round(u.farm * 1.25) : u.farm;
           return `
-            <div class="armory-card ${equipped ? "equipped" : ""}" data-unit-hover="${u.id}">
+            <div class="armory-card ${equipped ? "equipped" : ""} ${isShiny ? "shiny-card" : ""}" data-unit-hover="${entryKey}">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong class="rarity-${u.rarity}">${u.name} <span style="color:#fff;">x${count}</span></strong>
+                <strong class="rarity-${u.rarity}">${isShiny ? '<span class="shiny-badge">✨ SHINY</span> ' : ""}${u.name} <span style="color:#fff;">x${count}</span></strong>
                 <span class="rarity-${u.rarity}" style="text-transform:uppercase;font-size:9px;font-weight:800;">${u.rarity}</span>
               </div>
-              <div style="color:var(--muted);font-size:10px;">${u.cat} • $${u.cost} ${u.farm ? `• +$${u.farm}/wave` : `• DMG ${u.dmg}`}</div>
+              <div style="color:var(--muted);font-size:10px;">${u.cat} • $${u.cost} ${u.farm ? `• +$${farmShow}/wave` : `• DMG ${dmgShow}`}</div>
               <div style="display:flex;gap:4px;margin-top:auto;padding-top:4px;">
-                <button class="btn ${equipped ? "danger" : "primary"} equip-toggle-btn" data-id="${u.id}" style="flex:1;justify-content:center;padding:4px 6px;">${equipped ? "Unequip" : "Equip"}</button>
-                <button class="btn amber sell-inv-btn" data-id="${u.id}" data-curr="coins" title="Sell 1 for Coins" style="padding:4px 6px;">+${sell.coins}🪙</button>
-                <button class="btn gem sell-inv-btn" data-id="${u.id}" data-curr="gems" title="Sell 1 for Gems" style="padding:4px 6px;">+${sell.gems}💎</button>
+                <button class="btn ${equipped ? "danger" : "primary"} equip-toggle-btn" data-entry="${entryKey}" style="flex:1;justify-content:center;padding:4px 6px;">${equipped ? "Unequip" : "Equip"}</button>
+                <button class="btn amber sell-inv-btn" data-entry="${entryKey}" data-curr="coins" title="Sell 1 for Coins" style="padding:4px 6px;">+${sCoins}🪙</button>
+                <button class="btn gem sell-inv-btn" data-entry="${entryKey}" data-curr="gems" title="Sell 1 for Gems" style="padding:4px 6px;">+${sGems}💎</button>
               </div>
             </div>
           `;
         }).join("");
 
         grid.querySelectorAll("[data-unit-hover]").forEach(card => {
-          const u = UNITS.find(x => x.id === card.dataset.unitHover);
-          card.addEventListener("mousemove", e => showUnitTooltip(u, e.clientX, e.clientY));
+          const p = parseLoadoutEntry(card.dataset.unitHover);
+          const u = UNITS.find(x => x.id === p.unitId);
+          card.addEventListener("mousemove", e => showUnitTooltip(u, e.clientX, e.clientY, p.isShiny));
           card.addEventListener("mouseleave", hideUnitTooltip);
         });
 
         grid.querySelectorAll(".equip-toggle-btn").forEach(b => {
           b.addEventListener("click", () => {
-            const id = b.dataset.id;
-            const idx = save.loadout.indexOf(id);
+            const entry = b.dataset.entry;
+            const idx = save.loadout.indexOf(entry);
             if (idx >= 0) {
               if (save.loadout.length <= 1) { showToast("Keep at least 1 unit equipped!"); return; }
               save.loadout.splice(idx, 1);
             } else {
               if (save.loadout.length >= cap) { showToast(`Hotbar full (${cap}/${cap} slots)!`); return; }
-              save.loadout.push(id);
+              save.loadout.push(entry);
             }
             writeSave();
             renderInventory();
@@ -1386,26 +1440,33 @@
 
         grid.querySelectorAll(".sell-inv-btn").forEach(b => {
           b.addEventListener("click", () => {
-            const id = b.dataset.id;
+            const p = parseLoadoutEntry(b.dataset.entry);
             const curr = b.dataset.curr;
-            const totalOwnedUnits = Object.values(save.unitCounts).reduce((a, b) => a + b, 0);
-            if (totalOwnedUnits <= 1) { showToast("You cannot sell your very last unit!"); return; }
-            const u = UNITS.find(x => x.id === id);
+            const totalOwned = Object.values(save.unitCounts).reduce((a, b) => a + b, 0) + Object.values(save.shinyCounts).reduce((a, b) => a + b, 0);
+            if (totalOwned <= 1) { showToast("You cannot sell your very last unit!"); return; }
+            const u = UNITS.find(x => x.id === p.unitId);
             const sell = getUnitSellPrice(u.rarity);
-            save.unitCounts[id] = Math.max(0, (save.unitCounts[id] || 0) - 1);
-            if (save.unitCounts[id] === 0) {
-              save.loadout = save.loadout.filter(x => x !== id);
+            const gain = p.isShiny ? (curr === "gems" ? sell.gems * 2 : sell.coins * 2) : (curr === "gems" ? sell.gems : sell.coins);
+
+            if (p.isShiny) save.shinyCounts[p.unitId] = Math.max(0, (save.shinyCounts[p.unitId] || 0) - 1);
+            else save.unitCounts[p.unitId] = Math.max(0, (save.unitCounts[p.unitId] || 0) - 1);
+
+            const left = p.isShiny ? save.shinyCounts[p.unitId] : save.unitCounts[p.unitId];
+            if (left === 0) {
+              save.loadout = save.loadout.filter(x => x !== b.dataset.entry);
               if (save.loadout.length === 0) {
-                const fallback = Object.keys(save.unitCounts).find(k => save.unitCounts[k] > 0);
-                if (fallback) save.loadout.push(fallback);
+                const fbNorm = Object.keys(save.unitCounts).find(k => save.unitCounts[k] > 0);
+                const fbShiny = Object.keys(save.shinyCounts).find(k => save.shinyCounts[k] > 0);
+                if (fbShiny) save.loadout.push("shiny:" + fbShiny);
+                else if (fbNorm) save.loadout.push(fbNorm);
               }
             }
-            if (curr === "gems") save.gems += sell.gems;
-            else save.credits += sell.coins;
+            if (curr === "gems") save.gems += gain;
+            else save.credits += gain;
             writeSave();
             renderLobbyStats();
             renderInventory();
-            showToast(`Sold 1 ${u.name} for +${curr === "gems" ? sell.gems + " 💎" : sell.coins + " 🪙"}`);
+            showToast(`Sold 1 ${p.isShiny ? "✨ Shiny " : ""}${u.name} for +${gain} ${curr === "gems" ? "💎" : "🪙"}`);
           });
         });
       }
@@ -1638,22 +1699,27 @@
 
       function renderDock() {
         const cap = getMaxSlots();
-        const equipped = save.loadout.slice(0, cap).map(id => UNITS.find(u => u.id === id)).filter(Boolean);
+        const equipped = save.loadout.slice(0, cap).map(entry => {
+          const p = parseLoadoutEntry(entry);
+          const u = p ? UNITS.find(x => x.id === p.unitId) : null;
+          return u ? { entry, u, isShiny: p.isShiny } : null;
+        }).filter(Boolean);
         const du = document.getElementById("dockUnits");
-        du.innerHTML = equipped.map((u, idx) => {
+        du.innerHTML = equipped.map(({ entry, u, isShiny }, idx) => {
           const cant = battle && battle.cash < u.cost;
           return `
-            <button class="deploy-btn ${selectedUnitId === u.id ? "selected" : ""} ${cant ? "cant-afford" : ""}" data-id="${u.id}">
+            <button class="deploy-btn ${selectedUnitId === entry ? "selected" : ""} ${isShiny ? "shiny-card" : ""} ${cant ? "cant-afford" : ""}" data-id="${entry}">
               <span class="slot-num">${idx + 1}</span>
-              <div style="font-size:11px;font-weight:800;white-space:nowrap;padding-right:14px;" class="rarity-${u.rarity}">${u.name}</div>
+              <div style="font-size:11px;font-weight:800;white-space:nowrap;padding-right:14px;" class="rarity-${u.rarity}">${isShiny ? "✨ " : ""}${u.name}</div>
               <div style="font-size:10px;color:#bef264;font-weight:700;">$${u.cost} ${u.farm ? "• Farm" : u.aoe ? "• AOE" : u.splash ? "• Splash" : ""}</div>
             </button>
           `;
         }).join("");
 
         du.querySelectorAll(".deploy-btn").forEach(b => {
-          const u = UNITS.find(x => x.id === b.dataset.id);
-          b.addEventListener("mousemove", e => showUnitTooltip(u, e.clientX, e.clientY));
+          const p = parseLoadoutEntry(b.dataset.id);
+          const u = UNITS.find(x => x.id === p.unitId);
+          b.addEventListener("mousemove", e => showUnitTooltip(u, e.clientX, e.clientY, p.isShiny));
           b.addEventListener("mouseleave", hideUnitTooltip);
           b.addEventListener("click", () => {
             selectedUnitId = (selectedUnitId === b.dataset.id) ? null : b.dataset.id;
@@ -1701,7 +1767,8 @@
         for (const t of battle.towers) {
           const u = UNITS.find(x => x.id === t.unitId);
           if (u.farm > 0) {
-            const income = Math.floor(u.farm * (1 + (t.level - 1) * 0.6));
+            const baseFarm = t.isShiny ? Math.round(u.farm * 1.25) : u.farm;
+            const income = Math.floor(baseFarm * (1 + (t.level - 1) * 0.6));
             waveCash += income;
             battle.floatTexts.push({ x: t.x, y: t.y - 16, text: `+$${income}`, life: 1.4, color: "#fde047" });
           }
@@ -1740,7 +1807,7 @@
         sellConfirmArmed = false;
         clearTimeout(sellConfirmTimer);
         const u = UNITS.find(x => x.id === t.unitId);
-        inspName.textContent = `${u.name} (Lv ${t.level})`;
+        inspName.textContent = `${t.isShiny ? "✨ " : ""}${u.name} (Lv ${t.level})`;
         const upgCost = Math.floor(u.cost * 0.75 * t.level);
         const sellVal = Math.floor(t.spent * 0.75);
         const feats = getUnitFeatures(u).join(", ");
@@ -2029,6 +2096,15 @@
       function drawUnitSprite(t, u) {
         bCtx.save();
         bCtx.translate(t.x, t.y);
+        if (t.isShiny) {
+          bCtx.strokeStyle = "rgba(253, 224, 71, 0.85)";
+          bCtx.fillStyle = "rgba(253, 224, 71, 0.14)";
+          bCtx.lineWidth = 2;
+          bCtx.beginPath();
+          bCtx.arc(0, 0, u.titan ? 24 : 18, 0, Math.PI * 2);
+          bCtx.fill();
+          bCtx.stroke();
+        }
         const s = u.titan ? 1.35 : 1.0;
         bCtx.scale(s, s);
 
@@ -2147,7 +2223,8 @@
         drawSpawnAndBase(pts);
 
         if (hoverPos && !selectedTower && selectedUnitId) {
-          const u = UNITS.find(x => x.id === selectedUnitId);
+          const pEntry = parseLoadoutEntry(selectedUnitId);
+          const u = pEntry ? UNITS.find(x => x.id === pEntry.unitId) : null;
           if (u) {
             const valid = isValidPlacement(hoverPos.x, hoverPos.y, u) && battle.cash >= u.cost;
             bCtx.save();
@@ -2268,7 +2345,8 @@
         inspector.classList.add("hidden");
 
         if (!selectedUnitId) return; // Idle
-        const u = UNITS.find(un => un.id === selectedUnitId);
+        const pEntry = parseLoadoutEntry(selectedUnitId);
+        const u = pEntry ? UNITS.find(un => un.id === pEntry.unitId) : null;
         if (!u) return;
         if (battle.cash < u.cost) { showToast("Not enough cash!"); return; }
         if (!isValidPlacement(x, y, u)) { showToast("Invalid placement!"); return; }
@@ -2276,8 +2354,9 @@
         battle.cash -= u.cost;
         save.questProgress.placed++;
         battle.towers.push({
-          unitId: u.id, x, y, level: 1, spent: u.cost,
-          dmg: u.dmg, range: u.range, rate: u.rate,
+          unitId: u.id, isShiny: pEntry.isShiny, x, y, level: 1, spent: u.cost,
+          dmg: pEntry.isShiny ? Math.round(u.dmg * 1.35) : u.dmg,
+          range: u.range, rate: u.rate,
           cd: 0, angle: 0, targetMode: "First", kills: 0
         });
         selectedUnitId = null; // Return to idle
@@ -2373,6 +2452,22 @@
         writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
         if (battle) renderDock();
         showToast("All 32 Units Unlocked!");
+      });
+      document.getElementById("admShinyAll").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        save.unlocked = UNITS.map(u => u.id);
+        if (!save.shinyCounts) save.shinyCounts = {};
+        UNITS.forEach(u => { save.shinyCounts[u.id] = (save.shinyCounts[u.id] || 0) + 1; });
+        writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
+        if (battle) renderDock();
+        showToast("✨ Granted 1 Shiny copy of all 32 Units!");
+      });
+      document.getElementById("admShinyToggle").addEventListener("click", e => {
+        if (!adminUnlocked) return;
+        adminForceShiny = !adminForceShiny;
+        e.target.textContent = adminForceShiny ? "✨ Shiny Odds: 100%" : "✨ Shiny Odds: 10%";
+        e.target.classList.toggle("active-toggle", adminForceShiny);
+        showToast(adminForceShiny ? "✨ Guaranteed Shiny Rolls ON!" : "Shiny Rolls reset to 10%");
       });
       document.getElementById("admRankUp").addEventListener("click", () => {
         if (!adminUnlocked) return;
