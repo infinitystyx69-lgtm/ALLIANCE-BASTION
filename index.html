@@ -653,6 +653,54 @@
       z-index: 90;
       pointer-events: none;
     }
+
+    /* Mobile & Responsive Layout Mode */
+    body.mobile-mode .topbar {
+      height: auto;
+      min-height: 46px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    body.mobile-mode .brand { font-size: 13px; }
+    body.mobile-mode .hud-stats { gap: 4px; }
+    body.mobile-mode .stat-pill { padding: 3px 7px; font-size: 11px; }
+    body.mobile-mode .btn { padding: 6px 9px; font-size: 11px; min-height: 32px; }
+    body.mobile-mode .lobby-overlay { padding: 8px; }
+    body.mobile-mode .tab-bar {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding-bottom: 2px;
+    }
+    body.mobile-mode .tab-btn { flex-shrink: 0; padding: 6px 10px; font-size: 11px; }
+    body.mobile-mode .lobby-panel { padding: 10px; }
+    body.mobile-mode .modes-grid { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    body.mobile-mode .armory-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    body.mobile-mode .crate-grid { grid-template-columns: 1fr; }
+    body.mobile-mode .unit-dock {
+      height: 76px;
+      justify-content: flex-start;
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    body.mobile-mode .deploy-btn { min-width: 108px; height: 58px; padding: 5px 8px; }
+    body.mobile-mode .inspector {
+      top: auto;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      width: auto;
+      padding: 10px;
+    }
+    body.mobile-mode .ability-bar { bottom: 8px; left: 8px; flex-wrap: wrap; }
+    body.mobile-mode .ability-btn { padding: 6px 9px; font-size: 11px; }
+    body.mobile-mode .toast { bottom: 86px; font-size: 11px; max-width: 90vw; text-align: center; }
+    .view-opt-btn.active-view {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--sky);
+      color: #7dd3fc;
+    }
   </style>
 </head>
 <body>
@@ -685,6 +733,7 @@
           <button class="btn" id="btnBackLobby">Base</button>
         </div>
         <button class="btn" id="btnHelp" title="How to Play">📖 GUIDE</button>
+        <button class="btn" id="btnSettings" title="Settings & View Mode">⚙️</button>
         <button class="btn" id="btnMute" title="Toggle Sound">🔊</button>
         <button class="btn" id="btnOpenAdmin" title="System Console" style="opacity:0.65;font-family:monospace;letter-spacing:0.05em;">⌘ SYS</button>
       </div>
@@ -898,6 +947,31 @@
     </div>
   </div>
 
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card" style="max-width:400px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;color:#e2e8f0;">⚙️ Settings</h3>
+        <button class="btn" id="btnCloseSettings" style="padding:3px 8px;">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:12px;color:#cbd5e1;">
+        <div style="background:rgba(15,23,42,0.7);border:1px solid var(--border);border-radius:10px;padding:10px;">
+          <div style="font-weight:800;color:#7dd3fc;margin-bottom:6px;">Screen View Mode</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Switch between Laptop and Mobile layout anytime.</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <button class="btn view-opt-btn" id="viewAuto" style="justify-content:center;">🔄 Auto</button>
+            <button class="btn view-opt-btn" id="viewLaptop" style="justify-content:center;">💻 Laptop</button>
+            <button class="btn view-opt-btn" id="viewMobile" style="justify-content:center;">📱 Mobile</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btnSettingsMute" style="flex:1;justify-content:center;">🔊 Sound: ON</button>
+          <button class="btn" id="btnSettingsGuide" style="flex:1;justify-content:center;">📖 Open Guide</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- How to Play Modal (Auto-shown for new players) -->
   <div class="modal-backdrop hidden" id="howToPlayModal">
     <div class="modal-card" style="max-width:480px;">
@@ -1092,6 +1166,7 @@
           questProgress: { kills: 0, waves: 0, placed: 0, wins: 0 },
           claimedQuests: {},
           seenTutorial: false,
+        viewMode: "auto",
           battle: null
         };
       }
@@ -1200,6 +1275,7 @@
       }
 
       function showUnitTooltip(u, clientX, clientY, isShiny = false) {
+        if (document.body.classList.contains("mobile-mode")) return;
         const feats = getUnitFeatures(u).map(f => `<span class="trait-tag">${f}</span>`).join(" ");
         const normOwned = (save.unitCounts && save.unitCounts[u.id]) || 0;
         const shinyOwned = (save.shinyCounts && save.shinyCounts[u.id]) || 0;
@@ -1797,6 +1873,24 @@
           btnAbilitySmite.textContent = battle.smiteCd > 0
             ? `⚡ Smite (${Math.ceil(battle.smiteCd)}s)` : "⚡ Smite";
         }
+
+        // Keep open unit inspector upgrade button & kills live as cash changes
+        if (selectedTower && !inspector.classList.contains("hidden")) {
+          const u = UNITS.find(x => x.id === selectedTower.unitId);
+          if (u) {
+            const maxLv = getUnitMaxLevel(u);
+            const upgCost = Math.floor(u.cost * 0.75 * selectedTower.level);
+            btnUpgradeTower.textContent = selectedTower.level >= maxLv ? "Max Level (E)" : `Upgrade $${upgCost} (E)`;
+            btnUpgradeTower.disabled = selectedTower.level >= maxLv || battle.cash < upgCost;
+          }
+        }
+
+        // Keep hotbar affordability live as cash changes from kills
+        document.querySelectorAll("#dockUnits .deploy-btn").forEach(btn => {
+          const pEntry = parseLoadoutEntry(btn.dataset.id);
+          const u = pEntry ? UNITS.find(x => x.id === pEntry.unitId) : null;
+          if (u) btn.classList.toggle("cant-afford", battle.cash < u.cost);
+        });
       }
 
       function renderDock() {
@@ -2230,66 +2324,142 @@
       function drawUnitSprite(t, u) {
         bCtx.save();
         bCtx.translate(t.x, t.y);
+        const s = u.titan ? 1.32 : 1.0;
+
+        // 2.5D Ground Drop Shadow
+        bCtx.fillStyle = "rgba(0, 0, 0, 0.40)";
+        bCtx.beginPath();
+        bCtx.ellipse(0, 11 * s, 12 * s, 5.5 * s, 0, 0, Math.PI * 2);
+        bCtx.fill();
+
+        // 2.5D Shiny Pedestal Aura
         if (t.isShiny) {
-          bCtx.strokeStyle = "rgba(253, 224, 71, 0.85)";
-          bCtx.fillStyle = "rgba(253, 224, 71, 0.14)";
+          bCtx.strokeStyle = "rgba(253, 224, 71, 0.9)";
+          bCtx.fillStyle = "rgba(253, 224, 71, 0.16)";
           bCtx.lineWidth = 2;
           bCtx.beginPath();
-          bCtx.arc(0, 0, u.titan ? 24 : 18, 0, Math.PI * 2);
+          bCtx.ellipse(0, 10 * s, 16 * s, 7.5 * s, 0, 0, Math.PI * 2);
           bCtx.fill();
           bCtx.stroke();
         }
-        const s = u.titan ? 1.35 : 1.0;
+
         bCtx.scale(s, s);
 
         if (u.farm > 0) {
-          bCtx.fillStyle = u.suit;
-          bCtx.fillRect(-14, -14, 28, 28);
-          bCtx.fillStyle = u.color;
-          bCtx.fillRect(-10, -10, 20, 20);
-          bCtx.fillStyle = "#fff";
-          bCtx.font = "bold 13px sans-serif";
-          bCtx.textAlign = "center";
-          bCtx.textBaseline = "middle";
-          bCtx.fillText("$", 0, 1);
-        } else {
-          // Shoulders / Suit
+          // 2.5D Farm Stage / Tower Block
+          bCtx.fillStyle = "#0f172a";
+          bCtx.strokeStyle = "#334155";
+          bCtx.lineWidth = 1.4;
+          bCtx.beginPath();
+          bCtx.roundRect(-14, -4, 28, 16, 4);
+          bCtx.fill(); bCtx.stroke();
+
+          // Upper extruded deck
           bCtx.fillStyle = u.suit;
           bCtx.beginPath();
-          bCtx.roundRect(-11, -6, 22, 16, 5);
+          bCtx.roundRect(-13, -13, 26, 14, 4);
+          bCtx.fill(); bCtx.stroke();
+
+          // Glowing roof pad
+          bCtx.fillStyle = u.color;
+          bCtx.beginPath();
+          bCtx.roundRect(-9, -11, 18, 9, 3);
           bCtx.fill();
+
+          // Holographic $ sign
+          bCtx.fillStyle = "#fff";
+          bCtx.font = "bold 12px sans-serif";
+          bCtx.textAlign = "center";
+          bCtx.textBaseline = "middle";
+          bCtx.fillText("$", 0, -6);
+        } else {
+          const ang = t.angle || 0;
+          const dx = Math.cos(ang);
+          const dy = Math.sin(ang);
+
+          // 2.5D Boots / Legs
+          bCtx.fillStyle = "#090d16";
+          bCtx.fillRect(-6, 6, 5, 6);
+          bCtx.fillRect(1, 6, 5, 6);
+
+          // 2.5D Torso / Suit with shaded edge
+          bCtx.fillStyle = u.suit;
+          bCtx.strokeStyle = "#0f172a";
+          bCtx.lineWidth = 1.3;
+          bCtx.beginPath();
+          bCtx.roundRect(-10, -4, 20, 13, 4);
+          bCtx.fill(); bCtx.stroke();
+
+          // Shirt collar & colored tie
+          bCtx.fillStyle = "#e2e8f0";
+          bCtx.beginPath();
+          bCtx.moveTo(-3, -4); bCtx.lineTo(3, -4); bCtx.lineTo(0, 1); bCtx.closePath();
+          bCtx.fill();
+          bCtx.fillStyle = u.color;
+          bCtx.fillRect(-1.5, -2, 3, 7);
 
           // Titan Core Glow
           if (u.titan) {
+            bCtx.fillStyle = "#0f172a";
+            bCtx.beginPath(); bCtx.arc(0, 2, 4.8, 0, Math.PI * 2); bCtx.fill();
             bCtx.fillStyle = u.color;
-            bCtx.beginPath();
-            bCtx.arc(0, 3, 4, 0, Math.PI * 2);
-            bCtx.fill();
+            bCtx.beginPath(); bCtx.arc(0, 2, 3.2, 0, Math.PI * 2); bCtx.fill();
           }
 
-          // Head rotated toward target
-          bCtx.rotate(t.angle || 0);
+          // 2.5D Head shifted slightly toward aim direction
+          const hx = dx * 2.5;
+          const hy = -10 + dy * 1.5;
+
           if (u.cat === "TV" || u.id.includes("tv")) {
+            bCtx.strokeStyle = "#94a3b8"; bCtx.lineWidth = 1.4;
+            bCtx.beginPath(); bCtx.moveTo(hx - 3, hy - 6); bCtx.lineTo(hx - 6, hy - 11); bCtx.moveTo(hx + 3, hy - 6); bCtx.lineTo(hx + 6, hy - 11); bCtx.stroke();
             bCtx.fillStyle = "#0f172a";
-            bCtx.fillRect(-7, -8, 14, 16);
+            bCtx.strokeStyle = "#334155";
+            bCtx.beginPath(); bCtx.roundRect(hx - 9, hy - 7, 18, 13, 3); bCtx.fill(); bCtx.stroke();
             bCtx.fillStyle = u.head;
-            bCtx.fillRect(-4, -6, 9, 12);
+            bCtx.fillRect(hx - 6.5 + dx * 1.2, hy - 4.5, 13, 8);
           } else if (u.cat === "Speaker" || u.id.includes("speaker")) {
+            bCtx.fillStyle = "#1e293b";
+            bCtx.strokeStyle = "#0f172a";
+            bCtx.beginPath(); bCtx.roundRect(hx - 8, hy - 8, 16, 14, 3); bCtx.fill(); bCtx.stroke();
             bCtx.fillStyle = u.head;
-            bCtx.fillRect(-6, -8, 12, 16);
+            bCtx.beginPath(); bCtx.roundRect(hx - 7 + dx * 1.5, hy - 7, 14, 12, 2); bCtx.fill();
             bCtx.fillStyle = "#0f172a";
-            bCtx.beginPath(); bCtx.arc(1, -3, 2.5, 0, Math.PI * 2); bCtx.arc(1, 3, 2.5, 0, Math.PI * 2); bCtx.fill();
+            bCtx.beginPath();
+            bCtx.arc(hx - 2.5 + dx * 2, hy - 1, 2.6, 0, Math.PI * 2);
+            bCtx.arc(hx + 3 + dx * 2, hy - 1, 2.6, 0, Math.PI * 2);
+            bCtx.fill();
           } else if (u.cat === "Clock") {
+            bCtx.fillStyle = "#92400e";
+            bCtx.beginPath(); bCtx.arc(hx, hy + 1.5, 8.2, 0, Math.PI * 2); bCtx.fill();
             bCtx.fillStyle = u.head;
-            bCtx.beginPath(); bCtx.arc(0, 0, 8, 0, Math.PI * 2); bCtx.fill();
-            bCtx.strokeStyle = "#451a03"; bCtx.lineWidth = 1.5;
-            bCtx.beginPath(); bCtx.moveTo(0, 0); bCtx.lineTo(0, -5); bCtx.moveTo(0, 0); bCtx.lineTo(4, 0); bCtx.stroke();
-          } else {
-            // Cameraman / Drillman head + lens
+            bCtx.strokeStyle = "#451a03"; bCtx.lineWidth = 1.2;
+            bCtx.beginPath(); bCtx.arc(hx, hy, 8, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+            bCtx.fillStyle = "#fef3c7";
+            bCtx.beginPath(); bCtx.arc(hx + dx * 1, hy, 5.5, 0, Math.PI * 2); bCtx.fill();
+            bCtx.strokeStyle = "#451a03"; bCtx.lineWidth = 1.3;
+            bCtx.beginPath(); bCtx.moveTo(hx + dx * 1, hy); bCtx.lineTo(hx + dx * 1, hy - 4); bCtx.moveTo(hx + dx * 1, hy); bCtx.lineTo(hx + dx * 1 + 3.5, hy); bCtx.stroke();
+          } else if (u.cat === "Drill" || u.id.includes("drill")) {
             bCtx.fillStyle = u.head;
-            bCtx.fillRect(-6, -6, 13, 12);
+            bCtx.strokeStyle = "#1e293b";
+            bCtx.beginPath(); bCtx.roundRect(hx - 6, hy - 6, 12, 11, 3); bCtx.fill(); bCtx.stroke();
             bCtx.fillStyle = u.color;
-            bCtx.beginPath(); bCtx.arc(6, 0, 4, 0, Math.PI * 2); bCtx.fill();
+            bCtx.beginPath();
+            bCtx.moveTo(hx + dx * 11, hy + dy * 7);
+            bCtx.lineTo(hx - dy * 4, hy + dx * 4);
+            bCtx.lineTo(hx + dy * 4, hy - dx * 4);
+            bCtx.closePath();
+            bCtx.fill(); bCtx.stroke();
+          } else {
+            bCtx.fillStyle = "#334155";
+            bCtx.strokeStyle = "#0f172a";
+            bCtx.beginPath(); bCtx.roundRect(hx - 7, hy - 6, 14, 11, 2.5); bCtx.fill(); bCtx.stroke();
+            bCtx.fillStyle = u.head;
+            bCtx.fillRect(hx - 5.5, hy - 4.5, 11, 8);
+            bCtx.fillStyle = "#0f172a";
+            bCtx.beginPath(); bCtx.arc(hx + dx * 6.5, hy + dy * 4.5, 4.4, 0, Math.PI * 2); bCtx.fill();
+            bCtx.fillStyle = u.color;
+            bCtx.beginPath(); bCtx.arc(hx + dx * 7.5, hy + dy * 5, 2.8, 0, Math.PI * 2); bCtx.fill();
           }
         }
         bCtx.restore();
@@ -2298,7 +2468,7 @@
           bCtx.fillStyle = "#fde047";
           bCtx.font = "bold 10px sans-serif";
           bCtx.textAlign = "center";
-          bCtx.fillText("★".repeat(t.level - 1), t.x, t.y + 22);
+          bCtx.fillText("★".repeat(t.level - 1), t.x, t.y + 21 * s);
         }
       }
 
@@ -2540,9 +2710,11 @@
         AudioSys.init();
         const r = battleCanvas.getBoundingClientRect();
         const x = e.clientX - r.left, y = e.clientY - r.top;
+        hoverPos = { x, y };
+        const tapRad = (e.pointerType === "touch" || document.body.classList.contains("mobile-mode")) ? 26 : 20;
 
         for (const t of battle.towers) {
-          if (Math.hypot(t.x - x, t.y - y) < 20) { openInspector(t); return; }
+          if (Math.hypot(t.x - x, t.y - y) < tapRad) { openInspector(t); return; }
         }
         selectedTower = null;
         sellConfirmArmed = false;
@@ -2607,6 +2779,46 @@
           writeSave();
         }
       }
+      function applyViewMode() {
+        const mode = save.viewMode || "auto";
+        const isMobile = mode === "mobile" || (mode === "auto" && (window.innerWidth <= 820 || (navigator.maxTouchPoints > 0 && window.innerWidth <= 960)));
+        document.body.classList.toggle("mobile-mode", isMobile);
+        document.getElementById("viewAuto").classList.toggle("active-view", mode === "auto");
+        document.getElementById("viewLaptop").classList.toggle("active-view", mode === "laptop");
+        document.getElementById("viewMobile").classList.toggle("active-view", mode === "mobile");
+        const bv = document.getElementById("battleView");
+        if (typeof resizeBattleCanvas === "function" && bv && !bv.classList.contains("hidden")) {
+          setTimeout(resizeBattleCanvas, 30);
+        }
+      }
+      function setViewMode(mode) {
+        save.viewMode = mode;
+        writeSave();
+        applyViewMode();
+        showToast(`View set to ${mode.toUpperCase()}`);
+      }
+      document.getElementById("viewAuto").addEventListener("click", () => setViewMode("auto"));
+      document.getElementById("viewLaptop").addEventListener("click", () => setViewMode("laptop"));
+      document.getElementById("viewMobile").addEventListener("click", () => setViewMode("mobile"));
+      document.getElementById("btnSettings").addEventListener("click", () => {
+        document.getElementById("btnSettingsMute").textContent = AudioSys.muted ? "🔇 Sound: OFF" : "🔊 Sound: ON";
+        applyViewMode();
+        document.getElementById("settingsModal").classList.remove("hidden");
+      });
+      document.getElementById("btnCloseSettings").addEventListener("click", () => {
+        document.getElementById("settingsModal").classList.add("hidden");
+      });
+      document.getElementById("btnSettingsMute").addEventListener("click", () => {
+        btnMute.click();
+        document.getElementById("btnSettingsMute").textContent = AudioSys.muted ? "🔇 Sound: OFF" : "🔊 Sound: ON";
+      });
+      document.getElementById("btnSettingsGuide").addEventListener("click", () => {
+        document.getElementById("settingsModal").classList.add("hidden");
+        document.getElementById("howToPlayModal").classList.remove("hidden");
+      });
+      window.addEventListener("resize", applyViewMode);
+      applyViewMode();
+
       document.getElementById("btnHelp").addEventListener("click", () => {
         document.getElementById("howToPlayModal").classList.remove("hidden");
       });
