@@ -720,7 +720,7 @@
         <div class="stat-pill">🪙 <span id="lblCredits">350</span> Coins</div>
         <div class="stat-pill">💎 <span id="lblGems">50</span> Gems</div>
         <div class="stat-pill">♾️ Rank <span id="lblEndlessRank">0</span></div>
-        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/38</div>
+        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/40</div>
       </div>
 
       <div class="hud-stats hidden" id="battleStats">
@@ -859,7 +859,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div>
               <h2 style="margin:0;font-size:18px;">📖 Alliance Unit Index</h2>
-              <div style="font-size:12px;color:var(--muted);">All 38 units across Common to Exclusive. Hover any unit for stats, traits &amp; Exists count.</div>
+              <div style="font-size:12px;color:var(--muted);">All 40 units across Common to Ultimate. Hover any unit for stats, traits &amp; Exists count.</div>
             </div>
           </div>
           <div class="filter-row" id="indexFilters"></div>
@@ -935,7 +935,7 @@
         <div class="admin-grid">
           <button class="adm-tile" id="admCredits"><span>🪙 +1,000 Coins</span><span class="adm-sub">Add lobby currency</span></button>
           <button class="adm-tile" id="admGems"><span>💎 +100 Gems</span><span class="adm-sub">Exclusive shop currency</span></button>
-          <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All 38 Units</span><span class="adm-sub">Populate full inventory</span></button>
+          <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All 40 Units</span><span class="adm-sub">Populate full inventory</span></button>
           <button class="adm-tile" id="admShinyAll"><span>✨ Grant All Shiny</span><span class="adm-sub">+1 Shiny of every unit</span></button>
           <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 10%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
           <button class="adm-tile" id="admLuckToggle"><span>🍀 Roll Luck: Normal</span><span class="adm-sub">Boost rare/mythic/godly odds</span></button>
@@ -995,7 +995,7 @@
       <div style="font-size:12px;color:#cbd5e1;line-height:1.5;display:flex;flex-direction:column;gap:8px;">
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#fde047;">1. Summon &amp; Equip Loadout</strong><br>
-          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect 38 Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
+          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect 40 Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
         </div>
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#4ade80;">2. Deploy &amp; Keyboard Controls</strong><br>
@@ -1646,7 +1646,7 @@
           });
         });
 
-        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive", "Ultimate"];
+        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive", "Ultimate", "Limited"];
         const fRow = document.getElementById("inventoryFilters");
         fRow.innerHTML = cats.map(c => `<button class="cat-pill ${armoryFilter === c ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
         fRow.querySelectorAll(".cat-pill").forEach(b => b.addEventListener("click", () => {
@@ -1654,9 +1654,11 @@
           renderInventory();
         }));
 
+        const isLimitedUnit = u => (u.rarity === "exclusive" || u.rarity === "ultimate");
+        const matchesCat = (u, f) => f === "All" || (f === "Ultimate" ? u.rarity === "ultimate" : f === "Limited" ? isLimitedUnit(u) : f === "Clock" ? (u.cat === "Clock" || u.id.includes("clock")) : u.cat === f);
         const entries = [];
         UNITS.forEach(u => {
-          if (armoryFilter !== "All" && u.cat !== armoryFilter) return;
+          if (!matchesCat(u, armoryFilter)) return;
           if ((save.shinyCounts[u.id] || 0) > 0) entries.push({ u, isShiny: true, count: save.shinyCounts[u.id] });
           if ((save.unitCounts[u.id] || 0) > 0) entries.push({ u, isShiny: false, count: save.unitCounts[u.id] });
         });
@@ -1680,7 +1682,7 @@
                 <strong class="rarity-${u.rarity}">${isShiny ? '<span class="shiny-badge">✨ SHINY</span> ' : ""}${u.name} <span style="color:#fff;">x${count}</span></strong>
                 <span class="rarity-${u.rarity}" style="text-transform:uppercase;font-size:9px;font-weight:800;">${u.rarity}</span>
               </div>
-              <div style="color:var(--muted);font-size:10px;">${u.cat} • $${u.cost} ${u.farm ? `• +$${farmShow}/wave` : `• DMG ${dmgShow}`}</div>
+              <div style="color:var(--muted);font-size:10px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>${u.cat} • $${u.cost} ${u.farm ? `• +$${farmShow}/wave` : `• DMG ${dmgShow}`}</span>${(u.rarity === "exclusive" || u.rarity === "ultimate") ? `<span style="background:rgba(244,114,182,0.18);border:1px solid rgba(244,114,182,0.55);color:#f9a8d4;font-size:8.5px;font-weight:900;padding:1px 5px;border-radius:4px;">LIMITED</span>` : ""}</div>
               <div style="display:flex;gap:4px;margin-top:auto;padding-top:4px;">
                 <button class="btn ${equipped ? "danger" : "primary"} equip-toggle-btn" data-entry="${entryKey}" style="flex:1;justify-content:center;padding:4px 6px;">${equipped ? "Unequip" : "Equip"}</button>
                 <button class="btn amber sell-inv-btn" data-entry="${entryKey}" data-curr="coins" title="Sell 1 for Coins" style="padding:4px 6px;">+${sCoins}🪙</button>
@@ -1747,7 +1749,7 @@
       }
 
       function renderIndex() {
-        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive", "Ultimate"];
+        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive", "Ultimate", "Limited"];
         const fRow = document.getElementById("indexFilters");
         fRow.innerHTML = cats.map(c => `<button class="cat-pill ${indexFilter === c ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
         fRow.querySelectorAll(".cat-pill").forEach(b => b.addEventListener("click", () => {
@@ -1755,7 +1757,8 @@
           renderIndex();
         }));
 
-        const list = UNITS.filter(u => indexFilter === "All" || u.cat === indexFilter || (indexFilter === "Ultimate" && u.rarity === "ultimate"));
+        const isLim = u => (u.rarity === "exclusive" || u.rarity === "ultimate");
+        const list = UNITS.filter(u => indexFilter === "All" || (indexFilter === "Ultimate" ? u.rarity === "ultimate" : indexFilter === "Limited" ? isLim(u) : indexFilter === "Clock" ? (u.cat === "Clock" || u.id.includes("clock")) : u.cat === indexFilter));
         const grid = document.getElementById("indexGrid");
         grid.innerHTML = list.map(u => {
           const discovered = save.unlocked.includes(u.id);
@@ -1766,7 +1769,7 @@
                 <strong class="rarity-${u.rarity}">${u.name}</strong>
                 <span class="rarity-${u.rarity}" style="text-transform:uppercase;font-size:9px;font-weight:800;">${u.rarity}</span>
               </div>
-              <div style="color:var(--muted);font-size:10px;">${u.cat} • $${u.cost} ${u.farm ? `• +$${u.farm}/wave` : `• DMG ${u.dmg}`}</div>
+              <div style="color:var(--muted);font-size:10px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>${u.cat} • $${u.cost} ${u.farm ? `• +$${u.farm}/wave` : `• DMG ${u.dmg}`}</span>${isLim(u) ? `<span style="background:rgba(244,114,182,0.18);border:1px solid rgba(244,114,182,0.55);color:#f9a8d4;font-size:8.5px;font-weight:900;padding:1px 5px;border-radius:4px;">LIMITED</span>` : ""}</div>
               <div class="trait-row">${feats}</div>
               <div style="font-size:10px;color:${discovered ? "#4ade80" : "#94a3b8"};font-weight:700;margin-top:auto;">
                 ${discovered ? `DISCOVERED • Owned: x${(save.unitCounts && save.unitCounts[u.id]) || 0}` : `UNDISCOVERED (${(u.rarity === "exclusive" || u.rarity === "ultimate") ? "Gem Shop" : "Coin Crates"})`}
@@ -4510,7 +4513,7 @@
         UNITS.forEach(u => { if (!save.unitCounts[u.id]) save.unitCounts[u.id] = 1; });
         writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
         if (battle) renderDock();
-        showToast("All 38 Units Unlocked!");
+        showToast("All 40 Units Unlocked!");
       });
       document.getElementById("admShinyAll").addEventListener("click", () => {
         if (!adminUnlocked) return;
@@ -4519,7 +4522,7 @@
         UNITS.forEach(u => { save.shinyCounts[u.id] = (save.shinyCounts[u.id] || 0) + 1; });
         writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
         if (battle) renderDock();
-        showToast("✨ Granted 1 Shiny copy of all 38 Units!");
+        showToast("✨ Granted 1 Shiny copy of all 40 Units!");
       });
       document.getElementById("admShinyToggle").addEventListener("click", e => {
         if (!adminUnlocked) return;
