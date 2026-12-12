@@ -1087,6 +1087,8 @@
         { id:"upg_titan_clock", name:"Upgraded Titan Clockman", cat:"Titan", rarity:"ultimate", cost:2800, dmg:720, range:285, rate:0.38, air:true, splash:110, aoe:true, slow:0.8, stun:1.5, farm:0, color:"#fde047", head:"#fbbf24", suit:"#78350f", titan:true, desc:"ULTIMATE: Golden chrono-cannons, time-stop aura & reality-splitting blade." }
       ];
 
+      const UNIT_BY_ID = Object.fromEntries(UNITS.map(u => [u.id, u]));
+
       const COIN_CRATES = [
         {
           id: "basic", name: "Alliance Supply", icon: "📦", cost: 100,
@@ -2211,8 +2213,18 @@
         if (!battle || battle.ended) {
           save.battle = null;
         } else {
+          const cleanTowers = (battle.towers || []).map(t => {
+            const { _weapons, _wLv, _buffCount, _rateMult, ...rest } = t;
+            return rest;
+          });
+          const cleanEnemies = (battle.enemies || []).map(e => {
+            const { lastHitBy, ...rest } = e;
+            return rest;
+          });
           save.battle = {
             ...battle,
+            towers: cleanTowers,
+            enemies: cleanEnemies,
             projectiles: [],
             particles: [],
             beams: [],
@@ -2391,6 +2403,11 @@
 
       function updateBattle(dt) {
         if (!battle || battle.ended) return;
+        battle._saveTick = (battle._saveTick || 0) + dt;
+        if (battle._saveTick >= 0.8) {
+          battle._saveTick = 0;
+          saveBattleState();
+        }
         const simDt = dt * battle.speed;
         const pts = getPathPoints();
 
@@ -2469,27 +2486,57 @@
           if (battle.beams[i].life <= 0) battle.beams.splice(i, 1);
         }
 
-        for (const t of battle.towers) {
-          const u = UNITS.find(x => x.id === t.unitId);
-          if (u.farm) continue;
+        const towerCount = battle.towers.length;
+        const enemies = battle.enemies;
+        for (let ti = 0; ti < towerCount; ti++) {
+          const t = battle.towers[ti];
+          const u = UNIT_BY_ID[t.unitId];
+          if (!u || u.farm) continue;
 
-          let rateMult = 1;
-          for (const other of battle.towers) {
-            const ou = UNITS.find(x => x.id === other.unitId);
-            if (ou.buffRate && Math.hypot(other.x - t.x, other.y - t.y) <= other.range) rateMult += ou.buffRate;
+          if (t._buffCount !== towerCount) {
+            let rm = 1;
+            for (let oi = 0; oi < towerCount; oi++) {
+              const other = battle.towers[oi];
+              const ou = UNIT_BY_ID[other.unitId];
+              if (ou && ou.buffRate && Math.hypot(other.x - t.x, other.y - t.y) <= other.range) rm += ou.buffRate;
+            }
+            t._rateMult = rm;
+            t._buffCount = towerCount;
           }
+          const rateMult = t._rateMult || 1;
 
-          const weapons = getUnitWeapons(t, u);
+          if (!t._weapons || t._wLv !== t.level) {
+            t._weapons = getUnitWeapons(t, u);
+            t._wLv = t.level;
+          }
+          const weapons = t._weapons;
           if (!t.wCds) t.wCds = [t.cd || 0, 0, 0];
 
-          weapons.forEach((w, wIdx) => {
+          for (let wIdx = 0; wIdx < weapons.length; wIdx++) {
+            const w = weapons[wIdx];
             t.wCds[wIdx] = (t.wCds[wIdx] || 0) - simDt * rateMult;
-            if (t.wCds[wIdx] <= 0) {
-              const candidates = battle.enemies.filter(e => Math.hypot(e.x - t.x, e.y - t.y) <= w.range);
-              if (candidates.length > 0) {
-                let target = candidates[0];
-                if (t.targetMode === "Strong") target = candidates.reduce((a, b) => b.hp > a.hp ? b : a, candidates[0]);
-                else if (t.targetMode === "Close") target = candidates.reduce((a, b) => Math.hypot(b.x - t.x, b.y - t.y) < Math.hypot(a.x - t.x, a.y - t.y) ? b : a, candidates[0]);
+            if (t.wCds[wIdx] <= 0 && enemies.length > 0) {
+              const r2 = w.range * w.range;
+              let target = null;
+              let bestMetric = t.targetMode === "Strong" ? -1 : Infinity;
+              const candidates = w.aoe ? [] : null;
+              for (let ei = 0; ei < enemies.length; ei++) {
+                const e = enemies[ei];
+                const dx = e.x - t.x, dy = e.y - t.y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 <= r2) {
+                  if (candidates) candidates.push(e);
+                  if (!target) {
+                    target = e;
+                    bestMetric = t.targetMode === "Strong" ? e.hp : d2;
+                  } else if (t.targetMode === "Strong" && e.hp > bestMetric) {
+                    target = e; bestMetric = e.hp;
+                  } else if (t.targetMode === "Close" && d2 < bestMetric) {
+                    target = e; bestMetric = d2;
+                  }
+                }
+              }
+              if (target) {
 
                 if (wIdx === 0) t.angle = Math.atan2(target.y - t.y, target.x - t.x);
                 t.wCds[wIdx] = w.rate;
@@ -2537,7 +2584,7 @@
                 if (wIdx === 0) AudioSys.beep(260 + (u.cost % 200), 0.04, "square", 0.02);
               }
             }
-          });
+          }
         }
 
         // Projectiles (including persistent spinning kamikaze saws)
@@ -2989,8 +3036,8 @@
           tScene.fog = new THREE.FogExp2(0x0b1120, 0.00055);
 
           tCamera = new THREE.PerspectiveCamera(45, battleW / battleH, 10, 3000);
-          tRenderer = new THREE.WebGLRenderer({ canvas: battle3DCanvas, antialias: false, powerPreference: "default" });
-          tRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+          tRenderer = new THREE.WebGLRenderer({ canvas: battle3DCanvas, antialias: false, powerPreference: "high-performance" });
+          tRenderer.setPixelRatio(1);
           tRenderer.setSize(battleW, battleH, false);
           tRenderer.shadowMap.enabled = false;
 
@@ -3016,6 +3063,11 @@
             tRangeRings.push(rMesh);
           }
 
+          battle3DCanvas.addEventListener("webglcontextlost", ev => {
+            ev.preventDefault();
+            use3D = false;
+            console.warn("WebGL context lost — switched to 2D fallback.");
+          }, false);
           resetCamera3D();
         } catch (err) {
           use3D = false;
@@ -3037,18 +3089,22 @@
         return { x: x - battleW / 2, z: y - battleH / 2 };
       }
 
+      let _s2bNdc = null, _s2bRay = null, _s2bPlane = null, _s2bHit = null;
       function screenToBattle2D(clientX, clientY) {
         const rect = battleCanvas.getBoundingClientRect();
         const sx = clientX - rect.left;
         const sy = clientY - rect.top;
         if (!use3D || !tCamera) return { x: sx, y: sy };
-        const ndc = new THREE.Vector2((sx / rect.width) * 2 - 1, -(sy / rect.height) * 2 + 1);
-        const raycaster = new THREE.Raycaster();
-        raycaster.setFromCamera(ndc, tCamera);
-        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-        const hit = new THREE.Vector3();
-        if (raycaster.ray.intersectPlane(plane, hit)) {
-          return { x: hit.x + battleW / 2, y: hit.z + battleH / 2 };
+        if (!_s2bNdc) {
+          _s2bNdc = new THREE.Vector2();
+          _s2bRay = new THREE.Raycaster();
+          _s2bPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+          _s2bHit = new THREE.Vector3();
+        }
+        _s2bNdc.set((sx / Math.max(1, rect.width)) * 2 - 1, -(sy / Math.max(1, rect.height)) * 2 + 1);
+        _s2bRay.setFromCamera(_s2bNdc, tCamera);
+        if (_s2bRay.ray.intersectPlane(_s2bPlane, _s2bHit)) {
+          return { x: _s2bHit.x + battleW / 2, y: _s2bHit.z + battleH / 2 };
         }
         return { x: sx, y: sy };
       }
@@ -3173,8 +3229,8 @@
         const nextRand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
         // Distant horizon skyline / mountains / cyber towers
-        for (let j = 0; j < 24; j++) {
-          const ang = (j / 24) * Math.PI * 2;
+        for (let j = 0; j < 14; j++) {
+          const ang = (j / 14) * Math.PI * 2;
           const dist = Math.max(battleW, battleH) * 0.68 + 110 + nextRand() * 90;
           const hx = Math.cos(ang) * dist;
           const hz = Math.sin(ang) * dist;
@@ -3209,8 +3265,8 @@
           }
         }
 
-        for (let i = 0; i < 28; i++) {
-          const angle = (i / 28) * Math.PI * 2 + nextRand() * 0.2;
+        for (let i = 0; i < 16; i++) {
+          const angle = (i / 16) * Math.PI * 2 + nextRand() * 0.2;
           const isOuter = true;
           const rx = isOuter ? (battleW * 0.52 + nextRand() * 75) : (battleW * (0.15 + nextRand() * 0.34));
           const rz = isOuter ? (battleH * 0.52 + nextRand() * 75) : (battleH * (0.15 + nextRand() * 0.34));
@@ -3810,6 +3866,17 @@
         return grp;
       }
 
+      function disposeGroup3D(obj) {
+        if (!obj) return;
+        obj.traverse(ch => {
+          if (ch.geometry && !ch.geometry.userData?.shared) ch.geometry.dispose();
+          if (ch.material) {
+            if (Array.isArray(ch.material)) ch.material.forEach(m => { if (!m.userData?.shared) m.dispose(); });
+            else if (!ch.material.userData?.shared) ch.material.dispose();
+          }
+        });
+      }
+
       function renderBattle3D() {
         if (!tRenderer) init3D();
         if (!use3D || !tRenderer) return renderBattle2D();
@@ -3887,15 +3954,7 @@
           window._tdPreviewMesh.visible = false;
         }
 
-        const disposeGroup3D = (obj) => {
-          obj.traverse(ch => {
-            if (ch.geometry && !ch.geometry.userData?.shared) ch.geometry.dispose();
-            if (ch.material) {
-              if (Array.isArray(ch.material)) ch.material.forEach(m => { if (!m.userData?.shared) m.dispose(); });
-              else if (!ch.material.userData?.shared) ch.material.dispose();
-            }
-          });
-        };
+
 
         // Sync Towers (rebuild mesh automatically when level upgrades!)
         const activeTowers = new Set(battle.towers);
@@ -4051,35 +4110,40 @@
 
         // Transparent 2D Overlay for HP bars, Hover Name/Level & Float Text
         bCtx.clearRect(0, 0, battleW, battleH);
-        for (const e of battle.enemies) {
-          const wp = toWorld(e.x, e.y);
-          const sp = projectToScreen(wp.x, 30 * Math.max(1, e.r / 10), wp.z);
-          if (sp.visible) {
-            const bw = 28;
-            bCtx.fillStyle = "rgba(0,0,0,0.75)";
-            bCtx.fillRect(sp.x - bw / 2, sp.y - 6, bw, 4);
-            bCtx.fillStyle = e.slowTimer > 0 ? "#38bdf8" : "#22c55e";
-            bCtx.fillRect(sp.x - bw / 2, sp.y - 6, bw * Math.max(0, e.hp / e.maxHp), 4);
-            if (e.stunTimer > 0) {
-              bCtx.fillStyle = "#fde047";
-              bCtx.font = "bold 11px sans-serif";
-              bCtx.textAlign = "center";
-              bCtx.fillText("⚡", sp.x, sp.y - 10);
+        if (battle.enemies.length > 0) {
+          bCtx.font = "bold 11px sans-serif";
+          bCtx.textAlign = "center";
+          for (let i = 0; i < battle.enemies.length; i++) {
+            const e = battle.enemies[i];
+            const wp = toWorld(e.x, e.y);
+            const sp = projectToScreen(wp.x, 30 * Math.max(1, e.r / 10), wp.z);
+            if (sp.visible) {
+              const bw = 28;
+              bCtx.fillStyle = "rgba(0,0,0,0.75)";
+              bCtx.fillRect(sp.x - bw / 2, sp.y - 6, bw, 4);
+              bCtx.fillStyle = e.slowTimer > 0 ? "#38bdf8" : "#22c55e";
+              bCtx.fillRect(sp.x - bw / 2, sp.y - 6, bw * Math.max(0, e.hp / e.maxHp), 4);
+              if (e.stunTimer > 0) {
+                bCtx.fillStyle = "#fde047";
+                bCtx.fillText("⚡", sp.x, sp.y - 10);
+              }
             }
           }
         }
-        for (const ft of battle.floatTexts) {
-          const wp = toWorld(ft.x, ft.y);
-          const sp = projectToScreen(wp.x, 26 + (1.4 - ft.life) * 18, wp.z);
-          if (sp.visible) {
-            bCtx.save();
-            bCtx.globalAlpha = Math.min(1, ft.life);
-            bCtx.fillStyle = ft.color;
-            bCtx.font = "bold 13px sans-serif";
-            bCtx.textAlign = "center";
-            bCtx.fillText(ft.text, sp.x, sp.y);
-            bCtx.restore();
+        if (battle.floatTexts.length > 0) {
+          bCtx.font = "bold 13px sans-serif";
+          bCtx.textAlign = "center";
+          for (let i = 0; i < battle.floatTexts.length; i++) {
+            const ft = battle.floatTexts[i];
+            const wp = toWorld(ft.x, ft.y);
+            const sp = projectToScreen(wp.x, 26 + (1.4 - ft.life) * 18, wp.z);
+            if (sp.visible) {
+              bCtx.globalAlpha = Math.min(1, ft.life);
+              bCtx.fillStyle = ft.color;
+              bCtx.fillText(ft.text, sp.x, sp.y);
+            }
           }
+          bCtx.globalAlpha = 1;
         }
         drawHoveredTowerLabel(true);
       }
@@ -4380,6 +4444,7 @@
         if (battle.cash < cost) return;
         battle.cash -= cost; selectedTower.spent += cost; selectedTower.level++;
         selectedTower.dmg *= 1.45; selectedTower.range *= 1.08; selectedTower.rate *= 0.88;
+        saveBattleState();
         openInspector(selectedTower); renderDock(); updateBattleHUD();
       });
 
@@ -4387,6 +4452,7 @@
         if (!selectedTower) return;
         const order = ["First", "Strong", "Close"];
         selectedTower.targetMode = order[(order.indexOf(selectedTower.targetMode) + 1) % order.length];
+        saveBattleState();
         openInspector(selectedTower);
       });
 
@@ -4395,6 +4461,7 @@
         battle.cash += Math.floor(selectedTower.spent * 0.75);
         battle.towers = battle.towers.filter(t => t !== selectedTower);
         selectedTower = null; sellConfirmArmed = false; inspector.classList.add("hidden");
+        saveBattleState();
         renderDock(); updateBattleHUD();
       });
 
@@ -4444,8 +4511,12 @@
       });
       window.addEventListener("resize", applyViewMode);
       window.addEventListener("beforeunload", () => {
+        if (typeof saveBattleState === "function" && battle && !battle.ended) saveBattleState();
         if (frameAnim) cancelAnimationFrame(frameAnim);
         if (tRenderer) { tRenderer.dispose(); tRenderer.forceContextLoss(); }
+      });
+      window.addEventListener("pagehide", () => {
+        if (typeof saveBattleState === "function" && battle && !battle.ended) saveBattleState();
       });
       applyViewMode();
 
@@ -4669,26 +4740,30 @@
 
       let lastTs = 0, frameAnim = null;
       function mainLoop(ts) {
-        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
-        lastTs = ts;
-        if (!lobbyView.classList.contains("hidden")) drawLobbyBackground(dt);
-        if (!battleView.classList.contains("hidden")) {
-          if (use3D && keysDown.size > 0) {
-            const panSpd = 380 * dt;
-            const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
-            const rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
-            if (keysDown.has("KeyW") || keysDown.has("ArrowUp")) { camTarget.x += fwdX * panSpd; camTarget.z += fwdZ * panSpd; }
-            if (keysDown.has("KeyS") || keysDown.has("ArrowDown")) { camTarget.x -= fwdX * panSpd; camTarget.z -= fwdZ * panSpd; }
-            if (keysDown.has("KeyD") || keysDown.has("ArrowRight")) { camTarget.x += rgtX * panSpd; camTarget.z += rgtZ * panSpd; }
-            if (keysDown.has("KeyA") || keysDown.has("ArrowLeft")) { camTarget.x -= rgtX * panSpd; camTarget.z -= rgtZ * panSpd; }
-            camTarget.x = Math.max(-battleW * 0.6, Math.min(battleW * 0.6, camTarget.x));
-            camTarget.z = Math.max(-battleH * 0.6, Math.min(battleH * 0.6, camTarget.z));
-            updateCamera3D();
-          }
-          updateBattle(dt);
-          renderBattle();
-        }
         frameAnim = requestAnimationFrame(mainLoop);
+        try {
+          const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+          lastTs = ts;
+          if (!lobbyView.classList.contains("hidden")) drawLobbyBackground(dt);
+          if (!battleView.classList.contains("hidden")) {
+            if (use3D && keysDown.size > 0) {
+              const panSpd = 380 * dt;
+              const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
+              const rgtX = Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
+              if (keysDown.has("KeyW") || keysDown.has("ArrowUp")) { camTarget.x += fwdX * panSpd; camTarget.z += fwdZ * panSpd; }
+              if (keysDown.has("KeyS") || keysDown.has("ArrowDown")) { camTarget.x -= fwdX * panSpd; camTarget.z -= fwdZ * panSpd; }
+              if (keysDown.has("KeyD") || keysDown.has("ArrowRight")) { camTarget.x += rgtX * panSpd; camTarget.z += rgtZ * panSpd; }
+              if (keysDown.has("KeyA") || keysDown.has("ArrowLeft")) { camTarget.x -= rgtX * panSpd; camTarget.z -= rgtZ * panSpd; }
+              camTarget.x = Math.max(-battleW * 0.6, Math.min(battleW * 0.6, camTarget.x));
+              camTarget.z = Math.max(-battleH * 0.6, Math.min(battleH * 0.6, camTarget.z));
+              updateCamera3D();
+            }
+            updateBattle(dt);
+            renderBattle();
+          }
+        } catch (err) {
+          console.error("Frame error recovered:", err);
+        }
       }
 
       window.onload = () => {
