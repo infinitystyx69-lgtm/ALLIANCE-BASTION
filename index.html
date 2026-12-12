@@ -720,7 +720,7 @@
         <div class="stat-pill">🪙 <span id="lblCredits">350</span> Coins</div>
         <div class="stat-pill">💎 <span id="lblGems">50</span> Gems</div>
         <div class="stat-pill">♾️ Rank <span id="lblEndlessRank">0</span></div>
-        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/<span id="lblTotalUnits">45</span></div>
+        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/<span id="lblTotalUnits">46</span></div>
       </div>
 
       <div class="hud-stats hidden" id="battleStats">
@@ -871,7 +871,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div>
               <h2 style="margin:0;font-size:18px;">📖 Alliance Unit Index</h2>
-              <div style="font-size:12px;color:var(--muted);">All <span class="js-unit-count">45</span> units across Common to Ultimate. Hover any unit for stats, traits &amp; Exists count.</div>
+              <div style="font-size:12px;color:var(--muted);">All <span class="js-unit-count">46</span> units across Common to Ultimate. Hover any unit for stats, traits &amp; Exists count.</div>
             </div>
           </div>
           <div class="filter-row" id="indexFilters"></div>
@@ -947,7 +947,7 @@
         <div class="admin-grid">
           <button class="adm-tile" id="admCredits"><span>🪙 +1,000 Coins</span><span class="adm-sub">Add lobby currency</span></button>
           <button class="adm-tile" id="admGems"><span>💎 +100 Gems</span><span class="adm-sub">Exclusive shop currency</span></button>
-          <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All <span class="js-unit-count">45</span> Units</span><span class="adm-sub">Populate full inventory</span></button>
+          <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All <span class="js-unit-count">46</span> Units</span><span class="adm-sub">Populate full inventory</span></button>
           <button class="adm-tile" id="admShinyAll"><span>✨ Grant All Shiny</span><span class="adm-sub">+1 Shiny of every unit</span></button>
           <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 10%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
           <button class="adm-tile" id="admLuckToggle"><span>🍀 Roll Luck: Normal</span><span class="adm-sub">Boost rare/mythic/godly odds</span></button>
@@ -1007,7 +1007,7 @@
       <div style="font-size:12px;color:#cbd5e1;line-height:1.5;display:flex;flex-direction:column;gap:8px;">
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#fde047;">1. Summon &amp; Equip Loadout</strong><br>
-          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect <span class="js-unit-count">45</span> Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
+          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect <span class="js-unit-count">46</span> Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
         </div>
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#4ade80;">2. Deploy &amp; Keyboard Controls</strong><br>
@@ -1070,7 +1070,8 @@
         { id:"alarm_clock", name:"Alarm Clockman", cat:"Clock", rarity:"epic", cost:460, dmg:38, range:165, rate:0.8, air:true, splash:0, aoe:true, slow:0.55, stun:0.85, farm:0, color:"#fbbf24", head:"#fde047", suit:"#713f12", desc:"Time-freeze AOE stuns & slows nearby toilets." },
         { id:"tv_signal_farm", name:"TV Signal Tower", cat:"Farm", rarity:"epic", cost:1050, dmg:0, range:85, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:620, color:"#c084fc", head:"#e879f9", suit:"#3b0764", desc:"FARM: Generates +$620 per wave." },
         { id:"carrot_bunny", name:"Carrot Bunny Farmer", cat:"Farm", rarity:"rare", cost:760, dmg:0, range:80, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:420, color:"#fb923c", head:"#f8fafc", suit:"#ea580c", desc:"FARM: Generates +$420 per wave from golden carrot harvests." },
-        { id:"santa_tv", name:"Santa TV Man", cat:"Farm", rarity:"legendary", cost:1650, dmg:0, range:90, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:1500, color:"#ef4444", head:"#fef08a", suit:"#b91c1c", desc:"FARM: Generates +$1,500 per wave with festive gift drops." },
+        { id:"santa_tv", limited:true, shopOnly:true, name:"Santa TV Man", cat:"Farm", rarity:"mythic", cost:1650, dmg:0, range:90, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:1500, color:"#ef4444", head:"#fef08a", suit:"#b91c1c", desc:"LIMITED SHOP: Generates +$1,500 per wave with festive gift drops." },
+        { id:"titan_santa_tv", limited:true, shopOnly:true, maxPlace:3, name:"Titan Santa TV Man", cat:"Exclusive", rarity:"exclusive", cost:2500, dmg:750, range:230, rate:0.36, air:true, splash:70, aoe:true, slow:0.45, stun:0, farm:2000, titan:true, color:"#ef4444", head:"#fef08a", suit:"#991b1b", desc:"LIMITED SHOP (Max 3): +$2,000/wave & festive triple-screen laser (~25k max DPS)." },
 
         // LEGENDARY (4)
         { id:"titan_cam", name:"Titan Cameraman", cat:"Titan", rarity:"legendary", cost:820, dmg:145, range:185, rate:0.75, air:true, splash:55, aoe:false, slow:0, stun:0.4, farm:0, color:"#38bdf8", head:"#bae6fd", suit:"#1e293b", titan:true, desc:"Core blast & hammer splash stuns targets." },
@@ -1105,6 +1106,7 @@
       ];
 
       const UNIT_BY_ID = Object.fromEntries(UNITS.map(u => [u.id, u]));
+      const RARITY_SORT_ORDER = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4, mythic: 5, godly: 6, ultimate: 7, exclusive: 8 };
       const lblTotalUnitsEl = document.getElementById("lblTotalUnits");
       if (lblTotalUnitsEl) lblTotalUnitsEl.textContent = UNITS.length;
       document.querySelectorAll(".js-unit-count").forEach(el => { el.textContent = UNITS.length; });
@@ -1467,7 +1469,8 @@
       const UNIT_SHOP_OFFERS = [
         { unitId: "green_laser_cam", curr: "gems", price: 2000, tag: "SHOP EXCLUSIVE" },
         { unitId: "octopus_vip", curr: "gems", price: 5500, tag: "VIP EXCLUSIVE" },
-        { unitId: "santa_tv", curr: "gems", price: 650, tag: "MEGA FARM" },
+        { unitId: "titan_santa_tv", curr: "gems", price: 3800, tag: "LIMITED SHOP" },
+        { unitId: "santa_tv", curr: "gems", price: 850, tag: "LIMITED SHOP" },
         { unitId: "chief_clock", curr: "coins", price: 4500, tag: "LEGENDARY" },
         { unitId: "tv_signal_farm", curr: "coins", price: 2200, tag: "EPIC FARM" },
         { unitId: "carrot_bunny", curr: "coins", price: 1200, tag: "RARE FARM" },
@@ -1597,7 +1600,7 @@
         AudioSys.beep(540, 0.14, "triangle", 0.08);
         const rarity = rollRarity(crate.odds);
         const basePool = crate.poolFilter ? UNITS.filter(crate.poolFilter) : UNITS;
-        let pool = basePool.filter(u => u.rarity === rarity && (rarity !== "exclusive" || crate.id === "multiverse" || u.limited));
+        let pool = basePool.filter(u => !u.shopOnly && u.rarity === rarity && (rarity !== "exclusive" || crate.id === "multiverse" || u.limited));
         if (pool.length === 0) pool = basePool.length ? basePool : UNITS;
         const pick = pool[Math.floor(Math.random() * pool.length)];
 
@@ -1762,6 +1765,7 @@
           if ((save.shinyCounts[u.id] || 0) > 0) entries.push({ u, isShiny: true, count: save.shinyCounts[u.id] });
           if ((save.unitCounts[u.id] || 0) > 0) entries.push({ u, isShiny: false, count: save.unitCounts[u.id] });
         });
+        entries.sort((a, b) => (RARITY_SORT_ORDER[a.u.rarity] ?? 99) - (RARITY_SORT_ORDER[b.u.rarity] ?? 99));
 
         const grid = document.getElementById("inventoryGrid");
         if (entries.length === 0) {
@@ -1859,6 +1863,7 @@
 
         const isLim = u => !!u.limited;
         const list = UNITS.filter(u => indexFilter === "All" || (indexFilter === "Ultimate" ? u.rarity === "ultimate" : indexFilter === "Limited" ? isLim(u) : indexFilter === "Clock" ? (u.cat === "Clock" || u.id.includes("clock")) : indexFilter === "Drill" ? (u.cat === "Drill" || u.id.includes("drill")) : u.cat === indexFilter));
+        list.sort((a, b) => (RARITY_SORT_ORDER[a.rarity] ?? 99) - (RARITY_SORT_ORDER[b.rarity] ?? 99));
         const grid = document.getElementById("indexGrid");
         grid.innerHTML = list.map(u => {
           const discovered = save.unlocked.includes(u.id);
@@ -2148,6 +2153,16 @@
             <circle cx="14" cy="5.5" r="1" fill="#fff"/><circle cx="18" cy="5.5" r="1" fill="#fff"/>
           </svg>`;
         }
+        if (u.id === "titan_santa_tv") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="3" y="13" width="5" height="9" rx="1.5" fill="#991b1b" stroke="#f8fafc" stroke-width="0.9"/>
+            <rect x="24" y="13" width="5" height="9" rx="1.5" fill="#991b1b" stroke="#f8fafc" stroke-width="0.9"/>
+            <rect x="6" y="12" width="20" height="15" rx="2.5" fill="#991b1b" stroke="#fde047" stroke-width="1.1"/>
+            <rect x="8.5" y="14" width="15" height="8.5" rx="1" fill="#fef08a"/>
+            <polygon points="8,12 16,2 24,12" fill="#ef4444" stroke="#f8fafc" stroke-width="1.2"/>
+            <circle cx="16" cy="2" r="2" fill="#f8fafc"/>
+          </svg>`;
+        }
         if (u.id === "santa_tv") {
           return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
             <rect x="6" y="12" width="20" height="14" rx="2" fill="#b91c1c" stroke="#090d16" stroke-width="1.3"/>
@@ -2383,7 +2398,7 @@
       }
 
       function getUnitWeapons(t, u) {
-        if (!u || u.farm > 0) return [];
+        if (!u || (u.farm > 0 && !(u.dmg > 0))) return [];
         const lv = t ? t.level : 1;
         const baseDmg = t ? t.dmg : u.dmg;
         const baseRng = t ? t.range : u.range;
@@ -2734,10 +2749,10 @@
                 hp: Math.round(250000 * hpMult), maxHp: Math.round(250000 * hpMult),
                 dps: Math.round(20000 * dpsMult), spd: 105, tickCd: 0, owner: t
               });
-              if (battle.beams.length < 18) battle.beams.push({ x1: t.x, y1: t.y, x2: spawnX, y2: spawnY, color: "#ec4899", life: 0.22, isRing: true, maxR: 48 });
+              
             }
           }
-          if (u.farm) continue;
+          if (u.farm && !(u.dmg > 0)) continue;
 
           if (t._buffCount !== towerCount) {
             let rm = 1;
@@ -2796,9 +2811,7 @@
                     if (w.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
                     if (w.stun) applyEnemyStun(e, w.stun, stunBudget);
                   }
-                  if (battle.beams.length < 18) {
-                    battle.beams.push({ x1: t.x, y1: t.y, x2: t.x, y2: t.y, color: w.color, life: 0.24, isRing: true, maxR: Math.min(w.range, 165) });
-                  }
+
                 } else if (w.kind === "beam") {
                   if (battle.beams.length < 18) battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.14 });
                   if (w.splash > 0) {
@@ -2945,7 +2958,7 @@
                   }
                 }
                 spawnSparks(g.x, g.y, "#ec4899", 10);
-                if (battle.beams.length < 18) battle.beams.push({ x1: g.x, y1: g.y, x2: g.x, y2: g.y, color: "#ec4899", life: 0.25, isRing: true, maxR: 58 });
+                
                 battle.guards.splice(gi, 1);
                 continue;
               }
@@ -3984,6 +3997,34 @@
           railgun.rotation.x = Math.PI / 2; railgun.position.set(10.5, 15, 6);
           body.add(l1, l2, torso, core, camHead, lens, glass, crest, shield, railgun);
 
+        } else if (u.id === "titan_santa_tv") {
+          // Titan Santa TV Man: Massive red Santa coat with white fur trim, triple festive TV screens, Santa hat & shoulder cannons
+          const redMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, metalness: 0.35, roughness: 0.4 });
+          const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+          const darkFrame = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 });
+          const screenMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+          const coreMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 10.5, 6), redMat); l1.position.set(-3.8, 5.25, 0); l1.castShadow = true;
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 10.5, 6), redMat); l2.position.set(3.8, 5.25, 0); l2.castShadow = true;
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(16, 15, 9.5), redMat); torso.position.y = 16.5; torso.castShadow = true;
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(16.6, 2.6, 10), whiteMat); trim.position.y = 10.5;
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 2, 14), coreMat);
+          core.rotation.x = Math.PI / 2; core.position.set(0, 17, 4.8);
+          const tvHead = new THREE.Mesh(new THREE.BoxGeometry(14.5, 10, 9), darkFrame); tvHead.position.set(0, 29, 0); tvHead.castShadow = true;
+          const screen = new THREE.Mesh(new THREE.BoxGeometry(12, 7.5, 1), screenMat); screen.position.set(0, 29, 4.6);
+          const hatBrim = new THREE.Mesh(new THREE.BoxGeometry(15.2, 2.4, 9.8), whiteMat); hatBrim.position.set(0, 34.8, 0);
+          const hatCone = new THREE.Mesh(new THREE.ConeGeometry(6.2, 9, 10), redMat); hatCone.position.set(0, 40, 0);
+          const pom = new THREE.Mesh(new THREE.SphereGeometry(2, 8, 8), whiteMat); pom.position.set(0, 44.8, 0);
+          for (const side of [-1, 1]) {
+            const sTv = new THREE.Mesh(new THREE.BoxGeometry(6.5, 5.5, 5.5), darkFrame);
+            sTv.position.set(side * 12, 25, 1); sTv.rotation.y = side * -0.22;
+            const sScr = new THREE.Mesh(new THREE.BoxGeometry(5, 4, 0.9), screenMat);
+            sScr.position.set(side * 12.6, 25, 3.8); sScr.rotation.y = side * -0.22;
+            const gift = new THREE.Mesh(new THREE.BoxGeometry(5.5, 5.5, 5.5), new THREE.MeshStandardMaterial({ color: side < 0 ? 0x22c55e : 0xeab308 }));
+            gift.position.set(side * 11, 2.75, 4);
+            body.add(sTv, sScr, gift);
+          }
+          body.add(l1, l2, torso, trim, core, tvHead, screen, hatBrim, hatCone, pom);
         } else if (u.id === "santa_tv") {
           // Santa TV Man: Red Santa coat with white trim, festive TV head, Santa hat, and gift boxes
           const redMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5 });
@@ -4409,7 +4450,7 @@
         if (selectedTower) {
           const u = UNITS.find(x => x.id === selectedTower.unitId);
           const wp = toWorld(selectedTower.x, selectedTower.y);
-          const weapons = u && u.farm === 0 ? getUnitWeapons(selectedTower, u) : [{ range: selectedTower.range, color: "#ffffff" }];
+          const weapons = u && (u.farm === 0 || u.dmg > 0) ? getUnitWeapons(selectedTower, u) : [{ range: selectedTower.range, color: "#ffffff" }];
           weapons.forEach((w, idx) => {
             if (idx >= tRangeRings.length) return;
             const ring = tRangeRings[idx];
@@ -4601,38 +4642,22 @@
           }
         }
         for (const bm of (battle.beams || [])) {
+          if (bm.isRing) continue;
           let mesh = tBeamMeshes.get(bm);
           if (!mesh) {
-            if (bm.isRing) {
-              const a = toWorld(bm.x1, bm.y1);
-              mesh = new THREE.Mesh(gc.wave, getSharedColorMat(bm.color));
-              mesh.rotation.x = Math.PI / 2;
-              mesh.position.set(a.x, 2.8, a.z);
-              mesh.userData.isRing = true;
-              mesh.userData.maxR = bm.maxR || 80;
-              tWorldGroup.add(mesh);
-              tBeamMeshes.set(bm, mesh);
-            } else {
-              const a = toWorld(bm.x1, bm.y1), b = toWorld(bm.x2, bm.y2);
-              const len = Math.max(4, Math.hypot(b.x - a.x, b.z - a.z));
-              mesh = new THREE.Mesh(gc.beam, getSharedColorMat(bm.color));
-              mesh.userData.baseLen = len;
-              mesh.userData.baseThick = bm.isWave ? 1.5 : 0.9;
-              mesh.position.set((a.x + b.x) / 2, 16, (a.z + b.z) / 2);
-              mesh.rotation.z = Math.PI / 2;
-              mesh.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
-              tWorldGroup.add(mesh);
-              tBeamMeshes.set(bm, mesh);
-            }
+            const a = toWorld(bm.x1, bm.y1), b = toWorld(bm.x2, bm.y2);
+            const len = Math.max(4, Math.hypot(b.x - a.x, b.z - a.z));
+            mesh = new THREE.Mesh(gc.beam, getSharedColorMat(bm.color));
+            mesh.userData.baseLen = len;
+            mesh.userData.baseThick = bm.isWave ? 1.5 : 0.9;
+            mesh.position.set((a.x + b.x) / 2, 16, (a.z + b.z) / 2);
+            mesh.rotation.z = Math.PI / 2;
+            mesh.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
+            tWorldGroup.add(mesh);
+            tBeamMeshes.set(bm, mesh);
           }
-          if (mesh.userData.isRing) {
-            const prog = 1 - Math.max(0, Math.min(1, bm.life / 0.24));
-            const rScale = (mesh.userData.maxR / 8) * (0.25 + prog * 0.85);
-            mesh.scale.set(rScale, rScale, Math.max(0.25, 1.2 - prog));
-          } else {
-            const th = mesh.userData.baseThick * Math.max(0.1, bm.life * 7);
-            mesh.scale.set(th, mesh.userData.baseLen, th);
-          }
+          const th = mesh.userData.baseThick * Math.max(0.1, bm.life * 7);
+          mesh.scale.set(th, mesh.userData.baseLen, th);
         }
 
         // Sync Squid Game Triangle Guards
@@ -5002,6 +5027,10 @@
         const u = pEntry ? UNITS.find(un => un.id === pEntry.unitId) : null;
         if (!u) return;
         if (battle.cash < u.cost) { showToast("Not enough cash!"); return; }
+        if (u.maxPlace && battle.towers.filter(t => t.unitId === u.id).length >= u.maxPlace) {
+          showToast(`Max ${u.maxPlace} ${u.name} per battle!`);
+          return;
+        }
         if (!isValidPlacement(x, y, u)) { showToast("Invalid placement!"); return; }
 
         battle.cash -= u.cost;
