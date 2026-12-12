@@ -1990,115 +1990,7 @@
       }
 
       function getUnitMiniSvg(u) {
-        if (u.id === "upg_titan_tv") {
-          // Upgraded Titan TV Man (image_2a11e3.png): Wide TV + 2 shoulder TVs + 6 purple spikes + belt TV + purple core + arm blade
-          const coatMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
-          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), coatMat); l1.position.set(-3.5, 5, 0);
-          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), coatMat); l2.position.set(3.5, 5, 0);
-          const torso = new THREE.Mesh(new THREE.BoxGeometry(15, 14, 9), coatMat); torso.position.y = 16; torso.castShadow = true;
-          const core = new THREE.Mesh(new THREE.SphereGeometry(4, 14, 14), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
-          core.position.set(0, 17, 4.6);
-          const beltTv = new THREE.Mesh(new THREE.BoxGeometry(6, 3.5, 2), new THREE.MeshBasicMaterial({ color: 0xf3e8ff }));
-          beltTv.position.set(0, 10.5, 4.6);
-
-          // Main widescreen TV + 2 side shoulder mini-TVs
-          const tvFrame = new THREE.Mesh(new THREE.BoxGeometry(17, 11, 9), new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.5 }));
-          tvFrame.position.set(0, 28, 0); tvFrame.castShadow = true;
-          const tvScr = new THREE.Mesh(new THREE.PlaneGeometry(14, 8.5), new THREE.MeshBasicMaterial({ color: 0xf3e8ff }));
-          tvScr.position.set(0, 28, 4.6);
-          for (const side of [-1, 1]) {
-            const sTv = new THREE.Mesh(new THREE.BoxGeometry(6.5, 5.5, 5), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-            sTv.position.set(side * 11, 22, 1); sTv.rotation.y = side * -0.35;
-            const sScr = new THREE.Mesh(new THREE.PlaneGeometry(5, 4), new THREE.MeshBasicMaterial({ color: 0xf3e8ff }));
-            sScr.position.set(side * 11, 22, 3.6); sScr.rotation.y = side * -0.35;
-            body.add(sTv, sScr);
-
-            // 3 tall purple-tipped spikes per shoulder (6 total)
-            for (let k = 0; k < 3; k++) {
-              const spike = new THREE.Mesh(new THREE.ConeGeometry(1.1, 14 + k * 2, 6), new THREE.MeshStandardMaterial({ color: 0x3b0764, emissive: 0x9333ea, emissiveIntensity: 0.6 }));
-              spike.position.set(side * (9 + k * 3.2), 29 + k * 1.5, -3);
-              spike.rotation.z = side * -(0.22 + k * 0.14);
-              body.add(spike);
-            }
-          }
-          // Right-arm purple energy blade
-          const blade = new THREE.Mesh(new THREE.ConeGeometry(2.2, 16, 4), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
-          blade.rotation.x = Math.PI / 2; blade.position.set(-10, 14, 9);
-          body.add(l1, l2, torso, core, beltTv, tvFrame, tvScr, blade);
-        } else if (u.id === "upg_titan_speaker" || u.id === "astro_core") {
-          // Upgraded Titan Speakerman (image_2a1204.png) & Hyper Upgraded Titan Speakerman (image_2a125f.png)
-          const isHyper = (u.id === "astro_core");
-          const jacketMat = new THREE.MeshStandardMaterial({ color: isHyper ? 0xdc2626 : 0x7f1d1d, emissive: isHyper ? 0x7f1d1d : 0x000000, emissiveIntensity: 0.35, roughness: 0.55 });
-          const pantMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.7 });
-          const coneCol = isHyper ? 0xff4500 : 0xef4444;
-          const coneMat = new THREE.MeshBasicMaterial({ color: coneCol });
-
-          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), pantMat); l1.position.set(-3.5, 5, 0);
-          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), pantMat); l2.position.set(3.5, 5, 0);
-          const torso = new THREE.Mesh(new THREE.BoxGeometry(14, 13, 8.5), jacketMat); torso.position.y = 16; torso.castShadow = true;
-          const core = new THREE.Mesh(new THREE.SphereGeometry(3.8, 12, 12), coneMat); core.position.set(0, 16, 4.5);
-
-          // Main Speaker Head + Chin Dual-Speaker Bar
-          const headBox = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 8), new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4 }));
-          headBox.position.set(0, 28, 0); headBox.castShadow = true;
-          const headGlow = new THREE.Mesh(new THREE.CircleGeometry(3.2, 12), coneMat); headGlow.position.set(0, 28, 4.1);
-          const chinBar = new THREE.Mesh(new THREE.BoxGeometry(12, 4, 6), new THREE.MeshStandardMaterial({ color: 0x18181b }));
-          chinBar.position.set(0, 21.5, 1.5);
-          body.add(l1, l2, torso, core, headBox, headGlow, chinBar);
-
-          // 4 Angled Shoulder Speaker Towers (2 inner + 2 large outer) + Dual Heavy Arm Blasters
-          for (const side of [-1, 1]) {
-            const innerSpk = new THREE.Mesh(new THREE.BoxGeometry(5, 12, 6), new THREE.MeshStandardMaterial({ color: 0x18181b }));
-            innerSpk.position.set(side * 7.5, 29, -1); innerSpk.rotation.z = side * -0.15;
-            const outerSpk = new THREE.Mesh(new THREE.BoxGeometry(6.5, 16, 7), new THREE.MeshStandardMaterial({ color: 0x18181b }));
-            outerSpk.position.set(side * 14, 28, -2); outerSpk.rotation.z = side * -0.35;
-            for (let k = -1; k <= 1; k++) {
-              const sc = new THREE.Mesh(new THREE.CircleGeometry(2.0, 10), coneMat);
-              sc.position.set(side * 14 - side * k * 1.2, 28 + k * 4.5, 1.8);
-              body.add(sc);
-            }
-            // Dual Heavy Arm Plasma Blasters
-            const blaster = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.2, 13, 10), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7 }));
-            blaster.rotation.x = Math.PI / 2; blaster.position.set(side * 10.5, 14, 5.5); blaster.castShadow = true;
-            const muzzle = new THREE.Mesh(new THREE.SphereGeometry(2.4, 10, 10), coneMat);
-            muzzle.position.set(side * 10.5, 14, 12.2);
-            body.add(innerSpk, outerSpk, blaster, muzzle);
-          }
-        } else if (u.id === "upg_titan_cam") {
-          // Upgraded Titan Cameraman (image_2a1224.png): Black trenchcoat + cyan core + 2 shoulder cameras + shield + railgun
-          const coatMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
-          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), coatMat); l1.position.set(-3.5, 5, 0);
-          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), coatMat); l2.position.set(3.5, 5, 0);
-          const torso = new THREE.Mesh(new THREE.BoxGeometry(15, 14, 9), coatMat); torso.position.y = 16; torso.castShadow = true;
-          const core = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 2, 16), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-          core.rotation.x = Math.PI / 2; core.position.set(0, 17, 4.6);
-
-          // Main Camera Head + Top Crest
-          const camHead = new THREE.Mesh(new THREE.BoxGeometry(10, 8.5, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
-          camHead.position.set(0, 28, 0); camHead.castShadow = true;
-          const lens = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 6, 12), new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.7 }));
-          lens.rotation.x = Math.PI / 2; lens.position.set(0, 28, 6);
-          const glass = new THREE.Mesh(new THREE.CircleGeometry(2.6, 12), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
-          glass.position.set(0, 28, 9.1);
-          const crest = new THREE.Mesh(new THREE.ConeGeometry(2.5, 6, 4), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-          crest.position.set(0, 35, 0);
-
-          // 2 Angled Shoulder Cameras
-          for (const side of [-1, 1]) {
-            const sCam = new THREE.Mesh(new THREE.BoxGeometry(5.5, 5, 11), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5 }));
-            sCam.position.set(side * 10.5, 23, 2); sCam.rotation.y = side * -0.25; sCam.castShadow = true;
-            const sGlass = new THREE.Mesh(new THREE.CircleGeometry(1.8, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-            sGlass.position.set(side * 11.8, 23, 7.6);
-            body.add(sCam, sGlass);
-          }
-
-          // Right-arm Riot Shield + Left-arm Heavy Railgun
-          const shield = new THREE.Mesh(new THREE.BoxGeometry(3, 13, 10), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 }));
-          shield.position.set(-10.5, 15, 3); shield.castShadow = true;
-          const railgun = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, 14, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8 }));
-          railgun.rotation.x = Math.PI / 2; railgun.position.set(10.5, 15, 6);
-          body.add(l1, l2, torso, core, camHead, lens, glass, crest, shield, railgun);
-        } else if (u.farm > 0) {
+        if (u.farm > 0) {
           return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
             <rect x="5" y="13" width="22" height="14" rx="3" fill="${u.suit}" stroke="#090d16" stroke-width="1.5"/>
             <rect x="8" y="8" width="16" height="8" rx="2" fill="${u.color}"/>
@@ -3287,7 +3179,116 @@
         body.scale.set(s, s, s);
         body.position.y = 3;
 
-        if (u.farm > 0) {
+        if (u.id === "upg_titan_tv") {
+          // Upgraded Titan TV Man (image_2a11e3.png): Wide TV + 2 shoulder TVs + 6 purple spikes + belt TV + purple core + arm blade
+          const coatMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), coatMat); l1.position.set(-3.5, 5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), coatMat); l2.position.set(3.5, 5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(15, 14, 9), coatMat); torso.position.y = 16; torso.castShadow = true;
+          const core = new THREE.Mesh(new THREE.SphereGeometry(4, 14, 14), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+          core.position.set(0, 17, 4.6);
+          const beltTv = new THREE.Mesh(new THREE.BoxGeometry(6, 3.5, 2), new THREE.MeshBasicMaterial({ color: 0xf3e8ff }));
+          beltTv.position.set(0, 10.5, 4.6);
+
+          // Main widescreen TV + 2 side shoulder mini-TVs
+          const tvFrame = new THREE.Mesh(new THREE.BoxGeometry(17, 11, 9), new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.5 }));
+          tvFrame.position.set(0, 28, 0); tvFrame.castShadow = true;
+          const tvScr = new THREE.Mesh(new THREE.PlaneGeometry(14, 8.5), new THREE.MeshBasicMaterial({ color: 0xf3e8ff }));
+          tvScr.position.set(0, 28, 4.6);
+          for (const side of [-1, 1]) {
+            const sTv = new THREE.Mesh(new THREE.BoxGeometry(6.5, 5.5, 5), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+            sTv.position.set(side * 11, 22, 1); sTv.rotation.y = side * -0.35;
+            const sScr = new THREE.Mesh(new THREE.PlaneGeometry(5, 4), new THREE.MeshBasicMaterial({ color: 0xf3e8ff }));
+            sScr.position.set(side * 11, 22, 3.6); sScr.rotation.y = side * -0.35;
+            body.add(sTv, sScr);
+
+            // 3 tall purple-tipped spikes per shoulder (6 total)
+            for (let k = 0; k < 3; k++) {
+              const spike = new THREE.Mesh(new THREE.ConeGeometry(1.1, 14 + k * 2, 6), new THREE.MeshStandardMaterial({ color: 0x3b0764, emissive: 0x9333ea, emissiveIntensity: 0.6 }));
+              spike.position.set(side * (9 + k * 3.2), 29 + k * 1.5, -3);
+              spike.rotation.z = side * -(0.22 + k * 0.14);
+              body.add(spike);
+            }
+          }
+          // Right-arm purple energy blade
+          const blade = new THREE.Mesh(new THREE.ConeGeometry(2.2, 16, 4), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+          blade.rotation.x = Math.PI / 2; blade.position.set(-10, 14, 9);
+          body.add(l1, l2, torso, core, beltTv, tvFrame, tvScr, blade);
+        } else if (u.id === "upg_titan_speaker" || u.id === "astro_core") {
+          // Upgraded Titan Speakerman (image_2a1204.png) & Hyper Upgraded Titan Speakerman (image_2a125f.png)
+          const isHyper = (u.id === "astro_core");
+          const jacketMat = new THREE.MeshStandardMaterial({ color: isHyper ? 0xdc2626 : 0x7f1d1d, emissive: isHyper ? 0x7f1d1d : 0x000000, emissiveIntensity: 0.35, roughness: 0.55 });
+          const pantMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.7 });
+          const coneCol = isHyper ? 0xff4500 : 0xef4444;
+          const coneMat = new THREE.MeshBasicMaterial({ color: coneCol });
+
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), pantMat); l1.position.set(-3.5, 5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), pantMat); l2.position.set(3.5, 5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(14, 13, 8.5), jacketMat); torso.position.y = 16; torso.castShadow = true;
+          const core = new THREE.Mesh(new THREE.SphereGeometry(3.8, 12, 12), coneMat); core.position.set(0, 16, 4.5);
+
+          // Main Speaker Head + Chin Dual-Speaker Bar
+          const headBox = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 8), new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4 }));
+          headBox.position.set(0, 28, 0); headBox.castShadow = true;
+          const headGlow = new THREE.Mesh(new THREE.CircleGeometry(3.2, 12), coneMat); headGlow.position.set(0, 28, 4.1);
+          const chinBar = new THREE.Mesh(new THREE.BoxGeometry(12, 4, 6), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+          chinBar.position.set(0, 21.5, 1.5);
+          body.add(l1, l2, torso, core, headBox, headGlow, chinBar);
+
+          // 4 Angled Shoulder Speaker Towers (2 inner + 2 large outer) + Dual Heavy Arm Blasters
+          for (const side of [-1, 1]) {
+            const innerSpk = new THREE.Mesh(new THREE.BoxGeometry(5, 12, 6), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+            innerSpk.position.set(side * 7.5, 29, -1); innerSpk.rotation.z = side * -0.15;
+            const outerSpk = new THREE.Mesh(new THREE.BoxGeometry(6.5, 16, 7), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+            outerSpk.position.set(side * 14, 28, -2); outerSpk.rotation.z = side * -0.35;
+            for (let k = -1; k <= 1; k++) {
+              const sc = new THREE.Mesh(new THREE.CircleGeometry(2.0, 10), coneMat);
+              sc.position.set(side * 14 - side * k * 1.2, 28 + k * 4.5, 1.8);
+              body.add(sc);
+            }
+            // Dual Heavy Arm Plasma Blasters
+            const blaster = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.2, 13, 10), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7 }));
+            blaster.rotation.x = Math.PI / 2; blaster.position.set(side * 10.5, 14, 5.5); blaster.castShadow = true;
+            const muzzle = new THREE.Mesh(new THREE.SphereGeometry(2.4, 10, 10), coneMat);
+            muzzle.position.set(side * 10.5, 14, 12.2);
+            body.add(innerSpk, outerSpk, blaster, muzzle);
+          }
+        } else if (u.id === "upg_titan_cam") {
+          // Upgraded Titan Cameraman (image_2a1224.png): Black trenchcoat + cyan core + 2 shoulder cameras + shield + railgun
+          const coatMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), coatMat); l1.position.set(-3.5, 5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5.5), coatMat); l2.position.set(3.5, 5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(15, 14, 9), coatMat); torso.position.y = 16; torso.castShadow = true;
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 2, 16), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          core.rotation.x = Math.PI / 2; core.position.set(0, 17, 4.6);
+
+          // Main Camera Head + Top Crest
+          const camHead = new THREE.Mesh(new THREE.BoxGeometry(10, 8.5, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
+          camHead.position.set(0, 28, 0); camHead.castShadow = true;
+          const lens = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 6, 12), new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.7 }));
+          lens.rotation.x = Math.PI / 2; lens.position.set(0, 28, 6);
+          const glass = new THREE.Mesh(new THREE.CircleGeometry(2.6, 12), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+          glass.position.set(0, 28, 9.1);
+          const crest = new THREE.Mesh(new THREE.ConeGeometry(2.5, 6, 4), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+          crest.position.set(0, 35, 0);
+
+          // 2 Angled Shoulder Cameras
+          for (const side of [-1, 1]) {
+            const sCam = new THREE.Mesh(new THREE.BoxGeometry(5.5, 5, 11), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5 }));
+            sCam.position.set(side * 10.5, 23, 2); sCam.rotation.y = side * -0.25; sCam.castShadow = true;
+            const sGlass = new THREE.Mesh(new THREE.CircleGeometry(1.8, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+            sGlass.position.set(side * 11.8, 23, 7.6);
+            body.add(sCam, sGlass);
+          }
+
+          // Right-arm Riot Shield + Left-arm Heavy Railgun
+          const shield = new THREE.Mesh(new THREE.BoxGeometry(3, 13, 10), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 }));
+          shield.position.set(-10.5, 15, 3); shield.castShadow = true;
+          const railgun = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, 14, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8 }));
+          railgun.rotation.x = Math.PI / 2; railgun.position.set(10.5, 15, 6);
+          body.add(l1, l2, torso, core, camHead, lens, glass, crest, shield, railgun);
+
+        } else if (u.farm > 0) {
           const base = new THREE.Mesh(new THREE.BoxGeometry(20, 14 + level * 2, 20), new THREE.MeshStandardMaterial({ color: suitCol, roughness: 0.5 }));
           base.position.y = 7 + level; base.castShadow = true;
           const roof = new THREE.Mesh(new THREE.BoxGeometry(16, 4, 16), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45 + level * 0.1 }));
