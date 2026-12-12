@@ -892,7 +892,6 @@
           <button class="ability-btn hidden" id="btnAbilityCashSurge" style="border-color:#4ade80;color:#bbf7d0;">💰 Cash Surge</button>
           <button class="ability-btn hidden" id="btnAbilityTimeStop" style="border-color:#22d3ee;color:#a5f3fc;">⏱️ Time Stop (20s)</button>
           <button class="ability-btn hidden" id="btnAbilityUltraTimeStop" style="border-color:#fde047;color:#fef08a;">⌛ Ultra Time Stop (30s)</button>
-          <button class="ability-btn hidden" id="btnAbilityGravitonSlam" style="border-color:#38bdf8;color:#bae6fd;">💥 Graviton Slam</button>
         </div>
 
         <div class="inspector hidden" id="inspector">
@@ -1107,7 +1106,8 @@
         { id:"ult_titan_drill", name:"Upgraded Titan Drill Man", cat:"Titan", rarity:"ultimate", cost:2700, dmg:780, range:165, rate:0.34, air:true, splash:85, aoe:true, slow:0.5, stun:1.2, farm:0, color:"#ef4444", head:"#334155", suit:"#991b1b", titan:true, desc:"ULTIMATE: Crimson armor, twin melee Titan Drills, Magma Core Tremor & Drill Barrage." },
         { id:"upg_titan_clock", name:"Upgraded Titan Clockman", cat:"Titan", rarity:"ultimate", cost:2800, dmg:720, range:285, rate:0.38, air:true, splash:110, aoe:true, slow:0.8, stun:1.5, farm:0, color:"#fde047", head:"#fbbf24", suit:"#78350f", titan:true, desc:"ULTIMATE: Golden chrono-cannons, time-stop aura & reality-splitting blade." },
         { id:"apex_clock", name:"Apex Clockman", cat:"Clock", rarity:"ultimate", cost:3100, dmg:960, range:275, rate:0.34, air:true, splash:105, aoe:true, slow:0.75, stun:1.6, farm:0, color:"#fbbf24", head:"#fde047", suit:"#1e3a8a", titan:true, desc:"ULTIMATE (Multiverse Crate): Sovereign golden-navy armor, clockwork crown & Chrono Halberd." },
-        { id:"railgun_upg_titan_cam", shopOnly:true, crateOnly:"ultimate_coin", rankUnlock:100, name:"Railgun Upgraded Titan Cameraman", cat:"Titan", rarity:"ultimate", cost:3400, dmg:1050, range:290, rate:0.32, air:true, splash:110, aoe:true, slow:0.65, stun:1.4, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#f8fafc", titan:true, desc:"RANK 100 / ULTIMATE CRATE: Cryo-Plasma Railgun, Arc-Core Chest Laser, Thruster Wing Barrage & Graviton Slam." }
+        { id:"red_laser_cam", name:"Red Laser Cameraman", cat:"Camera", rarity:"mythic", cost:1280, dmg:260, range:225, rate:0.25, air:true, splash:55, aoe:true, slow:0.4, stun:0.45, farm:0, color:"#ef4444", head:"#1e293b", suit:"#111827", desc:"MYTHIC: Twin shoulder-mounted crimson laser cannons & visor beam melt armored toilets." },
+        { id:"railgun_upg_titan_cam", shopOnly:true, crateOnly:"ultimate_coin", rankUnlock:100, name:"Railgun Upgraded Titan Cameraman", cat:"Titan", rarity:"ultimate", cost:3400, dmg:1050, range:290, rate:0.32, air:true, splash:110, aoe:true, slow:0.65, stun:1.4, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#f8fafc", titan:true, desc:"RANK 100 / ULTIMATE CRATE: Cryo-Plasma Railgun, Arc-Core Chest Laser & Thruster Wing Barrage." }
       ];
 
       const UNIT_BY_ID = Object.fromEntries(UNITS.map(u => [u.id, u]));
@@ -1359,7 +1359,6 @@
       const btnAbilityCashSurge = document.getElementById("btnAbilityCashSurge");
       const btnAbilityTimeStop = document.getElementById("btnAbilityTimeStop");
       const btnAbilityUltraTimeStop = document.getElementById("btnAbilityUltraTimeStop");
-      const btnAbilityGravitonSlam = document.getElementById("btnAbilityGravitonSlam");
 
       const inspector = document.getElementById("inspector");
       const inspName = document.getElementById("inspName");
@@ -2096,7 +2095,6 @@
             cashSurgeCd: 0,
             timeStopCd: 0,
             ultraTimeStopCd: 0,
-            gravitonSlamCd: 0,
             timeStopActive: 0,
             ended: false
           };
@@ -2184,14 +2182,6 @@
             ? `⌛ Ultra Time Stop (${Math.ceil(cd)}s)` : "⌛ Ultra Time Stop (30s)";
         }
 
-        const hasRUTC = battle.towers.some(t => t.unitId === "railgun_upg_titan_cam");
-        btnAbilityGravitonSlam.classList.toggle("hidden", !hasRUTC);
-        if (hasRUTC) {
-          const cd = battle.gravitonSlamCd || 0;
-          btnAbilityGravitonSlam.disabled = cd > 0 || battle.enemies.length === 0;
-          btnAbilityGravitonSlam.textContent = cd > 0
-            ? `💥 Graviton Slam (${Math.ceil(cd)}s)` : "💥 Graviton Slam";
-        }
 
         // Keep open unit inspector upgrade button & kills live as cash changes
         if (selectedTower && !inspector.classList.contains("hidden")) {
@@ -2700,17 +2690,23 @@
             slow: 0.35,
             stun: 0.35
           });
+        }
+
+        if (u.id === "red_laser_cam") {
+          list[0].name = "Crimson Shoulder Lasers";
+          list[0].kind = "beam";
+          list[0].color = "#ef4444";
           list.push({
-            name: "Graviton Slam",
-            dmg: baseDmg * 0.75,
-            range: baseRng * 0.75,
-            rate: Math.max(0.95, baseRate * 2.5),
-            color: "#0ea5e9",
-            kind: "wave",
-            aoe: true,
-            splash: 0,
-            slow: 0.6,
-            stun: 1.5
+            name: "Overcharge Visor Beam",
+            dmg: baseDmg * 0.72,
+            range: baseRng * 1.15,
+            rate: Math.max(0.2, baseRate * 0.88),
+            color: "#f87171",
+            kind: "beam",
+            aoe: false,
+            splash: 45,
+            slow: 0.35,
+            stun: 0.3
           });
         }
 
@@ -2863,7 +2859,6 @@
         if ((battle.cashSurgeCd || 0) > 0) battle.cashSurgeCd = Math.max(0, battle.cashSurgeCd - simDt);
         if (battle.timeStopCd > 0) battle.timeStopCd = Math.max(0, battle.timeStopCd - simDt);
         if (battle.ultraTimeStopCd > 0) battle.ultraTimeStopCd = Math.max(0, battle.ultraTimeStopCd - simDt);
-        if ((battle.gravitonSlamCd || 0) > 0) battle.gravitonSlamCd = Math.max(0, battle.gravitonSlamCd - simDt);
         if (battle.timeStopActive > 0) battle.timeStopActive = Math.max(0, battle.timeStopActive - simDt);
 
         if (battle.waveActive) {
@@ -4098,6 +4093,30 @@
             }
           }
           body.add(l1, l2, torso, core, gearRing, tower, spire, towerFace, clkHead, face, sword, gunHousing);
+        } else if (u.id === "red_laser_cam") {
+          // Red Laser Cameraman: Matte-black armored coat, glowing crimson core & visor, twin shoulder crimson laser cannons
+          const coatMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.55, roughness: 0.38 });
+          const trimMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, metalness: 0.65, roughness: 0.3 });
+          const redGlow = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 9, 5), coatMat); l1.position.set(-3.2, 4.5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 9, 5), coatMat); l2.position.set(3.2, 4.5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(13.5, 13, 8.5), coatMat); torso.position.y = 15; torso.castShadow = true;
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 1.6, 12), redGlow);
+          core.rotation.x = Math.PI / 2; core.position.set(0, 16, 4.5);
+          const camHead = new THREE.Mesh(new THREE.BoxGeometry(10, 7.6, 10.5), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55 }));
+          camHead.position.set(0, 26, 0.5); camHead.castShadow = true;
+          const visor = new THREE.Mesh(new THREE.BoxGeometry(7.2, 4.2, 1.2), redGlow);
+          visor.position.set(0, 26, 6.0);
+          for (const side of [-1, 1]) {
+            const pod = new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.2, 11.5), trimMat);
+            pod.position.set(side * 9.5, 22.5, 3.5); pod.castShadow = true;
+            const muzzle = new THREE.Mesh(new THREE.SphereGeometry(2.0, 10, 10), redGlow);
+            muzzle.position.set(side * 9.5, 22.5, 9.6);
+            const fin = new THREE.Mesh(new THREE.BoxGeometry(1.0, 4.0, 2.0), trimMat);
+            fin.position.set(side * 4.2, 31.5, 0);
+            body.add(pod, muzzle, fin);
+          }
+          body.add(l1, l2, torso, core, camHead, visor);
         } else if (u.id === "green_laser_cam") {
           // Green Laser Cameraman (image_3bd726.png): Emerald green armored chest & limbs, silver camera head with neon green lens, right-arm heavy green laser cannon
           const armMat = new THREE.MeshStandardMaterial({ color: 0x15803d, metalness: 0.55, roughness: 0.35 });
@@ -5421,33 +5440,12 @@
         updateBattleHUD();
       }
 
-      function triggerGravitonSlamAbility() {
-        if (!battle || battle.ended || (battle.gravitonSlamCd || 0) > 0 || battle.enemies.length === 0) return;
-        const pts = getPathPoints();
-        const slamDmg = 18000 + battle.wave * 4500;
-        const sorted = [...battle.enemies].sort((a, b) => (b.wp - a.wp) || (b.hp - a.hp)).slice(0, 14);
-        sorted.forEach(e => {
-          e.hp -= slamDmg;
-          applyEnemyStun(e, e.boss ? 4.5 : 3.0);
-          if (!e.boss && e.wp > 1) {
-            e.wp = Math.max(1, e.wp - 1);
-            e.x = pts[e.wp - 1].x; e.y = pts[e.wp - 1].y;
-          }
-          spawnSparks(e.x, e.y, "#38bdf8", 8);
-          battle.floatTexts.push({ x: e.x, y: e.y - 18, text: `💥-${Math.floor(slamDmg / 1000)}k`, life: 1.0, color: "#38bdf8" });
-        });
-        battle.gravitonSlamCd = 45;
-        AudioSys.beep(260, 0.28, "sawtooth", 0.11);
-        showToast("💥 GRAVITON SLAM! Bosses stunned & smaller toilets knocked back!");
-        updateBattleHUD();
-      }
 
       btnAbilityEmergency.addEventListener("click", triggerEmergencyAbility);
       btnAbilitySmite.addEventListener("click", triggerSmiteAbility);
       btnAbilityCashSurge.addEventListener("click", triggerCashSurgeAbility);
       btnAbilityTimeStop.addEventListener("click", triggerTimeStopAbility);
       btnAbilityUltraTimeStop.addEventListener("click", triggerUltraTimeStopAbility);
-      btnAbilityGravitonSlam.addEventListener("click", triggerGravitonSlamAbility);
 
       btnSpeed.addEventListener("click", () => {
         if (!battle) return;
