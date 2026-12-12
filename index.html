@@ -720,7 +720,7 @@
         <div class="stat-pill">🪙 <span id="lblCredits">350</span> Coins</div>
         <div class="stat-pill">💎 <span id="lblGems">50</span> Gems</div>
         <div class="stat-pill">♾️ Rank <span id="lblEndlessRank">0</span></div>
-        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/<span id="lblTotalUnits">43</span></div>
+        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/<span id="lblTotalUnits">44</span></div>
       </div>
 
       <div class="hud-stats hidden" id="battleStats">
@@ -859,7 +859,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div>
               <h2 style="margin:0;font-size:18px;">📖 Alliance Unit Index</h2>
-              <div style="font-size:12px;color:var(--muted);">All <span class="js-unit-count">43</span> units across Common to Ultimate. Hover any unit for stats, traits &amp; Exists count.</div>
+              <div style="font-size:12px;color:var(--muted);">All <span class="js-unit-count">44</span> units across Common to Ultimate. Hover any unit for stats, traits &amp; Exists count.</div>
             </div>
           </div>
           <div class="filter-row" id="indexFilters"></div>
@@ -935,7 +935,7 @@
         <div class="admin-grid">
           <button class="adm-tile" id="admCredits"><span>🪙 +1,000 Coins</span><span class="adm-sub">Add lobby currency</span></button>
           <button class="adm-tile" id="admGems"><span>💎 +100 Gems</span><span class="adm-sub">Exclusive shop currency</span></button>
-          <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All <span class="js-unit-count">43</span> Units</span><span class="adm-sub">Populate full inventory</span></button>
+          <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All <span class="js-unit-count">44</span> Units</span><span class="adm-sub">Populate full inventory</span></button>
           <button class="adm-tile" id="admShinyAll"><span>✨ Grant All Shiny</span><span class="adm-sub">+1 Shiny of every unit</span></button>
           <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 10%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
           <button class="adm-tile" id="admLuckToggle"><span>🍀 Roll Luck: Normal</span><span class="adm-sub">Boost rare/mythic/godly odds</span></button>
@@ -995,7 +995,7 @@
       <div style="font-size:12px;color:#cbd5e1;line-height:1.5;display:flex;flex-direction:column;gap:8px;">
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#fde047;">1. Summon &amp; Equip Loadout</strong><br>
-          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect <span class="js-unit-count">43</span> Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
+          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect <span class="js-unit-count">44</span> Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
         </div>
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#4ade80;">2. Deploy &amp; Keyboard Controls</strong><br>
@@ -1087,6 +1087,7 @@
         { id:"astro_core", name:"Hyper Upgraded Titan Speakerman", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:540, range:270, rate:0.35, air:false, splash:95, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#ff3b1d", head:"#18181b", suit:"#b91c1c", titan:true, desc:"EXCLUSIVE: Hypercharged crimson plasma blasters & sonic shockwaves." },
         { id:"green_laser_cam", name:"Green Laser Cameraman", cat:"Exclusive", rarity:"exclusive", cost:920, dmg:165, range:215, rate:0.28, air:true, splash:50, aoe:true, slow:0.45, stun:0.35, farm:0, color:"#22c55e", head:"#1e293b", suit:"#0f172a", desc:"EXCLUSIVE: Shoulder-mounted emerald plasma laser melts armor & slows." },
         { id:"astro_upg_titan_cam", name:"Astro Upgraded Titan Cameraman", cat:"Exclusive", rarity:"exclusive", cost:2150, dmg:380, range:255, rate:0.34, air:true, splash:72, aoe:false, slow:0.55, stun:0.85, farm:0, color:"#38bdf8", head:"#0f172a", suit:"#0c4a6e", titan:true, desc:"EXCLUSIVE: Astro detainer arm shoots energy balls & beams, plus cyan core flame & jetpack." },
+        { id:"ult_titan_drill", name:"Ultimate Titan Drillman", cat:"Titan", rarity:"ultimate", cost:2700, dmg:780, range:165, rate:0.34, air:true, splash:85, aoe:true, slow:0.5, stun:1.2, farm:0, color:"#ef4444", head:"#334155", suit:"#991b1b", titan:true, desc:"ULTIMATE: Crimson armor, twin melee Titan Drills, Magma Core Tremor & Drill Barrage." },
         { id:"upg_titan_clock", name:"Upgraded Titan Clockman", cat:"Titan", rarity:"ultimate", cost:2800, dmg:720, range:285, rate:0.38, air:true, splash:110, aoe:true, slow:0.8, stun:1.5, farm:0, color:"#fde047", head:"#fbbf24", suit:"#78350f", titan:true, desc:"ULTIMATE: Golden chrono-cannons, time-stop aura & reality-splitting blade." }
       ];
 
@@ -2325,6 +2326,36 @@
             splash: 0,
             slow: 0.45,
             stun: 0.35
+          });
+        }
+
+        if (u.id === "ult_titan_drill") {
+          list[0].name = "Twin Titan Drills (Melee)";
+          list[0].kind = "wave";
+          list[0].aoe = true;
+          list.push({
+            name: "Magma Core Tremor",
+            dmg: baseDmg * 0.72,
+            range: baseRng * 1.15,
+            rate: Math.max(0.42, baseRate * 1.2),
+            color: "#f97316",
+            kind: "wave",
+            aoe: true,
+            splash: 0,
+            slow: 0.6,
+            stun: 0.8
+          });
+          list.push({
+            name: "Crimson Drill Barrage",
+            dmg: baseDmg * 0.85,
+            range: baseRng * 1.45,
+            rate: Math.max(0.55, baseRate * 1.45),
+            color: "#dc2626",
+            kind: "rocket",
+            aoe: false,
+            splash: 65,
+            slow: 0.35,
+            stun: 0.4
           });
         }
 
@@ -3611,6 +3642,50 @@
           leftArm.position.set(10.6, 15.5, 2); leftArm.rotation.x = -0.35; leftArm.castShadow = true;
 
           body.add(l1, l2, torso, core, flame1, flame2, camHead, lens, glass, crest, astroMount, prongTop, prongBot, astroArc, leftArm);
+        } else if (u.id === "ult_titan_drill") {
+          // Ultimate Titan Drillman (image_47b80b.png): Crimson armor, jawed drill head, shoulder drills, twin melee arm drills, chest turbine & back scythes
+          const redArmor = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.68, roughness: 0.28 });
+          const darkSteel = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.78, roughness: 0.3 });
+          const coreDark = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+          const crimsonGlow = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5.8, 10.5, 6.2), redArmor); l1.position.set(-4, 5.25, 0); l1.castShadow = true;
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5.8, 10.5, 6.2), redArmor); l2.position.set(4, 5.25, 0); l2.castShadow = true;
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(16, 14.5, 9.8), redArmor); torso.position.y = 16.5; torso.castShadow = true;
+
+          // Chest Core Cavity + Crisscrossing Turbine Blades
+          const chestBox = new THREE.Mesh(new THREE.BoxGeometry(10, 7.5, 2), coreDark); chestBox.position.set(0, 17, 4.5);
+          const blade1 = new THREE.Mesh(new THREE.BoxGeometry(8.5, 1.8, 1.6), darkSteel); blade1.position.set(0, 17, 5.6); blade1.rotation.z = 0.55;
+          const blade2 = new THREE.Mesh(new THREE.BoxGeometry(8.5, 1.8, 1.6), darkSteel); blade2.position.set(0, 17, 5.6); blade2.rotation.z = -0.55;
+          const coreEye = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 10), crimsonGlow); coreEye.position.set(0, 17, 5.8);
+
+          // Jawed Drill Snout Head
+          const headBase = new THREE.Mesh(new THREE.BoxGeometry(9.5, 8, 9), redArmor); headBase.position.set(0, 28, 0); headBase.castShadow = true;
+          const topJaw = new THREE.Mesh(new THREE.ConeGeometry(4.2, 12, 8), darkSteel);
+          topJaw.rotation.x = Math.PI * 0.32; topJaw.position.set(0, 31, 6.5);
+          const botJaw = new THREE.Mesh(new THREE.ConeGeometry(3.8, 10, 8), darkSteel);
+          botJaw.rotation.x = Math.PI * 0.56; botJaw.position.set(0, 26, 6.5);
+
+          // Shoulder Armor, Shoulder Drill Spikes & Twin Giant Melee Arm Drills
+          for (const side of [-1, 1]) {
+            const sh = new THREE.Mesh(new THREE.BoxGeometry(6.5, 5.5, 7), redArmor); sh.position.set(side * 10.5, 22, 0);
+            const shDrill = new THREE.Mesh(new THREE.ConeGeometry(2.4, 8, 8), darkSteel);
+            shDrill.position.set(side * 10.5, 28, 0); shDrill.rotation.z = side * -0.15;
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(5, 8, 5.5), redArmor);
+            arm.position.set(side * 11.8, 15.5, 3); arm.rotation.x = -0.45;
+            const armDrill = new THREE.Mesh(new THREE.ConeGeometry(4.2, 16, 10), darkSteel);
+            armDrill.rotation.x = Math.PI * 0.5; armDrill.position.set(side * 12.2, 12.5, 11.5); armDrill.castShadow = true;
+            // Back Scythe-Wing Blades
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(2.2, 16, 6), darkSteel);
+            wing.position.set(side * 7.5, 26, -6.5); wing.rotation.set(-0.35, 0, side * 0.48);
+            body.add(sh, shDrill, arm, armDrill, wing);
+          }
+
+          // Spiked Drill Tail
+          const tail = new THREE.Mesh(new THREE.ConeGeometry(2.2, 12, 8), darkSteel);
+          tail.rotation.x = -Math.PI * 0.65; tail.position.set(0, 8, -8);
+
+          body.add(l1, l2, torso, chestBox, blade1, blade2, coreEye, headBase, topJaw, botJaw, tail);
         } else if (u.id === "upg_titan_cam") {
           // Upgraded Titan Cameraman (image_2a1224.png): Black trenchcoat + cyan core + 2 shoulder cameras + shield + railgun
           const coatMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
