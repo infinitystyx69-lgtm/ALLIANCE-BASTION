@@ -2865,14 +2865,19 @@
           battle.waveTime += simDt;
           if (battle.spawnQueue.length > 0) {
             battle.spawnTimer -= simDt;
-            if (battle.spawnTimer <= 0) {
+            const minSpawnInt = battle.wave >= 1000 ? 0.035 : battle.wave > 300 ? 0.075 : 0.12;
+            let spawnedThisTick = 0;
+            while (battle.spawnQueue.length > 0 && battle.spawnTimer <= 0 && spawnedThisTick < 6) {
               const next = battle.spawnQueue.shift();
               battle.enemies.push({ ...next, x: pts[0].x, y: pts[0].y, wp: 1, slowTimer: 0, stunTimer: battle.timeStopActive > 0 ? battle.timeStopActive : 0 });
-              battle.spawnTimer = Math.max(0.12, 0.44 - battle.wave * 0.008);
+              battle.spawnTimer += Math.max(minSpawnInt, 0.44 - battle.wave * 0.008);
+              spawnedThisTick++;
             }
           }
-          // Auto-Skip triggers promptly once spawns finish (min 3s) or after 5.5s
-          if (battle.autoSkip && ((battle.spawnQueue.length === 0 && battle.waveTime >= 3.0) || battle.waveTime >= 5.5)) {
+          // Fast Auto-Skip (even snappier at Wave 300+ & 1000+)
+          const autoMinT = battle.wave >= 1000 ? 0.6 : battle.wave > 300 ? 0.9 : 1.2;
+          const autoMaxT = battle.wave >= 1000 ? 1.5 : battle.wave > 300 ? 2.0 : 2.6;
+          if (battle.autoSkip && ((battle.spawnQueue.length === 0 && battle.waveTime >= autoMinT) || battle.waveTime >= autoMaxT)) {
             const m = MODES[battle.modeId];
             if (battle.modeId === "endless" || battle.wave < m.waves) {
               startNextWave(true);
@@ -3259,7 +3264,7 @@
             document.getElementById("resultModal").classList.remove("hidden");
           } else {
             saveBattleState();
-            battle.autoTimer = 0.25;
+            battle.autoTimer = 0.05;
           }
           renderDock();
         }
@@ -5449,7 +5454,7 @@
 
       btnSpeed.addEventListener("click", () => {
         if (!battle) return;
-        battle.speed = battle.speed === 1 ? 2 : battle.speed === 2 ? 3 : 1;
+        battle.speed = battle.speed === 1 ? 2 : battle.speed === 2 ? 3 : battle.speed === 3 ? 5 : 1;
         updateBattleHUD();
       });
       btnAutoSkip.addEventListener("click", () => {
