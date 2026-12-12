@@ -301,6 +301,7 @@
     .rarity-mythic { color: #fb7185; }
     .rarity-godly { color: #22d3ee; text-shadow: 0 0 8px rgba(34,211,238,0.45); }
     .rarity-exclusive { color: #f472b6; text-shadow: 0 0 8px rgba(244,114,182,0.55); }
+    .rarity-ultimate { color: #fef08a; text-shadow: 0 0 10px rgba(251,191,36,0.85), 0 0 18px rgba(249,115,22,0.65); font-weight: 900; }
     .shiny-card {
       border-color: #fbbf24 !important;
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(168, 85, 247, 0.14)) !important;
@@ -876,6 +877,8 @@
         <div class="ability-bar" id="abilityBar">
           <button class="ability-btn hidden" id="btnAbilityEmergency">🚽 Emergency Pushback (3)</button>
           <button class="ability-btn smite hidden" id="btnAbilitySmite">⚡ Smite</button>
+          <button class="ability-btn hidden" id="btnAbilityTimeStop" style="border-color:#22d3ee;color:#a5f3fc;">⏱️ Time Stop (20s)</button>
+          <button class="ability-btn hidden" id="btnAbilityUltraTimeStop" style="border-color:#fde047;color:#fef08a;">⌛ Ultra Time Stop (30s)</button>
         </div>
 
         <div class="inspector hidden" id="inspector">
@@ -1079,7 +1082,9 @@
         { id:"laser_tv", name:"Laser TV Man", cat:"TV", rarity:"epic", cost:540, dmg:78, range:185, rate:0.6, air:true, splash:45, aoe:true, slow:0.35, stun:0.6, farm:0, color:"#c084fc", head:"#d8b4fe", suit:"#1e1b4b", desc:"Focused violet beam with AOE stun & splash." },
         { id:"chief_clock", name:"Chief Clockman", cat:"Clock", rarity:"legendary", cost:980, dmg:165, range:205, rate:0.65, air:true, splash:55, aoe:true, slow:0.65, stun:1.1, farm:0, color:"#fbbf24", head:"#fde047", suit:"#451a03", desc:"Master chronomancer that freezes entire waves." },
         { id:"upg_titan_tv", name:"Upgraded Titan TV Man", cat:"Titan", rarity:"mythic", cost:1580, dmg:290, range:230, rate:0.48, air:true, splash:75, aoe:true, slow:0.55, stun:1.0, farm:0, color:"#a855f7", head:"#f3e8ff", suit:"#111827", titan:true, desc:"Triple-screen overload & core blade devastation." },
-        { id:"astro_core", name:"Hyper Upgraded Titan Speakerman", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:540, range:270, rate:0.35, air:false, splash:95, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#ff3b1d", head:"#18181b", suit:"#b91c1c", titan:true, desc:"EXCLUSIVE: Hypercharged crimson plasma blasters & sonic shockwaves." }
+        { id:"astro_core", name:"Hyper Upgraded Titan Speakerman", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:540, range:270, rate:0.35, air:false, splash:95, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#ff3b1d", head:"#18181b", suit:"#b91c1c", titan:true, desc:"EXCLUSIVE: Hypercharged crimson plasma blasters & sonic shockwaves." },
+        { id:"green_laser_cam", name:"Green Laser Cameraman", cat:"Exclusive", rarity:"exclusive", cost:920, dmg:165, range:215, rate:0.28, air:true, splash:50, aoe:true, slow:0.45, stun:0.35, farm:0, color:"#22c55e", head:"#1e293b", suit:"#0f172a", desc:"EXCLUSIVE: Shoulder-mounted emerald plasma laser melts armor & slows." },
+        { id:"upg_titan_clock", name:"Upgraded Titan Clockman", cat:"Titan", rarity:"ultimate", cost:2800, dmg:720, range:285, rate:0.38, air:true, splash:110, aoe:true, slow:0.8, stun:1.5, farm:0, color:"#fde047", head:"#fbbf24", suit:"#78350f", titan:true, desc:"ULTIMATE: Golden chrono-cannons, time-stop aura & reality-splitting blade." }
       ];
 
       const COIN_CRATES = [
@@ -1109,7 +1114,7 @@
         {
           id: "astro_limited", name: "Titan Vault (Limited)", icon: "👑", cost: 100,
           desc: "High-tier Limited Crate for Exclusives & Godlies!",
-          odds: { legendary: 46, mythic: 30, godly: 12, exclusive: 12 }
+          odds: { legendary: 43, mythic: 30, godly: 12, exclusive: 12, ultimate: 3 }
         }
       ];
 
@@ -1282,6 +1287,8 @@
       const btnMute = document.getElementById("btnMute");
       const btnAbilityEmergency = document.getElementById("btnAbilityEmergency");
       const btnAbilitySmite = document.getElementById("btnAbilitySmite");
+      const btnAbilityTimeStop = document.getElementById("btnAbilityTimeStop");
+      const btnAbilityUltraTimeStop = document.getElementById("btnAbilityUltraTimeStop");
 
       const inspector = document.getElementById("inspector");
       const inspName = document.getElementById("inspName");
@@ -1459,7 +1466,7 @@
       function rollRarity(odds) {
         const boosted = {};
         let total = 0;
-        const mults = { common: 0.2, uncommon: 0.4, rare: 0.8, epic: 2.5, legendary: 8, mythic: 20, godly: 35, exclusive: 15 };
+        const mults = { common: 0.2, uncommon: 0.4, rare: 0.8, epic: 2.5, legendary: 8, mythic: 20, godly: 35, exclusive: 15, ultimate: 50 };
         for (const [r, pct] of Object.entries(odds)) {
           const w = adminLuckBoost ? pct * (mults[r] || 1) : pct;
           boosted[r] = w;
@@ -1494,7 +1501,7 @@
         if (pool.length === 0) pool = UNITS;
         const pick = pool[Math.floor(Math.random() * pool.length)];
 
-        const RARITY_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "mythic", "godly", "exclusive"];
+        const RARITY_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "mythic", "godly", "exclusive", "ultimate"];
         const tierSel = document.getElementById(isGem ? "autoSellTierGem" : "autoSellTierCoin").value;
         const currSel = document.getElementById(isGem ? "autoSellCurrGem" : "autoSellCurrCoin").value;
         const SELL_VALS = {
@@ -1505,7 +1512,8 @@
           legendary: { coins: 480,  gems: 40 },
           mythic:    { coins: 900,  gems: 75 },
           godly:     { coins: 1500, gems: 120 },
-          exclusive: { coins: 2000, gems: 150 }
+          exclusive: { coins: 2000, gems: 150 },
+          ultimate:  { coins: 3500, gems: 250 }
         };
 
         const isShiny = adminForceShiny || (Math.random() < SHINY_CHANCE);
@@ -1588,7 +1596,8 @@
           legendary: { coins: 480,  gems: 40 },
           mythic:    { coins: 900,  gems: 75 },
           godly:     { coins: 1500, gems: 120 },
-          exclusive: { coins: 2000, gems: 150 }
+          exclusive: { coins: 2000, gems: 150 },
+          ultimate:  { coins: 3500, gems: 250 }
         }[rarity] || { coins: 30, gems: 2 };
       }
 
@@ -1637,7 +1646,7 @@
           });
         });
 
-        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive"];
+        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive", "Ultimate"];
         const fRow = document.getElementById("inventoryFilters");
         fRow.innerHTML = cats.map(c => `<button class="cat-pill ${armoryFilter === c ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
         fRow.querySelectorAll(".cat-pill").forEach(b => b.addEventListener("click", () => {
@@ -1738,7 +1747,7 @@
       }
 
       function renderIndex() {
-        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive"];
+        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive", "Ultimate"];
         const fRow = document.getElementById("indexFilters");
         fRow.innerHTML = cats.map(c => `<button class="cat-pill ${indexFilter === c ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
         fRow.querySelectorAll(".cat-pill").forEach(b => b.addEventListener("click", () => {
@@ -1746,7 +1755,7 @@
           renderIndex();
         }));
 
-        const list = UNITS.filter(u => indexFilter === "All" || u.cat === indexFilter);
+        const list = UNITS.filter(u => indexFilter === "All" || u.cat === indexFilter || (indexFilter === "Ultimate" && u.rarity === "ultimate"));
         const grid = document.getElementById("indexGrid");
         grid.innerHTML = list.map(u => {
           const discovered = save.unlocked.includes(u.id);
@@ -1760,7 +1769,7 @@
               <div style="color:var(--muted);font-size:10px;">${u.cat} • $${u.cost} ${u.farm ? `• +$${u.farm}/wave` : `• DMG ${u.dmg}`}</div>
               <div class="trait-row">${feats}</div>
               <div style="font-size:10px;color:${discovered ? "#4ade80" : "#94a3b8"};font-weight:700;margin-top:auto;">
-                ${discovered ? `DISCOVERED • Owned: x${(save.unitCounts && save.unitCounts[u.id]) || 0}` : `UNDISCOVERED (${u.rarity === "exclusive" ? "Gem Shop" : "Coin Crates"})`}
+                ${discovered ? `DISCOVERED • Owned: x${(save.unitCounts && save.unitCounts[u.id]) || 0}` : `UNDISCOVERED (${(u.rarity === "exclusive" || u.rarity === "ultimate") ? "Gem Shop" : "Coin Crates"})`}
               </div>
             </div>
           `;
@@ -1911,6 +1920,9 @@
             floatTexts: [],
             emergencyCd: 0,
             smiteCd: 0,
+            timeStopCd: 0,
+            ultraTimeStopCd: 0,
+            timeStopActive: 0,
             ended: false
           };
         }
@@ -1970,6 +1982,24 @@
             ? `⚡ Smite (${Math.ceil(battle.smiteCd)}s)` : "⚡ Smite";
         }
 
+        const hasTC = battle.towers.some(t => t.unitId === "titan_clock");
+        btnAbilityTimeStop.classList.toggle("hidden", !hasTC);
+        if (hasTC) {
+          const cd = battle.timeStopCd || 0;
+          btnAbilityTimeStop.disabled = cd > 0 || battle.enemies.length === 0;
+          btnAbilityTimeStop.textContent = cd > 0
+            ? `⏱️ Time Stop (${Math.ceil(cd)}s)` : "⏱️ Time Stop (20s)";
+        }
+
+        const hasUTC = battle.towers.some(t => t.unitId === "upg_titan_clock");
+        btnAbilityUltraTimeStop.classList.toggle("hidden", !hasUTC);
+        if (hasUTC) {
+          const cd = battle.ultraTimeStopCd || 0;
+          btnAbilityUltraTimeStop.disabled = cd > 0 || battle.enemies.length === 0;
+          btnAbilityUltraTimeStop.textContent = cd > 0
+            ? `⌛ Ultra Time Stop (${Math.ceil(cd)}s)` : "⌛ Ultra Time Stop (30s)";
+        }
+
         // Keep open unit inspector upgrade button & kills live as cash changes
         if (selectedTower && !inspector.classList.contains("hidden")) {
           const u = UNITS.find(x => x.id === selectedTower.unitId);
@@ -2008,7 +2038,7 @@
           headSvg = `<rect x="8" y="4" width="16" height="12" rx="2" fill="${u.head}" stroke="#090d16" stroke-width="1.3"/>
             <circle cx="12.5" cy="10" r="2.2" fill="#090d16"/>
             <circle cx="19.5" cy="10" r="2.2" fill="#090d16"/>`;
-        } else if (u.cat === "Clock") {
+        } else if (u.cat === "Clock" || u.id.includes("clock")) {
           headSvg = `<circle cx="16" cy="10" r="6.5" fill="${u.head}" stroke="#451a03" stroke-width="1.3"/>
             <circle cx="16" cy="10" r="4.2" fill="#fef3c7"/>
             <line x1="16" y1="10" x2="16" y2="6.5" stroke="#451a03" stroke-width="1.3"/>
@@ -2184,6 +2214,7 @@
 
       function getUnitMaxLevel(u) {
         if (!u) return 4;
+        if (u.rarity === "ultimate") return 7;
         if (u.rarity === "mythic" || u.rarity === "godly" || u.rarity === "exclusive") return 6;
         if (u.rarity === "epic" || u.rarity === "legendary") return 5;
         return 4;
@@ -2197,7 +2228,7 @@
         const baseRate = t ? t.rate : u.rate;
         const isTV = (u.cat === "TV" || u.id.includes("tv"));
         const isSpk = (u.cat === "Speaker" || u.id.includes("speaker") || u.id === "astro_core");
-        const isClk = (u.cat === "Clock");
+        const isClk = (u.cat === "Clock" || u.id.includes("clock"));
         const isDrl = (u.cat === "Drill" || u.id.includes("drill"));
 
         const list = [{
@@ -2212,6 +2243,22 @@
           slow: u.slow || 0,
           stun: u.stun || 0
         }];
+
+        if (u.id === "upg_titan_clock") {
+          list[0].name = "4-Barrel Chrono Gun";
+          list.push({
+            name: "Kamikaze Chrono Saws",
+            dmg: baseDmg * 0.42,
+            range: baseRng,
+            rate: Math.max(1.2, baseRate * 3.2),
+            color: "#facc15",
+            kind: "saw",
+            aoe: false,
+            splash: 34,
+            slow: 0.5,
+            stun: 0.25
+          });
+        }
 
         if (isTV) {
           list.push({
@@ -2317,7 +2364,7 @@
       }
 
       function spawnSparks(x, y, color, count = 5) {
-        if (battle.particles.length > 50) return;
+        if (battle.particles.length >= 24) return;
         for (let i = 0; i < Math.min(count, 5); i++) {
           const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
           const spd = 45 + Math.random() * 90;
@@ -2339,6 +2386,9 @@
 
         if (battle.emergencyCd > 0) battle.emergencyCd = Math.max(0, battle.emergencyCd - simDt);
         if (battle.smiteCd > 0) battle.smiteCd = Math.max(0, battle.smiteCd - simDt);
+        if (battle.timeStopCd > 0) battle.timeStopCd = Math.max(0, battle.timeStopCd - simDt);
+        if (battle.ultraTimeStopCd > 0) battle.ultraTimeStopCd = Math.max(0, battle.ultraTimeStopCd - simDt);
+        if (battle.timeStopActive > 0) battle.timeStopActive = Math.max(0, battle.timeStopActive - simDt);
 
         if (battle.waveActive) {
           battle.waveTime += simDt;
@@ -2346,7 +2396,7 @@
             battle.spawnTimer -= simDt;
             if (battle.spawnTimer <= 0) {
               const next = battle.spawnQueue.shift();
-              battle.enemies.push({ ...next, x: pts[0].x, y: pts[0].y, wp: 1, slowTimer: 0, stunTimer: 0 });
+              battle.enemies.push({ ...next, x: pts[0].x, y: pts[0].y, wp: 1, slowTimer: 0, stunTimer: battle.timeStopActive > 0 ? battle.timeStopActive : 0 });
               battle.spawnTimer = Math.max(0.12, 0.44 - battle.wave * 0.008);
             }
           }
@@ -2440,9 +2490,9 @@
                     if (w.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
                     if (w.stun) e.stunTimer = Math.max(e.stunTimer, w.stun);
                   }
-                  if (battle.beams.length < 36) battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.14, isWave: true });
+                  if (battle.beams.length < 18) battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.14, isWave: true });
                 } else if (w.kind === "beam") {
-                  if (battle.beams.length < 36) battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.13 });
+                  if (battle.beams.length < 18) battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.13 });
                   if (w.splash > 0) {
                     spawnSparks(target.x, target.y, w.color, 6);
                     for (const e of battle.enemies) {
@@ -2457,7 +2507,17 @@
                     if (w.slow) target.slowTimer = Math.max(target.slowTimer, 2.0);
                     if (w.stun) target.stunTimer = Math.max(target.stunTimer, w.stun);
                   }
-                } else {
+                } else if (w.kind === "saw") {
+                  const activeSaws = battle.projectiles.filter(pr => pr.persistent).length;
+                  if (activeSaws < 12) {
+                    battle.projectiles.push({
+                      x: t.x, y: t.y, tx: target.x, ty: target.y, target,
+                      dmg: w.dmg, splash: w.splash || 34, slow: w.slow || 0.5, stun: w.stun || 0.25,
+                      spd: 240, color: w.color, kind: "saw", owner: t,
+                      persistent: true, life: 5.5, tickCd: 0
+                    });
+                  }
+                } else if (battle.projectiles.length < 48) {
                   battle.projectiles.push({
                     x: t.x, y: t.y, tx: target.x, ty: target.y, target,
                     dmg: w.dmg, splash: w.splash || 0, slow: w.slow || 0, stun: w.stun || 0,
@@ -2470,9 +2530,45 @@
           });
         }
 
-        // Projectiles
+        // Projectiles (including persistent spinning kamikaze saws)
         for (let i = battle.projectiles.length - 1; i >= 0; i--) {
           const p = battle.projectiles[i];
+          if (p.persistent) {
+            p.life -= simDt;
+            if (p.life <= 0) { battle.projectiles.splice(i, 1); continue; }
+            p.tickCd -= simDt;
+            let tgt = (p.target && battle.enemies.includes(p.target)) ? p.target : null;
+            if (!tgt && battle.enemies.length > 0) {
+              let bestD = Infinity;
+              for (const e of battle.enemies) {
+                const ed = Math.hypot(e.x - p.x, e.y - p.y);
+                if (ed < bestD) { bestD = ed; tgt = e; }
+              }
+              p.target = tgt;
+            }
+            if (tgt) {
+              const dx = tgt.x - p.x, dy = tgt.y - p.y, d = Math.hypot(dx, dy);
+              if (d > 4) {
+                const step = Math.min(d, p.spd * simDt);
+                p.x += (dx / d) * step;
+                p.y += (dy / d) * step;
+              }
+            }
+            if (p.tickCd <= 0) {
+              let hitAny = false;
+              for (const e of battle.enemies) {
+                if (Math.hypot(e.x - p.x, e.y - p.y) <= (p.splash || 34)) {
+                  e.hp -= p.dmg; if (p.owner) e.lastHitBy = p.owner;
+                  if (p.slow) e.slowTimer = Math.max(e.slowTimer, 1.5);
+                  if (p.stun) e.stunTimer = Math.max(e.stunTimer, p.stun);
+                  hitAny = true;
+                }
+              }
+              if (hitAny) spawnSparks(p.x, p.y, p.color, 3);
+              p.tickCd = 0.25;
+            }
+            continue;
+          }
           const tx = p.target && battle.enemies.includes(p.target) ? p.target.x : p.tx;
           const ty = p.target && battle.enemies.includes(p.target) ? p.target.y : p.ty;
           const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
@@ -2554,7 +2650,11 @@
           if (battle.autoTimer <= 0) startNextWave(false);
         }
 
-        updateBattleHUD();
+        battle._hudTick = (battle._hudTick || 0) + dt;
+        if (battle._hudTick >= 0.12) {
+          battle._hudTick = 0;
+          updateBattleHUD();
+        }
       }
 
       function drawSpawnAndBase(pts) {
@@ -2695,7 +2795,7 @@
             bCtx.arc(-2.6, hy - 0.5, 2.2, 0, Math.PI * 2);
             bCtx.arc(2.6, hy - 0.5, 2.2, 0, Math.PI * 2);
             bCtx.fill();
-          } else if (u.cat === "Clock") {
+          } else if (u.cat === "Clock" || u.id.includes("clock")) {
             bCtx.fillStyle = "#b45309";
             bCtx.beginPath(); bCtx.arc(0, hy + 1, 7.8, 0, Math.PI * 2); bCtx.fill();
             bCtx.fillStyle = u.head;
@@ -2943,14 +3043,15 @@
         return { x: sx, y: sy };
       }
 
+      let _projVec = null;
+      const _projOut = { x: 0, y: 0, visible: false };
       function projectToScreen(wx, wy, wz) {
-        const v = new THREE.Vector3(wx, wy, wz);
-        v.project(tCamera);
-        return {
-          x: (v.x * 0.5 + 0.5) * battleW,
-          y: (-v.y * 0.5 + 0.5) * battleH,
-          visible: v.z < 1
-        };
+        if (!_projVec) _projVec = new THREE.Vector3();
+        _projVec.set(wx, wy, wz).project(tCamera);
+        _projOut.x = (_projVec.x * 0.5 + 0.5) * battleW;
+        _projOut.y = (-_projVec.y * 0.5 + 0.5) * battleH;
+        _projOut.visible = _projVec.z < 1;
+        return _projOut;
       }
 
       function rebuildStaticMap3D() {
@@ -3020,8 +3121,10 @@
         }
 
         const sp = toWorld(pts[0].x, pts[0].y);
+        const spNext = pts[1] ? toWorld(pts[1].x, pts[1].y) : { x: sp.x + 1, z: sp.z };
         const gate = new THREE.Group();
         gate.position.set(sp.x, 0, sp.z);
+        gate.rotation.y = Math.atan2(spNext.x - sp.x, spNext.z - sp.z);
         const pillarGeo = new THREE.BoxGeometry(8, 36, 8);
         const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.4 });
         const pL = new THREE.Mesh(pillarGeo, pillarMat); pL.position.set(-18, 18, 0); pL.castShadow = true;
@@ -3244,6 +3347,69 @@
             muzzle.position.set(side * 10.5, 14, 12.2);
             body.add(innerSpk, outerSpk, blaster, muzzle);
           }
+        } else if (u.id === "upg_titan_clock") {
+          // Upgraded Titan Clockman (image_3bd762.jpg): Big Ben clock tower, 6 golden wing-blades, swirl clock head, gear core, right-hand sword, left-hand 4-barrel yellow gun
+          const armorMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.72, roughness: 0.28 });
+          const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.85, roughness: 0.2 });
+          const glowMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 10, 6), armorMat); l1.position.set(-3.8, 5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 10, 6), armorMat); l2.position.set(3.8, 5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(16, 14, 10), armorMat); torso.position.y = 16; torso.castShadow = true;
+          const core = new THREE.Mesh(new THREE.SphereGeometry(3.8, 12, 12), glowMat); core.position.set(0, 16.5, 5.2);
+          const gearRing = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.8, 6, 12), goldMat); gearRing.position.set(0, 16.5, 5.2);
+
+          // Big Ben Clock Tower rising behind shoulders
+          const tower = new THREE.Mesh(new THREE.BoxGeometry(10, 22, 6), goldMat); tower.position.set(0, 31, -4);
+          const spire = new THREE.Mesh(new THREE.ConeGeometry(4.5, 8, 4), goldMat); spire.position.set(0, 46, -4);
+          const towerFace = new THREE.Mesh(new THREE.CircleGeometry(3.6, 14), glowMat); towerFace.position.set(0, 35, -0.9);
+          // Swirl Clock Head in front
+          const clkHead = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.2, 4.5, 16), goldMat);
+          clkHead.rotation.x = Math.PI / 2; clkHead.position.set(0, 27, 2); clkHead.castShadow = true;
+          const face = new THREE.Mesh(new THREE.CircleGeometry(4.8, 16), glowMat); face.position.set(0, 27, 4.35);
+
+          // 6 Golden Wing-Blades fanning out (3 per side)
+          for (const side of [-1, 1]) {
+            for (let b = 0; b < 3; b++) {
+              const fin = new THREE.Mesh(new THREE.BoxGeometry(2.4, 11 + b * 1.5, 1.2), glowMat);
+              fin.position.set(side * (11 + b * 2.5), 25 + b * 3, -5);
+              fin.rotation.z = side * -(0.35 + b * 0.28);
+              body.add(fin);
+            }
+          }
+          // Right Hand (-X): Giant Glowing Golden Chrono Sword
+          const sword = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.2, 20), glowMat);
+          sword.position.set(-11.5, 13, 10);
+          // Left Hand (+X): Yellow 4-Barrel Gatling Gun
+          const gunHousing = new THREE.Mesh(new THREE.BoxGeometry(6.5, 6.5, 8), goldMat);
+          gunHousing.position.set(11.5, 14, 4);
+          for (const bx of [-1.4, 1.4]) {
+            for (const by of [-1.4, 1.4]) {
+              const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 12, 8), goldMat);
+              bar.rotation.x = Math.PI / 2; bar.position.set(11.5 + bx, 14 + by, 10);
+              const tip = new THREE.Mesh(new THREE.SphereGeometry(0.95, 6, 6), glowMat);
+              tip.position.set(11.5 + bx, 14 + by, 16.2);
+              body.add(bar, tip);
+            }
+          }
+          body.add(l1, l2, torso, core, gearRing, tower, spire, towerFace, clkHead, face, sword, gunHousing);
+        } else if (u.id === "green_laser_cam") {
+          // Green Laser Cameraman (image_3bd726.png): Emerald green armored chest & limbs, silver camera head with neon green lens, right-arm heavy green laser cannon
+          const armMat = new THREE.MeshStandardMaterial({ color: 0x15803d, metalness: 0.55, roughness: 0.35 });
+          const chestMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, metalness: 0.65, roughness: 0.3 });
+          const greenGlow = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 9, 5.2), armMat); l1.position.set(-3.2, 4.5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 9, 5.2), armMat); l2.position.set(3.2, 4.5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(13.5, 13, 8.5), chestMat); torso.position.y = 15; torso.castShadow = true;
+          const camHead = new THREE.Mesh(new THREE.BoxGeometry(10, 7.5, 11), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5, roughness: 0.35 }));
+          camHead.position.set(0, 26, 0.5); camHead.castShadow = true;
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(6.8, 4.8, 1.2), greenGlow);
+          glass.position.set(0, 26, 6.2);
+          // Right-arm (-X) heavy green laser cannon with glowing orb emitter
+          const cannon = new THREE.Mesh(new THREE.BoxGeometry(5.5, 5.5, 13), armMat);
+          cannon.position.set(-10.5, 16, 4.5); cannon.castShadow = true;
+          const muzzle = new THREE.Mesh(new THREE.SphereGeometry(2.6, 10, 10), greenGlow);
+          muzzle.position.set(-10.5, 16, 11.4);
+          body.add(l1, l2, torso, camHead, glass, cannon, muzzle);
         } else if (u.id === "upg_titan_cam") {
           // Upgraded Titan Cameraman (image_2a1224.png): Black trenchcoat + cyan core + 2 shoulder cameras + shield + railgun
           const coatMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
@@ -3386,7 +3552,7 @@
             const c1 = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 1.5, 12), cMat); c1.rotation.x = Math.PI / 2; c1.position.set(-3, 0, 4.4);
             const c2 = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 1.5, 12), cMat); c2.rotation.x = Math.PI / 2; c2.position.set(3, 0, 4.4);
             headGroup.add(box, c1, c2);
-          } else if (u.cat === "Clock") {
+          } else if (u.cat === "Clock" || u.id.includes("clock")) {
             const clk = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 6.5, 4, 16), new THREE.MeshStandardMaterial({ color: headCol, metalness: 0.7, roughness: 0.25 }));
             clk.rotation.x = Math.PI / 2; clk.castShadow = true;
             const face = new THREE.Mesh(new THREE.CircleGeometry(4.8, 16), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
@@ -3752,6 +3918,7 @@
         for (const [e, mesh] of tEnemyMeshes.entries()) {
           if (!activeEnemies.has(e)) { tWorldGroup.remove(mesh); disposeGroup3D(mesh); tEnemyMeshes.delete(e); }
         }
+        const enemyPts = getPathPoints();
         for (const e of battle.enemies) {
           let mesh = tEnemyMeshes.get(e);
           if (!mesh) {
@@ -3761,8 +3928,7 @@
           }
           const wp = toWorld(e.x, e.y);
           mesh.position.set(wp.x, 0, wp.z);
-          const pts = getPathPoints();
-          const targetPt = pts[Math.min(e.wp || 1, pts.length - 1)];
+          const targetPt = enemyPts[Math.min(e.wp || 1, enemyPts.length - 1)];
           if (targetPt) {
             const tw = toWorld(targetPt.x, targetPt.y);
             mesh.rotation.y = Math.atan2(tw.x - wp.x, tw.z - wp.z);
@@ -3775,27 +3941,41 @@
             wave: new THREE.TorusGeometry(8, 1.8, 6, 12),
             rocket: new THREE.CylinderGeometry(2.5, 3.5, 12, 6),
             bolt: new THREE.SphereGeometry(4, 6, 6),
+            saw: new THREE.TorusGeometry(9, 2.3, 5, 10),
             beam: new THREE.CylinderGeometry(2.0, 2.0, 1, 6),
             part: new THREE.BoxGeometry(4, 4, 4)
           };
         }
         const gc = window._tdGeoCache;
 
-        // Sync Projectiles
+        if (!window._tdBasicMats) window._tdBasicMats = {};
+        const getSharedColorMat = (colStr) => {
+          const key = String(colStr || "#38bdf8");
+          if (!window._tdBasicMats[key]) {
+            const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(key) });
+            m.userData.shared = true;
+            window._tdBasicMats[key] = m;
+          }
+          return window._tdBasicMats[key];
+        };
+
+        // Sync Projectiles (zero material allocations per shot)
         const activeProjs = new Set(battle.projectiles);
         for (const [pr, mesh] of tProjMeshes.entries()) {
           if (!activeProjs.has(pr)) {
             tWorldGroup.remove(mesh);
-            if (mesh.material) mesh.material.dispose();
             tProjMeshes.delete(pr);
           }
         }
         for (const pr of battle.projectiles) {
           let mesh = tProjMeshes.get(pr);
           if (!mesh) {
-            const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(pr.color) });
+            const mat = getSharedColorMat(pr.color);
             if (pr.kind === "wave") {
               mesh = new THREE.Mesh(gc.wave, mat);
+            } else if (pr.kind === "saw") {
+              mesh = new THREE.Mesh(gc.saw, mat);
+              mesh.rotation.x = Math.PI / 2;
             } else if (pr.kind === "rocket") {
               mesh = new THREE.Mesh(gc.rocket, mat);
               mesh.rotation.x = Math.PI / 2;
@@ -3806,15 +3986,15 @@
             tProjMeshes.set(pr, mesh);
           }
           const wp = toWorld(pr.x, pr.y);
-          mesh.position.set(wp.x, 15, wp.z);
+          mesh.position.set(wp.x, pr.kind === "saw" ? 10 : 15, wp.z);
+          if (pr.kind === "saw") mesh.rotation.z += 0.38;
         }
 
-        // Sync 3D Beams & Shockwaves (reuse unit cylinder scaled to length)
+        // Sync 3D Beams & Shockwaves (zero material allocations; shrink via scale)
         const activeBeams = new Set(battle.beams || []);
         for (const [bm, mesh] of tBeamMeshes.entries()) {
           if (!activeBeams.has(bm)) {
             tWorldGroup.remove(mesh);
-            if (mesh.material) mesh.material.dispose();
             tBeamMeshes.delete(bm);
           }
         }
@@ -3823,42 +4003,38 @@
           if (!mesh) {
             const a = toWorld(bm.x1, bm.y1), b = toWorld(bm.x2, bm.y2);
             const len = Math.max(4, Math.hypot(b.x - a.x, b.z - a.z));
-            mesh = new THREE.Mesh(
-              gc.beam,
-              new THREE.MeshBasicMaterial({ color: new THREE.Color(bm.color), transparent: true, opacity: 0.85 })
-            );
-            mesh.scale.set(bm.isWave ? 1.5 : 0.9, len, bm.isWave ? 1.5 : 0.9);
+            mesh = new THREE.Mesh(gc.beam, getSharedColorMat(bm.color));
+            mesh.userData.baseLen = len;
+            mesh.userData.baseThick = bm.isWave ? 1.5 : 0.9;
             mesh.position.set((a.x + b.x) / 2, 16, (a.z + b.z) / 2);
             mesh.rotation.z = Math.PI / 2;
             mesh.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
             tWorldGroup.add(mesh);
             tBeamMeshes.set(bm, mesh);
           }
-          mesh.material.opacity = Math.max(0, bm.life * 6);
+          const th = mesh.userData.baseThick * Math.max(0.1, bm.life * 7);
+          mesh.scale.set(th, mesh.userData.baseLen, th);
         }
 
-        // Sync Spark Particles
+        // Sync Spark Particles (zero material allocations; shrink via scale)
         const activeParts = new Set(battle.particles);
         for (const [pt, mesh] of tPartMeshes.entries()) {
           if (!activeParts.has(pt)) {
             tWorldGroup.remove(mesh);
-            if (mesh.material) mesh.material.dispose();
             tPartMeshes.delete(pt);
           }
         }
         for (const pt of battle.particles) {
           let mesh = tPartMeshes.get(pt);
           if (!mesh) {
-            mesh = new THREE.Mesh(
-              gc.part,
-              new THREE.MeshBasicMaterial({ color: new THREE.Color(pt.color), transparent: true })
-            );
+            mesh = new THREE.Mesh(gc.part, getSharedColorMat(pt.color));
             tWorldGroup.add(mesh);
             tPartMeshes.set(pt, mesh);
           }
           const wp = toWorld(pt.x, pt.y);
           mesh.position.set(wp.x, 10 + (1 - pt.life) * 14, wp.z);
-          mesh.material.opacity = Math.max(0, pt.life * 2.5);
+          const sc = Math.max(0.1, pt.life * 3.0);
+          mesh.scale.set(sc, sc, sc);
         }
 
         tRenderer.render(tScene, tCamera);
@@ -3900,7 +4076,7 @@
 
       function drawHoveredTowerLabel(is3D) {
         if (!hoverPos || !battle) return;
-        let hovered = null, bestD = 26;
+        let hovered = null, bestD = 34;
         for (const t of battle.towers) {
           const d = Math.hypot(t.x - hoverPos.x, t.y - hoverPos.y);
           if (d < bestD) { bestD = d; hovered = t; }
@@ -4046,8 +4222,29 @@
 
       btnNextWave.addEventListener("click", () => startNextWave(false));
       btnSkipWaveNow.addEventListener("click", () => startNextWave(true));
+      function triggerTimeStopAbility() {
+        if (!battle || battle.ended || (battle.timeStopCd || 0) > 0 || battle.enemies.length === 0) return;
+        battle.timeStopCd = 150;
+        battle.timeStopActive = Math.max(battle.timeStopActive || 0, 20);
+        battle.enemies.forEach(e => { e.stunTimer = Math.max(e.stunTimer || 0, 20); });
+        AudioSys.beep(780, 0.2, "sine", 0.08);
+        showToast("⏱️ TIME STOP! Enemies frozen for 20s!");
+        updateBattleHUD();
+      }
+      function triggerUltraTimeStopAbility() {
+        if (!battle || battle.ended || (battle.ultraTimeStopCd || 0) > 0 || battle.enemies.length === 0) return;
+        battle.ultraTimeStopCd = 200;
+        battle.timeStopActive = Math.max(battle.timeStopActive || 0, 30);
+        battle.enemies.forEach(e => { e.stunTimer = Math.max(e.stunTimer || 0, 30); });
+        AudioSys.beep(920, 0.25, "triangle", 0.09);
+        showToast("⌛ ULTRA TIME STOP! Enemies frozen for 30s!");
+        updateBattleHUD();
+      }
+
       btnAbilityEmergency.addEventListener("click", triggerEmergencyAbility);
       btnAbilitySmite.addEventListener("click", triggerSmiteAbility);
+      btnAbilityTimeStop.addEventListener("click", triggerTimeStopAbility);
+      btnAbilityUltraTimeStop.addEventListener("click", triggerUltraTimeStopAbility);
 
       btnSpeed.addEventListener("click", () => {
         if (!battle) return;
@@ -4110,11 +4307,31 @@
         const pt = screenToBattle2D(e.clientX, e.clientY);
         const x = pt.x, y = pt.y;
         hoverPos = { x, y };
-        const tapRad = (e.pointerType === "touch" || document.body.classList.contains("mobile-mode")) ? 26 : 20;
+        const isTouch = (e.pointerType === "touch" || document.body.classList.contains("mobile-mode"));
+        const tapRad = isTouch ? 42 : 34;
+        const rect = battleCanvas.getBoundingClientRect();
+        const clickSx = (e.clientX - rect.left) * (battleW / Math.max(1, rect.width));
+        const clickSy = (e.clientY - rect.top) * (battleH / Math.max(1, rect.height));
 
+        let pickedTower = null, pickedDist = Infinity;
         for (const t of battle.towers) {
-          if (Math.hypot(t.x - x, t.y - y) < tapRad) { openInspector(t); return; }
+          const tu = UNITS.find(un => un.id === t.unitId);
+          const extra = tu && tu.titan ? 10 : 0;
+          const dGround = Math.hypot(t.x - x, t.y - y);
+          let dScreen = Infinity;
+          if (use3D && tCamera) {
+            const wp = toWorld(t.x, t.y);
+            const sp = projectToScreen(wp.x, tu && tu.titan ? 18 : 13, wp.z);
+            if (sp.visible) dScreen = Math.hypot(sp.x - clickSx, sp.y - clickSy);
+          }
+          const hit = dGround < (tapRad + extra) || dScreen < (tapRad + extra);
+          const score = Math.min(dGround, dScreen);
+          if (hit && score < pickedDist) {
+            pickedDist = score;
+            pickedTower = t;
+          }
         }
+        if (pickedTower) { openInspector(pickedTower); return; }
         selectedTower = null;
         sellConfirmArmed = false;
         inspector.classList.add("hidden");
@@ -4372,8 +4589,24 @@
         });
         showToast("Astro Boss Deployed!");
       });
-      document.getElementById("admResetSave").addEventListener("click", () => {
+      let wipeConfirmArmed = false, wipeConfirmTimer = null;
+      const btnAdmReset = document.getElementById("admResetSave");
+      btnAdmReset.addEventListener("click", () => {
         if (!adminUnlocked) return;
+        if (!wipeConfirmArmed) {
+          wipeConfirmArmed = true;
+          btnAdmReset.innerHTML = '<span>⚠️ CLICK AGAIN TO CONFIRM WIPE</span><span class="adm-sub">This permanently resets all progress!</span>';
+          showToast("Click again within 3s to confirm wiping all save data!");
+          clearTimeout(wipeConfirmTimer);
+          wipeConfirmTimer = setTimeout(() => {
+            wipeConfirmArmed = false;
+            btnAdmReset.innerHTML = '<span>⚠️ Wipe Local Save Data</span><span class="adm-sub">Reset all progress to defaults</span>';
+          }, 3000);
+          return;
+        }
+        wipeConfirmArmed = false;
+        clearTimeout(wipeConfirmTimer);
+        btnAdmReset.innerHTML = '<span>⚠️ Wipe Local Save Data</span><span class="adm-sub">Reset all progress to defaults</span>';
         save = defaultSave(); writeSave(); renderLobbyStats(); renderModeCards(); renderInventory(); renderQuests();
         showToast("Save data wiped.");
       });
