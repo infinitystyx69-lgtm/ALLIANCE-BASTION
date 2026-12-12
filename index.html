@@ -720,7 +720,7 @@
         <div class="stat-pill">🪙 <span id="lblCredits">350</span> Coins</div>
         <div class="stat-pill">💎 <span id="lblGems">50</span> Gems</div>
         <div class="stat-pill">♾️ Rank <span id="lblEndlessRank">0</span></div>
-        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/40</div>
+        <div class="stat-pill">🔓 <span id="lblUnlocked">6</span>/<span id="lblTotalUnits">43</span></div>
       </div>
 
       <div class="hud-stats hidden" id="battleStats">
@@ -859,7 +859,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div>
               <h2 style="margin:0;font-size:18px;">📖 Alliance Unit Index</h2>
-              <div style="font-size:12px;color:var(--muted);">All 41 units across Common to Ultimate. Hover any unit for stats, traits &amp; Exists count.</div>
+              <div style="font-size:12px;color:var(--muted);">All <span class="js-unit-count">43</span> units across Common to Ultimate. Hover any unit for stats, traits &amp; Exists count.</div>
             </div>
           </div>
           <div class="filter-row" id="indexFilters"></div>
@@ -935,7 +935,7 @@
         <div class="admin-grid">
           <button class="adm-tile" id="admCredits"><span>🪙 +1,000 Coins</span><span class="adm-sub">Add lobby currency</span></button>
           <button class="adm-tile" id="admGems"><span>💎 +100 Gems</span><span class="adm-sub">Exclusive shop currency</span></button>
-          <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All 40 Units</span><span class="adm-sub">Populate full inventory</span></button>
+          <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All <span class="js-unit-count">43</span> Units</span><span class="adm-sub">Populate full inventory</span></button>
           <button class="adm-tile" id="admShinyAll"><span>✨ Grant All Shiny</span><span class="adm-sub">+1 Shiny of every unit</span></button>
           <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 10%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
           <button class="adm-tile" id="admLuckToggle"><span>🍀 Roll Luck: Normal</span><span class="adm-sub">Boost rare/mythic/godly odds</span></button>
@@ -995,7 +995,7 @@
       <div style="font-size:12px;color:#cbd5e1;line-height:1.5;display:flex;flex-direction:column;gap:8px;">
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#fde047;">1. Summon &amp; Equip Loadout</strong><br>
-          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect 41 Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
+          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect <span class="js-unit-count">43</span> Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
         </div>
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#4ade80;">2. Deploy &amp; Keyboard Controls</strong><br>
@@ -1057,6 +1057,8 @@
         { id:"cam_heli", name:"Camera Chopper", cat:"Camera", rarity:"epic", cost:510, dmg:48, range:195, rate:0.32, air:true, splash:32, aoe:false, slow:0, stun:0, farm:0, color:"#0ea5e9", head:"#bae6fd", suit:"#0c4a6e", desc:"Airborne gunship with splash rockets." },
         { id:"alarm_clock", name:"Alarm Clockman", cat:"Clock", rarity:"epic", cost:460, dmg:38, range:165, rate:0.8, air:true, splash:0, aoe:true, slow:0.55, stun:0.85, farm:0, color:"#fbbf24", head:"#fde047", suit:"#713f12", desc:"Time-freeze AOE stuns & slows nearby toilets." },
         { id:"tv_signal_farm", name:"TV Signal Tower", cat:"Farm", rarity:"epic", cost:1050, dmg:0, range:85, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:620, color:"#c084fc", head:"#e879f9", suit:"#3b0764", desc:"FARM: Generates +$620 per wave." },
+        { id:"carrot_bunny", name:"Carrot Bunny Farmer", cat:"Farm", rarity:"rare", cost:760, dmg:0, range:80, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:420, color:"#fb923c", head:"#f8fafc", suit:"#ea580c", desc:"FARM: Generates +$420 per wave from golden carrot harvests." },
+        { id:"santa_tv", name:"Santa TV Man", cat:"Farm", rarity:"legendary", cost:1650, dmg:0, range:90, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:1500, color:"#ef4444", head:"#fef08a", suit:"#b91c1c", desc:"FARM: Generates +$1,500 per wave with festive gift drops." },
 
         // LEGENDARY (4)
         { id:"titan_cam", name:"Titan Cameraman", cat:"Titan", rarity:"legendary", cost:820, dmg:145, range:185, rate:0.75, air:true, splash:55, aoe:false, slow:0, stun:0.4, farm:0, color:"#38bdf8", head:"#bae6fd", suit:"#1e293b", titan:true, desc:"Core blast & hammer splash stuns targets." },
@@ -1089,6 +1091,9 @@
       ];
 
       const UNIT_BY_ID = Object.fromEntries(UNITS.map(u => [u.id, u]));
+      const lblTotalUnitsEl = document.getElementById("lblTotalUnits");
+      if (lblTotalUnitsEl) lblTotalUnitsEl.textContent = UNITS.length;
+      document.querySelectorAll(".js-unit-count").forEach(el => { el.textContent = UNITS.length; });
 
       const COIN_CRATES = [
         {
@@ -2033,6 +2038,23 @@
       }
 
       function getUnitMiniSvg(u) {
+        if (u.id === "santa_tv") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="6" y="12" width="20" height="14" rx="2" fill="#b91c1c" stroke="#090d16" stroke-width="1.3"/>
+            <rect x="8.5" y="14" width="15" height="9" rx="1" fill="#fef08a"/>
+            <polygon points="8,12 16,3 24,12" fill="#ef4444" stroke="#f8fafc" stroke-width="1.2"/>
+            <circle cx="16" cy="3" r="2" fill="#f8fafc"/>
+            <text x="16" y="21" text-anchor="middle" fill="#991b1b" font-size="8" font-weight="900">$</text>
+          </svg>`;
+        }
+        if (u.id === "carrot_bunny") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="10" y="3" width="4" height="10" rx="2" fill="#f8fafc" stroke="#090d16" stroke-width="1"/>
+            <rect x="18" y="3" width="4" height="10" rx="2" fill="#f8fafc" stroke="#090d16" stroke-width="1"/>
+            <rect x="7" y="12" width="18" height="15" rx="3" fill="#ea580c" stroke="#090d16" stroke-width="1.3"/>
+            <text x="16" y="23" text-anchor="middle" fill="#fde047" font-size="10" font-weight="900">$</text>
+          </svg>`;
+        }
         if (u.farm > 0) {
           return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
             <rect x="5" y="13" width="22" height="14" rx="3" fill="${u.suit}" stroke="#090d16" stroke-width="1.5"/>
@@ -3609,6 +3631,45 @@
           railgun.rotation.x = Math.PI / 2; railgun.position.set(10.5, 15, 6);
           body.add(l1, l2, torso, core, camHead, lens, glass, crest, shield, railgun);
 
+        } else if (u.id === "santa_tv") {
+          // Santa TV Man: Red Santa coat with white trim, festive TV head, Santa hat, and gift boxes
+          const redMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5 });
+          const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+          const screenMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 9, 5), redMat); l1.position.set(-3.2, 4.5, 0); l1.castShadow = true;
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 9, 5), redMat); l2.position.set(3.2, 4.5, 0); l2.castShadow = true;
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(13.5, 13, 8.5), redMat); torso.position.y = 15; torso.castShadow = true;
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(14, 2.2, 9), whiteMat); trim.position.y = 9.5;
+          const tvBox = new THREE.Mesh(new THREE.BoxGeometry(13, 9.5, 8.5), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
+          tvBox.position.set(0, 26, 0); tvBox.castShadow = true;
+          const screen = new THREE.Mesh(new THREE.BoxGeometry(10.5, 7, 1), screenMat); screen.position.set(0, 26, 4.4);
+          const hatBrim = new THREE.Mesh(new THREE.BoxGeometry(13.6, 2.2, 9.2), whiteMat); hatBrim.position.set(0, 31.4, 0);
+          const hatCone = new THREE.Mesh(new THREE.ConeGeometry(5.5, 8, 10), redMat); hatCone.position.set(0, 36, 0);
+          const pom = new THREE.Mesh(new THREE.SphereGeometry(1.8, 8, 8), whiteMat); pom.position.set(0, 40.2, 0);
+          const gift1 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 5.5, 5.5), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.4 }));
+          gift1.position.set(-9.5, 2.75, 3); gift1.castShadow = true;
+          const gift2 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 4.8, 4.8), new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.4 }));
+          gift2.position.set(9.5, 2.4, 3); gift2.castShadow = true;
+          body.add(l1, l2, torso, trim, tvBox, screen, hatBrim, hatCone, pom, gift1, gift2);
+        } else if (u.id === "carrot_bunny") {
+          // Carrot Bunny Farmer: White bunny with long ears, orange farmer overalls, and giant carrot
+          const furMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+          const overallMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.5 });
+          const carrotMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xc2410c, emissiveIntensity: 0.25 });
+          const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.45 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 8.5, 4.8), overallMat); l1.position.set(-3, 4.25, 0); l1.castShadow = true;
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 8.5, 4.8), overallMat); l2.position.set(3, 4.25, 0); l2.castShadow = true;
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(12, 12, 7.5), overallMat); torso.position.y = 14; torso.castShadow = true;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(9.5, 8.5, 8.5), furMat); head.position.y = 24.5; head.castShadow = true;
+          const ear1 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 8, 2), furMat); ear1.position.set(-2.6, 32, 0); ear1.rotation.z = 0.12;
+          const ear2 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 8, 2), furMat); ear2.position.set(2.6, 32, 0); ear2.rotation.z = -0.12;
+          const nose = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf472b6 }));
+          nose.position.set(0, 24, 4.5);
+          const carrotBody = new THREE.Mesh(new THREE.ConeGeometry(3.2, 11, 10), carrotMat);
+          carrotBody.rotation.x = Math.PI; carrotBody.position.set(9.5, 7, 3); carrotBody.castShadow = true;
+          const carrotTop = new THREE.Mesh(new THREE.ConeGeometry(2.6, 4.5, 6), leafMat);
+          carrotTop.position.set(9.5, 14, 3);
+          body.add(l1, l2, torso, head, ear1, ear2, nose, carrotBody, carrotTop);
         } else if (u.farm > 0) {
           const base = new THREE.Mesh(new THREE.BoxGeometry(20, 14 + level * 2, 20), new THREE.MeshStandardMaterial({ color: suitCol, roughness: 0.5 }));
           base.position.y = 7 + level; base.castShadow = true;
@@ -4689,7 +4750,7 @@
         UNITS.forEach(u => { if (!save.unitCounts[u.id]) save.unitCounts[u.id] = 1; });
         writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
         if (battle) renderDock();
-        showToast("All 40 Units Unlocked!");
+        showToast(`All ${UNITS.length} Units Unlocked!`);
       });
       document.getElementById("admShinyAll").addEventListener("click", () => {
         if (!adminUnlocked) return;
@@ -4698,7 +4759,7 @@
         UNITS.forEach(u => { save.shinyCounts[u.id] = (save.shinyCounts[u.id] || 0) + 1; });
         writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
         if (battle) renderDock();
-        showToast("✨ Granted 1 Shiny copy of all 40 Units!");
+        showToast(`✨ Granted 1 Shiny copy of all ${UNITS.length} Units!`);
       });
       document.getElementById("admShinyToggle").addEventListener("click", e => {
         if (!adminUnlocked) return;
