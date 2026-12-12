@@ -859,7 +859,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div>
               <h2 style="margin:0;font-size:18px;">📖 Alliance Unit Index</h2>
-              <div style="font-size:12px;color:var(--muted);">All 40 units across Common to Ultimate. Hover any unit for stats, traits &amp; Exists count.</div>
+              <div style="font-size:12px;color:var(--muted);">All 41 units across Common to Ultimate. Hover any unit for stats, traits &amp; Exists count.</div>
             </div>
           </div>
           <div class="filter-row" id="indexFilters"></div>
@@ -995,7 +995,7 @@
       <div style="font-size:12px;color:#cbd5e1;line-height:1.5;display:flex;flex-direction:column;gap:8px;">
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#fde047;">1. Summon &amp; Equip Loadout</strong><br>
-          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect 40 Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
+          Open <strong>Coin Crates</strong> or the <strong>Gem Shop</strong> to collect 41 Alliance units (including rare <strong>✨ Shiny</strong> variants). Equip your favorites in <strong>Inventory</strong>.
         </div>
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#4ade80;">2. Deploy &amp; Keyboard Controls</strong><br>
@@ -1084,6 +1084,7 @@
         { id:"upg_titan_tv", name:"Upgraded Titan TV Man", cat:"Titan", rarity:"mythic", cost:1580, dmg:290, range:230, rate:0.48, air:true, splash:75, aoe:true, slow:0.55, stun:1.0, farm:0, color:"#a855f7", head:"#f3e8ff", suit:"#111827", titan:true, desc:"Triple-screen overload & core blade devastation." },
         { id:"astro_core", name:"Hyper Upgraded Titan Speakerman", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:540, range:270, rate:0.35, air:false, splash:95, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#ff3b1d", head:"#18181b", suit:"#b91c1c", titan:true, desc:"EXCLUSIVE: Hypercharged crimson plasma blasters & sonic shockwaves." },
         { id:"green_laser_cam", name:"Green Laser Cameraman", cat:"Exclusive", rarity:"exclusive", cost:920, dmg:165, range:215, rate:0.28, air:true, splash:50, aoe:true, slow:0.45, stun:0.35, farm:0, color:"#22c55e", head:"#1e293b", suit:"#0f172a", desc:"EXCLUSIVE: Shoulder-mounted emerald plasma laser melts armor & slows." },
+        { id:"astro_upg_titan_cam", name:"Astro Upgraded Titan Cameraman", cat:"Exclusive", rarity:"exclusive", cost:2150, dmg:380, range:255, rate:0.34, air:true, splash:72, aoe:false, slow:0.55, stun:0.85, farm:0, color:"#38bdf8", head:"#0f172a", suit:"#0c4a6e", titan:true, desc:"EXCLUSIVE: Astro detainer arm shoots energy balls & beams, plus cyan core flame & jetpack." },
         { id:"upg_titan_clock", name:"Upgraded Titan Clockman", cat:"Titan", rarity:"ultimate", cost:2800, dmg:720, range:285, rate:0.38, air:true, splash:110, aoe:true, slow:0.8, stun:1.5, farm:0, color:"#fde047", head:"#fbbf24", suit:"#78350f", titan:true, desc:"ULTIMATE: Golden chrono-cannons, time-stop aura & reality-splitting blade." }
       ];
 
@@ -2059,7 +2060,9 @@
           headSvg = `<rect x="9" y="5" width="12" height="10" rx="2" fill="${u.head}" stroke="#090d16" stroke-width="1.3"/>
             <polygon points="21,7 28,10 21,13" fill="${u.color}" stroke="#090d16" stroke-width="1"/>`;
         }
-        const titanPods = u.titan
+        const titanPods = u.id === "astro_upg_titan_cam"
+          ? `<rect x="3" y="14" width="5" height="9" rx="1.5" fill="#f97316" stroke="#fde047" stroke-width="0.9"/><rect x="24" y="16" width="4" height="7" rx="1" fill="#0c4a6e"/>`
+          : u.titan
           ? `<rect x="4" y="16" width="4" height="7" rx="1" fill="#1e293b"/><rect x="24" y="16" width="4" height="7" rx="1" fill="#1e293b"/>`
           : "";
         return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
@@ -2265,6 +2268,36 @@
           slow: u.slow || 0,
           stun: u.stun || 0
         }];
+
+        if (u.id === "astro_upg_titan_cam") {
+          list[0].name = "Astro Energy Balls";
+          list[0].color = "#f97316";
+          list[0].kind = "bolt";
+          list.push({
+            name: "Astro Detainer Beam",
+            dmg: baseDmg * 0.68,
+            range: baseRng * 1.08,
+            rate: Math.max(0.24, baseRate * 0.9),
+            color: "#fb923c",
+            kind: "beam",
+            aoe: false,
+            splash: 45,
+            slow: 0.5,
+            stun: 0.4
+          });
+          list.push({
+            name: "Core Flame",
+            dmg: baseDmg * 0.52,
+            range: baseRng * 0.72,
+            rate: Math.max(0.45, baseRate * 1.15),
+            color: "#38bdf8",
+            kind: "wave",
+            aoe: true,
+            splash: 0,
+            slow: 0.45,
+            stun: 0.35
+          });
+        }
 
         if (u.id === "upg_titan_clock") {
           list[0].name = "4-Barrel Chrono Gun";
@@ -3476,6 +3509,71 @@
           const muzzle = new THREE.Mesh(new THREE.SphereGeometry(2.6, 10, 10), greenGlow);
           muzzle.position.set(-10.5, 16, 11.4);
           body.add(l1, l2, torso, camHead, glass, cannon, muzzle);
+        } else if (u.id === "astro_upg_titan_cam") {
+          // Astro Upgraded Titan Cameraman (image_465e93.png): Dark blue armor, cyan lens & core flame, jetpack, and orange Astro Detainer arm
+          const armorMat = new THREE.MeshStandardMaterial({ color: 0x0c4a6e, metalness: 0.65, roughness: 0.32 });
+          const darkSteel = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.35 });
+          const cyanGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          const coreFlameMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.85 });
+          const astroOrange = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+          const astroYellow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 10.5, 6), armorMat); l1.position.set(-3.8, 5.25, 0); l1.castShadow = true;
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 10.5, 6), armorMat); l2.position.set(3.8, 5.25, 0); l2.castShadow = true;
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(15.5, 14.5, 9.5), armorMat); torso.position.y = 16.5; torso.castShadow = true;
+
+          // Chest Core + Core Flame aura
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 2.2, 16), cyanGlow);
+          core.rotation.x = Math.PI / 2; core.position.set(0, 17, 4.8);
+          const flame1 = new THREE.Mesh(new THREE.ConeGeometry(4.6, 8, 8), coreFlameMat);
+          flame1.rotation.x = Math.PI / 2; flame1.position.set(0, 17, 7.2);
+          const flame2 = new THREE.Mesh(new THREE.ConeGeometry(3.2, 6, 6), cyanGlow);
+          flame2.rotation.x = Math.PI / 2; flame2.position.set(0, 17, 6.4);
+
+          // Camera Head + Top Fin + Side Ear Cameras
+          const camHead = new THREE.Mesh(new THREE.BoxGeometry(10.5, 8.5, 10.5), armorMat);
+          camHead.position.set(0, 28.5, 0); camHead.castShadow = true;
+          const lens = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 4.5, 14), darkSteel);
+          lens.rotation.x = Math.PI / 2; lens.position.set(0, 28.5, 5.5);
+          const glass = new THREE.Mesh(new THREE.CircleGeometry(2.9, 14), cyanGlow);
+          glass.position.set(0, 28.5, 7.9);
+          const crest = new THREE.Mesh(new THREE.ConeGeometry(2.4, 7.5, 4), armorMat);
+          crest.position.set(0, 36, 0);
+          for (const side of [-1, 1]) {
+            const earCam = new THREE.Mesh(new THREE.BoxGeometry(5.2, 5.2, 7.5), darkSteel);
+            earCam.position.set(side * 8.2, 29, 0.5); earCam.rotation.z = side * -0.18;
+            const earLens = new THREE.Mesh(new THREE.CircleGeometry(1.8, 10), cyanGlow);
+            earLens.position.set(side * 8.2, 29, 4.4);
+            body.add(earCam, earLens);
+          }
+
+          // Twin Jetpack Thrusters + Angled Wings + Blue Exhaust Flame
+          for (const side of [-1, 1]) {
+            const pod = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, 16, 10), armorMat);
+            pod.position.set(side * 5.2, 19, -6.8); pod.castShadow = true;
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(1.6, 15, 6), darkSteel);
+            wing.position.set(side * 8.5, 18, -6.5); wing.rotation.z = side * 0.28;
+            const exhaust = new THREE.Mesh(new THREE.ConeGeometry(2.2, 6, 8), cyanGlow);
+            exhaust.rotation.x = Math.PI; exhaust.position.set(side * 5.2, 8.5, -6.8);
+            body.add(pod, wing, exhaust);
+          }
+
+          // Right-arm (-X) Glowing Orange Astro Detainer Claw/Emitter + Energy Arc
+          const astroMount = new THREE.Mesh(new THREE.BoxGeometry(4.8, 6, 7), darkSteel);
+          astroMount.position.set(-10.8, 17, 2.5);
+          const prongTop = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.8, 8), astroYellow);
+          prongTop.rotation.z = Math.PI / 2; prongTop.position.set(-12.5, 22, 6.5);
+          const prongBot = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.8, 8), astroYellow);
+          prongBot.rotation.z = Math.PI / 2; prongBot.position.set(-15.5, 11.5, 11.5);
+          const astroArc = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 12.5, 10), astroOrange);
+          astroArc.position.set(-14, 16.8, 9);
+          astroArc.rotation.set(0.45, 0, -0.28);
+
+          // Left-arm (+X) Armored Gauntlet
+          const leftArm = new THREE.Mesh(new THREE.BoxGeometry(4.8, 11.5, 5.5), darkSteel);
+          leftArm.position.set(10.6, 15.5, 2); leftArm.rotation.x = -0.35; leftArm.castShadow = true;
+
+          body.add(l1, l2, torso, core, flame1, flame2, camHead, lens, glass, crest, astroMount, prongTop, prongBot, astroArc, leftArm);
         } else if (u.id === "upg_titan_cam") {
           // Upgraded Titan Cameraman (image_2a1224.png): Black trenchcoat + cyan core + 2 shoulder cameras + shield + railgun
           const coatMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
