@@ -2107,8 +2107,10 @@
           q.push({ type, ...stats, maxHp: stats.hp });
         }
         if (waveNum % 5 === 0) {
+          const gTier = waveNum >= 25 ? 5 : waveNum >= 20 ? 4 : waveNum >= 15 ? 3 : waveNum >= 10 ? 2 : 1;
+          const gType = "gman_" + gTier;
           const bossHp = (battle.modeId === "endless" ? 2400 : 1300) * scale;
-          q.push({ type: "gman_boss", hp: bossHp, maxHp: bossHp, spd: 26 * m.spdMult, reward: 190, dmg: 45, air: false, color: "#fbbf24", r: 22 });
+          q.push({ type: gType, hp: bossHp, maxHp: bossHp, spd: (25 + gTier * 1.5) * m.spdMult, reward: 190 + gTier * 40, dmg: 40 + gTier * 8, air: false, color: "#fbbf24", r: 21 + gTier });
         }
         return q;
       }
@@ -2743,7 +2745,7 @@
         bCtx.fill();
 
         // Back Toilet Tank (Cistern) + Flush Handle
-        bCtx.fillStyle = e.type === "gman_boss" ? "#fbbf24" : e.type === "armored_toilet" ? "#64748b" : "#e2e8f0";
+        bCtx.fillStyle = e.type.startsWith("gman_") ? "#fbbf24" : e.type === "armored_toilet" ? "#64748b" : "#e2e8f0";
         bCtx.strokeStyle = "#1e293b";
         bCtx.lineWidth = 1.4;
         bCtx.beginPath();
@@ -2755,7 +2757,7 @@
         bCtx.fillRect(6 * s, -10 * s, 3.5 * s, 2 * s);
 
         // Porcelain Toilet Bowl
-        bCtx.fillStyle = e.type === "mutant_toilet" ? "#d8b4fe" : e.type === "gman_boss" ? "#fef08a" : "#f8fafc";
+        bCtx.fillStyle = e.type === "mutant_toilet" ? "#d8b4fe" : e.type.startsWith("gman_") ? "#fef08a" : "#f8fafc";
         bCtx.beginPath();
         bCtx.ellipse(0, 2 * s, 10 * s, 7.5 * s, 0, 0, Math.PI * 2);
         bCtx.fill();
@@ -2789,13 +2791,13 @@
         bCtx.stroke();
 
         // Hair / Crown
-        bCtx.fillStyle = e.type === "gman_boss" ? "#fbbf24" : "#27272a";
+        bCtx.fillStyle = e.type.startsWith("gman_") ? "#fbbf24" : "#27272a";
         bCtx.beginPath();
         bCtx.arc(0, -7.2 * s, 4.6 * s, Math.PI, Math.PI * 2);
         bCtx.fill();
 
         // Eyes or Sunglasses
-        if (e.type === "glasses_toilet" || e.type === "gman_boss") {
+        if (e.type === "glasses_toilet" || e.type.startsWith("gman_")) {
           bCtx.fillStyle = "#090d16";
           bCtx.fillRect(-4.2 * s, -6.4 * s, 3.6 * s, 2.2 * s);
           bCtx.fillRect(0.6 * s, -6.4 * s, 3.6 * s, 2.2 * s);
@@ -3164,20 +3166,9 @@
         const suitCol = new THREE.Color(u.suit);
         const headCol = new THREE.Color(u.head);
 
-        // Pedestal (upgrades add glowing rim at Lv 4+)
-        const pedMat = new THREE.MeshStandardMaterial({
-          color: isShiny ? 0xfde047 : (level >= 4 ? 0x0f172a : 0x1e293b),
-          emissive: isShiny ? 0xca8a04 : (level >= 4 ? col : 0x000000),
-          emissiveIntensity: isShiny ? 0.5 : (level >= 4 ? 0.35 : 0),
-          metalness: 0.55, roughness: 0.35
-        });
-        const ped = new THREE.Mesh(new THREE.CylinderGeometry(13 * s, 14 * s, 3, 16), pedMat);
-        ped.position.y = 1.5; ped.receiveShadow = true; ped.castShadow = true;
-        g.add(ped);
-
         const body = new THREE.Group();
         body.scale.set(s, s, s);
-        body.position.y = 3;
+        body.position.y = 0;
 
         if (u.id === "upg_titan_tv") {
           // Upgraded Titan TV Man (image_2a11e3.png): Wide TV + 2 shoulder TVs + 6 purple spikes + belt TV + purple core + arm blade
@@ -3437,26 +3428,40 @@
           helmet: new THREE.SphereGeometry(6.2, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.58),
           hair: new THREE.SphereGeometry(5.7, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.48),
           plate: new THREE.BoxGeometry(2, 9, 12),
+          frontPlate: new THREE.BoxGeometry(13, 9, 2.5),
           shades: new THREE.BoxGeometry(9, 2.6, 2),
+          headphone: new THREE.CylinderGeometry(2.6, 2.6, 2, 10),
+          headband: new THREE.TorusGeometry(6, 0.7, 6, 12, Math.PI),
           eye: new THREE.SphereGeometry(0.95, 6, 6),
+          brow: new THREE.BoxGeometry(8, 1.1, 1.5),
           gun: new THREE.CylinderGeometry(1.6, 1.6, 12, 6),
           tip: new THREE.SphereGeometry(1.7, 6, 6),
+          coreOrb: new THREE.SphereGeometry(4.2, 10, 10),
+          coreRing: new THREE.TorusGeometry(5.2, 0.8, 6, 14),
           warpRing: new THREE.TorusGeometry(13, 1.2, 6, 16),
           visor: new THREE.BoxGeometry(8.5, 2.2, 2),
-          jetPack: new THREE.CylinderGeometry(2.5, 3, 12, 6),
+          jetPack: new THREE.CylinderGeometry(2.5, 3, 14, 8),
           jetFlame: new THREE.ConeGeometry(2.2, 6, 6),
-          arm: new THREE.BoxGeometry(4, 4, 14)
+          arm: new THREE.BoxGeometry(4, 4, 14),
+          mechTorso: new THREE.BoxGeometry(20, 14, 12),
+          mechArm: new THREE.BoxGeometry(5.5, 14, 5.5),
+          mechFist: new THREE.SphereGeometry(4.2, 8, 8),
+          mechShoulder: new THREE.CylinderGeometry(4.5, 4.5, 10, 8)
         };
         const m = {
           rim: new THREE.MeshStandardMaterial({ color: 0x1e293b }),
           skin: new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.65 }),
+          skinScar: new THREE.MeshStandardMaterial({ color: 0xe2a885, roughness: 0.7 }),
           skinMut: new THREE.MeshStandardMaterial({ color: 0xd8b4fe, roughness: 0.65 }),
           hairDark: new THREE.MeshStandardMaterial({ color: 0x27272a }),
           hairGold: new THREE.MeshStandardMaterial({ color: 0xfbbf24 }),
           armor: new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.35 }),
+          mechDark: new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.75, roughness: 0.3 }),
           shades: new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.85 }),
+          shadesGold: new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.45, metalness: 0.6 }),
           eyeDark: new THREE.MeshBasicMaterial({ color: 0x090d16 }),
           eyeGold: new THREE.MeshBasicMaterial({ color: 0xfef08a }),
+          eyeOrange: new THREE.MeshBasicMaterial({ color: 0xf97316 }),
           eyeCyan: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
           eyeRed: new THREE.MeshBasicMaterial({ color: 0xf43f5e }),
           eyePurp: new THREE.MeshBasicMaterial({ color: 0xe879f9 }),
@@ -3464,12 +3469,12 @@
           jet: new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 }),
           arm: new THREE.MeshStandardMaterial({ color: 0x7e22ce, metalness: 0.5 }),
           bowlDefault: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }),
-          bowlBoss: new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.25 }),
+          bowlBoss: new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.35 }),
           bowlMutant: new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.4 }),
           bowlArmor: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4, metalness: 0.6 }),
           bowlAstro: new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.3 }),
           tankDefault: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 }),
-          tankBoss: new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.3 }),
+          tankBoss: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35 }),
           tankArmor: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 }),
           tankAstro: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 }),
           tankGlasses: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35 })
@@ -3486,9 +3491,36 @@
         const s = Math.max(1.05, e.r / 10);
         grp.scale.set(s, s, s);
 
-        const bowlMat = e.type === "gman_boss" ? mat.bowlBoss : e.type === "mutant_toilet" ? mat.bowlMutant : e.type === "armored_toilet" ? mat.bowlArmor : e.type === "astro_toilet" ? mat.bowlAstro : mat.bowlDefault;
-        const tankMat = e.type === "gman_boss" ? mat.tankBoss : e.type === "armored_toilet" ? mat.tankArmor : e.type === "astro_toilet" ? mat.tankAstro : e.type === "glasses_toilet" ? mat.tankGlasses : mat.tankDefault;
-        const headMat = e.type === "mutant_toilet" ? mat.skinMut : mat.skin;
+        const isGman = e.type.startsWith("gman_");
+        const gTier = isGman ? (parseInt(e.type.split("_")[1], 10) || 4) : 0;
+
+        if (isGman && gTier === 5) {
+          // G-Man 5.0 (image_392ccd.png): Titan Mech chassis + massive orange-yellow core + shoulder thrusters + mech arms & glowing fists
+          const torso = new THREE.Mesh(geo.mechTorso, mat.mechDark); torso.position.set(0, 12, 0);
+          const tank = new THREE.Mesh(geo.tank, mat.tankArmor); tank.position.set(0, 15, -7);
+          const neck = new THREE.Mesh(geo.neck, mat.skinScar); neck.position.set(0, 19, 2);
+          const head = new THREE.Mesh(geo.head, mat.skinScar); head.position.set(0, 24, 2);
+          const hair = new THREE.Mesh(geo.hair, mat.hairDark); hair.position.set(0, 24.8, 2);
+          const rig = new THREE.Mesh(geo.visor, mat.mechDark); rig.position.set(0, 25.5, 6.2);
+          const eL = new THREE.Mesh(geo.eye, mat.eyeOrange); eL.position.set(-2, 24.2, 7.2);
+          const eR = new THREE.Mesh(geo.eye, mat.eyeGold); eR.position.set(2, 24.2, 7.2);
+          const core = new THREE.Mesh(geo.coreOrb, mat.eyeGold); core.position.set(0, 13, 6.5);
+          const cRing = new THREE.Mesh(geo.coreRing, mat.eyeOrange); cRing.position.set(0, 13, 6.5);
+          grp.add(torso, tank, neck, head, hair, rig, eL, eR, core, cRing);
+          for (const side of [-1, 1]) {
+            const sh = new THREE.Mesh(geo.mechShoulder, mat.armor); sh.position.set(side * 12.5, 20, -1);
+            const shCore = new THREE.Mesh(geo.tip, mat.eyeOrange); shCore.position.set(side * 12.5, 21.5, 3.8);
+            const arm = new THREE.Mesh(geo.mechArm, mat.mechDark); arm.position.set(side * 14, 10, 4); arm.rotation.x = -0.35;
+            const fist = new THREE.Mesh(geo.mechFist, mat.eyeOrange); fist.position.set(side * 14, 4, 8);
+            const flm = new THREE.Mesh(geo.jetFlame, mat.eyeGold); flm.rotation.x = Math.PI; flm.position.set(side * 6, 1.5, -2);
+            grp.add(sh, shCore, arm, fist, flm);
+          }
+          return grp;
+        }
+
+        const bowlMat = isGman ? mat.bowlBoss : e.type === "mutant_toilet" ? mat.bowlMutant : e.type === "armored_toilet" ? mat.bowlArmor : e.type === "astro_toilet" ? mat.bowlAstro : mat.bowlDefault;
+        const tankMat = isGman ? mat.tankBoss : e.type === "armored_toilet" ? mat.tankArmor : e.type === "astro_toilet" ? mat.tankAstro : e.type === "glasses_toilet" ? mat.tankGlasses : mat.tankDefault;
+        const headMat = e.type === "mutant_toilet" ? mat.skinMut : (isGman && gTier >= 4) ? mat.skinScar : mat.skin;
 
         const bowl = new THREE.Mesh(geo.bowl, bowlMat); bowl.position.set(0, 5.5, 2);
         const rim = new THREE.Mesh(geo.rim, mat.rim); rim.position.set(0, 11, 2);
@@ -3503,7 +3535,7 @@
           const pR = new THREE.Mesh(geo.plate, mat.armor); pR.position.set(10.5, 6, 1);
           grp.add(helmet, pL, pR);
         } else {
-          const hair = new THREE.Mesh(geo.hair, e.type === "gman_boss" ? mat.hairGold : mat.hairDark);
+          const hair = new THREE.Mesh(geo.hair, mat.hairDark);
           hair.position.set(0, 19.2, 2);
           grp.add(hair);
         }
@@ -3511,14 +3543,69 @@
         if (e.type === "glasses_toilet") {
           const shades = new THREE.Mesh(geo.shades, mat.shades); shades.position.set(0, 19, 6.8);
           grp.add(shades);
-        } else if (e.type === "gman_boss") {
-          const eL = new THREE.Mesh(geo.eye, mat.eyeGold); eL.position.set(-2, 19, 7);
-          const eR = new THREE.Mesh(geo.eye, mat.eyeGold); eR.position.set(2, 19, 7);
-          grp.add(eL, eR);
-          for (const side of [-1, 1]) {
-            const g1 = new THREE.Mesh(geo.gun, mat.gun); g1.rotation.x = Math.PI / 2; g1.position.set(side * 12, 9, 4);
-            const tip = new THREE.Mesh(geo.tip, mat.hairGold); tip.position.set(side * 12, 9, 10.5);
-            grp.add(g1, tip);
+        } else if (isGman) {
+          // G-Man 1.0..4.0 progressive upgrades
+          const brow = new THREE.Mesh(geo.brow, mat.hairDark); brow.position.set(0, 20.6, 6.6);
+          grp.add(brow);
+          if (gTier === 1) {
+            // 1.0: Classic toilet + stern eyes
+            const eL = new THREE.Mesh(geo.eye, mat.eyeDark); eL.position.set(-2, 19, 7);
+            const eR = new THREE.Mesh(geo.eye, mat.eyeDark); eR.position.set(2, 19, 7);
+            grp.add(eL, eR);
+          } else {
+            // 2.0+: Armor plates + rear jetpack thrusters
+            const pL = new THREE.Mesh(geo.plate, mat.armor); pL.position.set(-10.2, 6, 1.5);
+            const pR = new THREE.Mesh(geo.plate, mat.armor); pR.position.set(10.2, 6, 1.5);
+            const jL = new THREE.Mesh(geo.jetPack, mat.jet); jL.position.set(-9, 13, -6);
+            const jR = new THREE.Mesh(geo.jetPack, mat.jet); jR.position.set(9, 13, -6);
+            grp.add(pL, pR, jL, jR);
+
+            if (gTier >= 3) {
+              const fArmor = new THREE.Mesh(geo.frontPlate, mat.armor); fArmor.position.set(0, 6, 9);
+              const fL = new THREE.Mesh(geo.jetFlame, mat.eyeOrange); fL.rotation.x = Math.PI; fL.position.set(-9, 3, -6);
+              const fR = new THREE.Mesh(geo.jetFlame, mat.eyeOrange); fR.rotation.x = Math.PI; fR.position.set(9, 3, -6);
+              grp.add(fArmor, fL, fR);
+            }
+
+            if (gTier === 2) {
+              // 2.0: Glowing yellow eyes + 2 side laser cannons
+              const eL = new THREE.Mesh(geo.eye, mat.eyeGold); eL.position.set(-2, 19, 7);
+              const eR = new THREE.Mesh(geo.eye, mat.eyeGold); eR.position.set(2, 19, 7);
+              grp.add(eL, eR);
+              for (const side of [-1, 1]) {
+                const g1 = new THREE.Mesh(geo.gun, mat.gun); g1.rotation.x = Math.PI / 2; g1.position.set(side * 12, 9, 4);
+                const tip = new THREE.Mesh(geo.tip, mat.eyeGold); tip.position.set(side * 12, 9, 10.5);
+                grp.add(g1, tip);
+              }
+            } else if (gTier === 3) {
+              // 3.0: Yellow shades + headphones + 6 stacked laser cannons
+              const shades = new THREE.Mesh(geo.shades, mat.shadesGold); shades.position.set(0, 19, 6.8);
+              const hpL = new THREE.Mesh(geo.headphone, mat.shades); hpL.rotation.z = Math.PI / 2; hpL.position.set(-5.8, 19, 2);
+              const hpR = new THREE.Mesh(geo.headphone, mat.shades); hpR.rotation.z = Math.PI / 2; hpR.position.set(5.8, 19, 2);
+              const hb = new THREE.Mesh(geo.headband, mat.shades); hb.position.set(0, 19, 2);
+              grp.add(shades, hpL, hpR, hb);
+              for (const side of [-1, 1]) {
+                for (let row = 0; row < 3; row++) {
+                  const g1 = new THREE.Mesh(geo.gun, mat.gun); g1.rotation.x = Math.PI / 2; g1.position.set(side * 12, 4.5 + row * 3.5, 4.5);
+                  const tip = new THREE.Mesh(geo.tip, mat.eyeGold); tip.position.set(side * 12, 4.5 + row * 3.5, 11);
+                  grp.add(g1, tip);
+                }
+              }
+            } else {
+              // 4.0: Dark shades + central glowing yellow chest core + 6 spread laser cannons
+              const shades = new THREE.Mesh(geo.shades, mat.shades); shades.position.set(0, 19, 6.8);
+              const core = new THREE.Mesh(geo.coreOrb, mat.eyeGold); core.position.set(0, 7.5, 10.2);
+              const cRing = new THREE.Mesh(geo.coreRing, mat.armor); cRing.position.set(0, 7.5, 10.2);
+              grp.add(shades, core, cRing);
+              for (const side of [-1, 1]) {
+                const offsets = [[12, 14, 3], [14, 8, 5], [11.5, 3.5, 4]];
+                for (const [ox, oy, oz] of offsets) {
+                  const g1 = new THREE.Mesh(geo.gun, mat.gun); g1.rotation.x = Math.PI / 2; g1.position.set(side * ox, oy, oz);
+                  const tip = new THREE.Mesh(geo.tip, mat.eyeGold); tip.position.set(side * ox, oy, oz + 6.5);
+                  grp.add(g1, tip);
+                }
+              }
+            }
           }
         } else if (e.type === "astro_toilet") {
           const wr = new THREE.Mesh(geo.warpRing, mat.eyeRed); wr.rotation.x = Math.PI / 2; wr.position.set(0, 6, 0);
@@ -3585,7 +3672,43 @@
             ring.scale.set(u.range, 1, u.range);
             ring.material.color.setHex(valid ? 0x38bdf8 : 0xef4444);
             ring.visible = true;
+
+            // Virtual ghost unit preview at cursor
+            const pKey = `${u.id}:${pEntry.isShiny ? 1 : 0}`;
+            if (!window._tdPreviewMesh || window._tdPreviewKey !== pKey) {
+              if (window._tdPreviewMesh) {
+                tWorldGroup.remove(window._tdPreviewMesh);
+                disposeGroup3D(window._tdPreviewMesh);
+              }
+              const pm = buildUnitMesh3D(u, pEntry.isShiny, 1);
+              pm.traverse(ch => {
+                if (ch.isMesh && ch.material) {
+                  ch.material = ch.material.clone();
+                  ch.material.transparent = true;
+                  ch.material.opacity = 0.55;
+                  ch.material.depthWrite = false;
+                }
+              });
+              window._tdPreviewMesh = pm;
+              window._tdPreviewKey = pKey;
+              tWorldGroup.add(pm);
+            }
+            window._tdPreviewMesh.position.set(wp.x, 0, wp.z);
+            window._tdPreviewMesh.visible = true;
+            if (window._tdPreviewValid !== valid) {
+              window._tdPreviewValid = valid;
+              const tint = valid ? 0x38bdf8 : 0xef4444;
+              window._tdPreviewMesh.traverse(ch => {
+                if (ch.isMesh && ch.material && ch.material.emissive) {
+                  ch.material.emissive.setHex(tint);
+                  ch.material.emissiveIntensity = valid ? 0.35 : 0.65;
+                }
+              });
+            }
           }
+        }
+        if ((!hoverPos || !selectedUnitId || selectedTower) && window._tdPreviewMesh) {
+          window._tdPreviewMesh.visible = false;
         }
 
         const disposeGroup3D = (obj) => {
