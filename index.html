@@ -872,7 +872,7 @@
     <div class="battle-view hidden" id="battleView">
       <div class="canvas-wrap" id="battleWrap">
         <canvas id="battle3DCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1;"></canvas>
-        <canvas id="battleCanvas" style="position:relative;z-index:2;background:transparent;"></canvas>
+        <canvas id="battleCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:2;background:transparent;"></canvas>
 
         <div class="ability-bar" id="abilityBar">
           <button class="ability-btn hidden" id="btnAbilityEmergency">🚽 Emergency Pushback (3)</button>
@@ -1884,8 +1884,15 @@
         return MAPS[id] || MAPS.city;
       }
 
+      let _cachedPathKey = "", _cachedPathPts = [];
       function getPathPoints() {
-        return getActiveMap().waypoints.map(([nx, ny]) => ({ x: nx * battleW, y: ny * battleH }));
+        const mp = getActiveMap();
+        const key = `${mp.id}:${battleW}:${battleH}`;
+        if (key !== _cachedPathKey) {
+          _cachedPathKey = key;
+          _cachedPathPts = mp.waypoints.map(([nx, ny]) => ({ x: nx * battleW, y: ny * battleH }));
+        }
+        return _cachedPathPts;
       }
 
       function distToSegment(px, py, x1, y1, x2, y2) {
@@ -2459,9 +2466,13 @@
       function updateBattle(dt) {
         if (!battle || battle.ended) return;
         battle._saveTick = (battle._saveTick || 0) + dt;
-        if (battle._saveTick >= 0.8) {
+        if (battle._saveTick >= 0.85) {
           battle._saveTick = 0;
-          saveBattleState();
+          if (typeof requestIdleCallback === "function") {
+            requestIdleCallback(() => { if (battle && !battle.ended) saveBattleState(); }, { timeout: 600 });
+          } else {
+            saveBattleState();
+          }
         }
         const simDt = dt * battle.speed;
         const pts = getPathPoints();
@@ -3146,22 +3157,26 @@
 
       let _s2bNdc = null, _s2bRay = null, _s2bPlane = null, _s2bHit = null;
       function screenToBattle2D(clientX, clientY) {
-        const rect = battleCanvas.getBoundingClientRect();
+        const targetEl = (use3D && battle3DCanvas) ? battle3DCanvas : battleCanvas;
+        const rect = targetEl.getBoundingClientRect();
         const sx = clientX - rect.left;
         const sy = clientY - rect.top;
-        if (!use3D || !tCamera) return { x: sx, y: sy };
+        if (!use3D || !tCamera) {
+          return { x: sx * (battleW / Math.max(1, rect.width)), y: sy * (battleH / Math.max(1, rect.height)) };
+        }
         if (!_s2bNdc) {
           _s2bNdc = new THREE.Vector2();
           _s2bRay = new THREE.Raycaster();
           _s2bPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
           _s2bHit = new THREE.Vector3();
         }
+        tCamera.updateMatrixWorld();
         _s2bNdc.set((sx / Math.max(1, rect.width)) * 2 - 1, -(sy / Math.max(1, rect.height)) * 2 + 1);
         _s2bRay.setFromCamera(_s2bNdc, tCamera);
         if (_s2bRay.ray.intersectPlane(_s2bPlane, _s2bHit)) {
           return { x: _s2bHit.x + battleW / 2, y: _s2bHit.z + battleH / 2 };
         }
-        return { x: sx, y: sy };
+        return { x: sx * (battleW / Math.max(1, rect.width)), y: sy * (battleH / Math.max(1, rect.height)) };
       }
 
       let _projVec = null;
@@ -3872,6 +3887,8 @@
         };
         Object.values(g).forEach(x => { x.userData.shared = true; });
         Object.values(m).forEach(x => { x.userData.shared = true; });
+        Object.values(g).forEach(geo => { if (geo && geo.userData) geo.userData.shared = true; });
+        Object.values(m).forEach(mat => { if (mat && mat.userData) mat.userData.shared = true; });
         window._tdToiletCache = { g, m };
         return window._tdToiletCache;
       }
@@ -4541,15 +4558,15 @@
         const x = pt.x, y = pt.y;
         hoverPos = { x, y };
         const isTouch = (e.pointerType === "touch" || document.body.classList.contains("mobile-mode"));
-        const tapRad = isTouch ? 42 : 34;
+        const tapRad = selectedUnitId ? 16 : (isTouch ? 42 : 34);
         const rect = battleCanvas.getBoundingClientRect();
         const clickSx = (e.clientX - rect.left) * (battleW / Math.max(1, rect.width));
         const clickSy = (e.clientY - rect.top) * (battleH / Math.max(1, rect.height));
 
         let pickedTower = null, pickedDist = Infinity;
         for (const t of battle.towers) {
-          const tu = UNITS.find(un => un.id === t.unitId);
-          const extra = tu && tu.titan ? 10 : 0;
+          const tu = UNIT_BY_ID[t.unitId];
+          const extra = (!selectedUnitId && tu && tu.titan) ? 10 : 0;
           const dGround = Math.hypot(t.x - x, t.y - y);
           let dScreen = Infinity;
           if (use3D && tCamera) {
