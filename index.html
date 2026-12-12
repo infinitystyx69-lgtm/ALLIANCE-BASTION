@@ -302,6 +302,7 @@
     .rarity-godly { color: #22d3ee; text-shadow: 0 0 8px rgba(34,211,238,0.45); }
     .rarity-exclusive { color: #f472b6; text-shadow: 0 0 8px rgba(244,114,182,0.55); }
     .rarity-ultimate { color: #fef08a; text-shadow: 0 0 10px rgba(251,191,36,0.85), 0 0 18px rgba(249,115,22,0.65); font-weight: 900; }
+    .rarity-unobtainable { color: #ff4d6d; text-shadow: 0 0 12px rgba(244,63,94,0.9), 0 0 22px rgba(168,85,247,0.75); font-weight: 900; letter-spacing: 0.04em; }
     .shiny-card {
       border-color: #fbbf24 !important;
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(168, 85, 247, 0.14)) !important;
@@ -953,6 +954,8 @@
           <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 10%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
           <button class="adm-tile" id="admLuckToggle"><span>🍀 Roll Luck: Normal</span><span class="adm-sub">Boost rare/mythic/godly odds</span></button>
           <button class="adm-tile" id="admRankUp"><span>♾️ +5 Endless Ranks</span><span class="adm-sub">Unlock slots &amp; abilities</span></button>
+          <button class="adm-tile" id="admOverlordNormal" style="border-color:rgba(244,63,94,0.55);"><span>👑 ADMIN OVERLORD (Normal)</span><span class="adm-sub">Grant 1 Unobtainable unit (max 1)</span></button>
+          <button class="adm-tile" id="admOverlordShiny" style="border-color:rgba(251,191,36,0.65);"><span>✨ ADMIN OVERLORD (Shiny)</span><span class="adm-sub">Grant 1 Shiny Unobtainable (max 1)</span></button>
         </div>
 
         <div class="term-section-lbl">Battlefield Overrides</div>
@@ -1107,11 +1110,12 @@
         { id:"upg_titan_clock", name:"Upgraded Titan Clockman", cat:"Titan", rarity:"ultimate", cost:2800, dmg:720, range:285, rate:0.38, air:true, splash:110, aoe:true, slow:0.8, stun:1.5, farm:0, color:"#fde047", head:"#fbbf24", suit:"#78350f", titan:true, desc:"ULTIMATE: Golden chrono-cannons, time-stop aura & reality-splitting blade." },
         { id:"apex_clock", name:"Apex Clockman", cat:"Clock", rarity:"ultimate", cost:3100, dmg:960, range:275, rate:0.34, air:true, splash:105, aoe:true, slow:0.75, stun:1.6, farm:0, color:"#fbbf24", head:"#fde047", suit:"#1e3a8a", titan:true, desc:"ULTIMATE (Multiverse Crate): Sovereign golden-navy armor, clockwork crown & Chrono Halberd." },
         { id:"red_laser_cam", name:"Red Laser Cameraman", cat:"Camera", rarity:"mythic", cost:1280, dmg:260, range:225, rate:0.25, air:true, splash:55, aoe:true, slow:0.4, stun:0.45, farm:0, color:"#ef4444", head:"#1e293b", suit:"#111827", desc:"MYTHIC: Twin shoulder-mounted crimson laser cannons & visor beam melt armored toilets." },
-        { id:"railgun_upg_titan_cam", shopOnly:true, crateOnly:"ultimate_coin", rankUnlock:100, name:"Railgun Upgraded Titan Cameraman", cat:"Titan", rarity:"ultimate", cost:3400, dmg:1050, range:290, rate:0.32, air:true, splash:110, aoe:true, slow:0.65, stun:1.4, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#f8fafc", titan:true, desc:"RANK 100 / ULTIMATE CRATE: Cryo-Plasma Railgun, Arc-Core Chest Laser & Thruster Wing Barrage." }
+        { id:"railgun_upg_titan_cam", shopOnly:true, crateOnly:"ultimate_coin", rankUnlock:100, name:"Railgun Upgraded Titan Cameraman", cat:"Titan", rarity:"ultimate", cost:3400, dmg:1050, range:290, rate:0.32, air:true, splash:110, aoe:true, slow:0.65, stun:1.4, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#f8fafc", titan:true, desc:"RANK 100 / ULTIMATE CRATE: Cryo-Plasma Railgun, Arc-Core Chest Laser & Thruster Wing Barrage." },
+        { id:"admin_overlord", shopOnly:true, adminOnly:true, name:"ADMIN OVERLORD", cat:"Admin", rarity:"unobtainable", cost:5000, dmg:4500, range:360, rate:0.14, air:true, splash:150, aoe:true, slow:0.85, stun:2.5, buffRate:0.50, buffRange:0.25, farm:0, color:"#ff2a55", head:"#18181b", suit:"#090d16", titan:true, desc:"UNOBTAINABLE (Admin Panel Only): System Ban-Hammer, Command Console Gauntlet, Shoulder Spike Pylons, Corrupted Core Beam & Admin Override Aura (+50% Speed, +25% Range)." }
       ];
 
       const UNIT_BY_ID = Object.fromEntries(UNITS.map(u => [u.id, u]));
-      const RARITY_SORT_ORDER = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4, mythic: 5, godly: 6, exclusive: 7, ultimate: 8 };
+      const RARITY_SORT_ORDER = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4, mythic: 5, godly: 6, exclusive: 7, ultimate: 8, unobtainable: 9 };
       const lblTotalUnitsEl = document.getElementById("lblTotalUnits");
       if (lblTotalUnitsEl) lblTotalUnitsEl.textContent = UNITS.length;
       document.querySelectorAll(".js-unit-count").forEach(el => { el.textContent = UNITS.length; });
@@ -1385,6 +1389,7 @@
         if (u.slow > 0) feats.push(`Slowing (${Math.round(u.slow * 100)}%)`);
         if (u.stun > 0) feats.push(`Stunning (${u.stun}s)`);
         if (u.buffRate) feats.push(`Rate Buff (+${Math.round(u.buffRate * 100)}%)`);
+        if (u.buffRange) feats.push(`Range Buff (+${Math.round(u.buffRange * 100)}%)`);
         return feats.length ? feats : ["Single Target"];
       }
 
@@ -2692,6 +2697,51 @@
           });
         }
 
+        if (u.id === "admin_overlord") {
+          list[0].name = "System Ban-Hammer";
+          list[0].dmg = baseDmg * 1.4;
+          list[0].kind = "wave";
+          list[0].aoe = true;
+          list[0].splash = 150;
+          list[0].color = "#ef4444";
+          list.push({
+            name: "Command Console Gauntlet",
+            dmg: baseDmg * 1.15,
+            range: baseRng * 1.6,
+            rate: Math.max(0.11, baseRate * 0.85),
+            color: "#f472b6",
+            kind: "beam",
+            aoe: false,
+            splash: 95,
+            slow: 0.75,
+            stun: 1.5
+          });
+          list.push({
+            name: "Shoulder Spike Pylons",
+            dmg: baseDmg * 0.9,
+            range: baseRng * 1.45,
+            rate: Math.max(0.09, baseRate * 0.7),
+            color: "#a855f7",
+            kind: "bolt",
+            aoe: false,
+            splash: 110,
+            slow: 0.6,
+            stun: 0.8
+          });
+          list.push({
+            name: "Corrupted Core Beam",
+            dmg: baseDmg * 1.25,
+            range: baseRng * 1.25,
+            rate: Math.max(0.14, baseRate),
+            color: "#ff2a55",
+            kind: "beam",
+            aoe: true,
+            splash: 130,
+            slow: 0.85,
+            stun: 1.8
+          });
+        }
+
         if (u.id === "red_laser_cam") {
           list[0].name = "Crimson Shoulder Lasers";
           list[0].kind = "beam";
@@ -2990,16 +3040,21 @@
           if (u.farm && !(u.dmg > 0)) continue;
 
           if (t._buffCount !== towerCount) {
-            let rm = 1;
+            let rm = 1, rngm = 1;
             for (let oi = 0; oi < towerCount; oi++) {
               const other = battle.towers[oi];
               const ou = UNIT_BY_ID[other.unitId];
-              if (ou && ou.buffRate && Math.hypot(other.x - t.x, other.y - t.y) <= other.range) rm += ou.buffRate;
+              if (ou && Math.hypot(other.x - t.x, other.y - t.y) <= other.range) {
+                if (ou.buffRate) rm += ou.buffRate;
+                if (ou.buffRange) rngm += ou.buffRange;
+              }
             }
             t._rateMult = rm;
+            t._rangeMult = rngm;
             t._buffCount = towerCount;
           }
           const rateMult = t._rateMult || 1;
+          const rangeMult = t._rangeMult || 1;
 
           if (!t._weapons || t._wLv !== t.level) {
             t._weapons = getUnitWeapons(t, u);
@@ -3012,7 +3067,8 @@
             const w = weapons[wIdx];
             t.wCds[wIdx] = (t.wCds[wIdx] || 0) - simDt * rateMult;
             if (t.wCds[wIdx] <= 0 && enemies.length > 0) {
-              const r2 = w.range * w.range;
+              const effRange = w.range * rangeMult;
+              const r2 = effRange * effRange;
               let target = null;
               let bestMetric = t.targetMode === "Strong" ? -1 : Infinity;
               const candidates = w.aoe ? [] : null;
@@ -3985,6 +4041,56 @@
             muzzle.position.set(side * 10.5, 14, 12.2);
             body.add(innerSpk, outerSpk, blaster, muzzle);
           }
+        } else if (u.id === "admin_overlord") {
+          // ADMIN OVERLORD (image_547a33.jpg): Obsidian-gunmetal Titan armor, crimson-purple circuit trim, glowing red chest core, terminal monitor head + holographic windows, shoulder spike pylons, cape, System Ban-Hammer (right), Command Console Gauntlet (left)
+          const armorMat = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.78, roughness: 0.25 });
+          const capeMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.8 });
+          const redGlow = new THREE.MeshBasicMaterial({ color: 0xff2a55 });
+          const purpGlow = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+          const holoMat = new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(6, 11, 6.5), armorMat); l1.position.set(-4.2, 5.5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(6, 11, 6.5), armorMat); l2.position.set(4.2, 5.5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(17.5, 15, 10.5), armorMat); torso.position.y = 17; torso.castShadow = true;
+          const core = new THREE.Mesh(new THREE.OctahedronGeometry(3.4, 0), redGlow); core.position.set(0, 17.5, 5.6);
+          const coreRing = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.75, 6, 16), purpGlow); coreRing.position.set(0, 17.5, 5.4);
+          const cape = new THREE.Mesh(new THREE.BoxGeometry(16, 23, 1.5), capeMat); cape.position.set(0, 14, -6.2); cape.rotation.x = 0.16;
+          // Terminal Monitor Head + Fierce Red Eyes + Floating Holo Windows
+          const tvHead = new THREE.Mesh(new THREE.BoxGeometry(14, 9.5, 8), armorMat); tvHead.position.set(0, 29.5, 0.5); tvHead.castShadow = true;
+          const scr = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 7.2), new THREE.MeshBasicMaterial({ color: 0x1a040a })); scr.position.set(0, 29.5, 4.65);
+          for (const ex of [-2.8, 2.8]) {
+            const eye = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.3, 0.4), redGlow);
+            eye.position.set(ex, 29.5, 4.8); eye.rotation.z = ex < 0 ? -0.25 : 0.25;
+            body.add(eye);
+          }
+          // Jagged Shoulder Spike Pylons
+          for (const side of [-1, 1]) {
+            const pauldron = new THREE.Mesh(new THREE.BoxGeometry(7, 5.5, 9), armorMat);
+            pauldron.position.set(side * 11, 22.5, 0);
+            for (let k = 0; k < 2; k++) {
+              const pylon = new THREE.Mesh(new THREE.ConeGeometry(1.6, 11 + k * 3, 4), k === 0 ? armorMat : purpGlow);
+              pylon.position.set(side * (9 + k * 3.5), 29 + k * 2.5, -3.5);
+              pylon.rotation.z = side * -(0.22 + k * 0.2);
+              body.add(pylon);
+            }
+            const holoWin = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 4.2), holoMat);
+            holoWin.position.set(side * 9.5, 30, 4.2); holoWin.rotation.y = side * -0.35;
+            body.add(pauldron, holoWin);
+          }
+          // Right Hand (-X): Massive System Ban-Hammer
+          const hShaft = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 28, 8), armorMat);
+          hShaft.position.set(-13.5, 16, 6); hShaft.rotation.x = 0.55;
+          const hHead = new THREE.Mesh(new THREE.BoxGeometry(8, 8, 13), armorMat);
+          hHead.position.set(-13.5, 12, 16);
+          const hRune = new THREE.Mesh(new THREE.BoxGeometry(8.4, 3.2, 13.4), redGlow);
+          hRune.position.set(-13.5, 12, 16);
+          const hSpike = new THREE.Mesh(new THREE.ConeGeometry(2.4, 6, 4), purpGlow);
+          hSpike.rotation.x = Math.PI / 2; hSpike.position.set(-13.5, 12, 24.5);
+          // Left Hand (+X): Command Console Gauntlet + Holographic Keyboard
+          const gauntlet = new THREE.Mesh(new THREE.BoxGeometry(5.5, 5.5, 9.5), armorMat);
+          gauntlet.position.set(12.5, 15, 4);
+          const holoKb = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.6, 5.5), holoMat);
+          holoKb.position.set(13.5, 15.5, 11.5); holoKb.rotation.x = -0.25;
+          body.add(l1, l2, torso, core, coreRing, cape, tvHead, scr, hShaft, hHead, hRune, hSpike, gauntlet, holoKb);
         } else if (u.id === "apex_clock") {
           // Apex Clockman (image_49f6a9.jpg left): Royal dark-navy & ornate gold armor, golden clockwork crown, Roman clock head, cape, and golden Chrono Halberd
           const navyMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.55, roughness: 0.35 });
@@ -5722,21 +5828,49 @@
       });
       document.getElementById("admUnlockAll").addEventListener("click", () => {
         if (!adminUnlocked) return;
-        save.unlocked = UNITS.map(u => u.id);
+        const obtainable = UNITS.filter(u => !u.adminOnly);
+        obtainable.forEach(u => { if (!save.unlocked.includes(u.id)) save.unlocked.push(u.id); });
         if (!save.unitCounts) save.unitCounts = {};
-        UNITS.forEach(u => { if (!save.unitCounts[u.id]) save.unitCounts[u.id] = 1; });
+        obtainable.forEach(u => { if (!save.unitCounts[u.id]) save.unitCounts[u.id] = 1; });
         writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
         if (battle) renderDock();
-        showToast(`All ${UNITS.length} Units Unlocked!`);
+        showToast(`Unlocked all ${obtainable.length} obtainable units!`);
       });
       document.getElementById("admShinyAll").addEventListener("click", () => {
         if (!adminUnlocked) return;
-        save.unlocked = UNITS.map(u => u.id);
+        const obtainable = UNITS.filter(u => !u.adminOnly);
+        obtainable.forEach(u => { if (!save.unlocked.includes(u.id)) save.unlocked.push(u.id); });
         if (!save.shinyCounts) save.shinyCounts = {};
-        UNITS.forEach(u => { save.shinyCounts[u.id] = (save.shinyCounts[u.id] || 0) + 1; });
+        obtainable.forEach(u => { save.shinyCounts[u.id] = (save.shinyCounts[u.id] || 0) + 1; });
         writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
         if (battle) renderDock();
-        showToast(`✨ Granted 1 Shiny copy of all ${UNITS.length} Units!`);
+        showToast(`✨ Granted 1 Shiny copy of all ${obtainable.length} obtainable units!`);
+      });
+      document.getElementById("admOverlordNormal").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        if (!save.unitCounts) save.unitCounts = {};
+        if ((save.unitCounts["admin_overlord"] || 0) >= 1) {
+          showToast("👑 You already own the Normal ADMIN OVERLORD (max 1)!");
+          return;
+        }
+        if (!save.unlocked.includes("admin_overlord")) save.unlocked.push("admin_overlord");
+        save.unitCounts["admin_overlord"] = 1;
+        writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
+        if (battle) renderDock();
+        showToast("👑 Granted 1x ADMIN OVERLORD (Normal)!");
+      });
+      document.getElementById("admOverlordShiny").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        if (!save.shinyCounts) save.shinyCounts = {};
+        if ((save.shinyCounts["admin_overlord"] || 0) >= 1) {
+          showToast("✨ You already own the Shiny ADMIN OVERLORD (max 1)!");
+          return;
+        }
+        if (!save.unlocked.includes("admin_overlord")) save.unlocked.push("admin_overlord");
+        save.shinyCounts["admin_overlord"] = 1;
+        writeSave(); renderLobbyStats(); renderInventory(); renderIndex();
+        if (battle) renderDock();
+        showToast("✨ Granted 1x ADMIN OVERLORD (Shiny)!");
       });
       document.getElementById("admShinyToggle").addEventListener("click", e => {
         if (!adminUnlocked) return;
@@ -5837,7 +5971,7 @@
         keysDown.add(e.code);
 
         let slotNum = null;
-        if (e.key >= "1" && e.key <= "7") slotNum = parseInt(e.key, 10);
+        if (e.key >= "1" && e.key <= "8") slotNum = parseInt(e.key, 10);
         else if (e.code && e.code.startsWith("Numpad")) {
           const n = parseInt(e.code.replace("Numpad", ""), 10);
           if (n >= 1 && n <= 8) slotNum = n;
