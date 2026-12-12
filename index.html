@@ -1017,7 +1017,7 @@
         </div>
         <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
           <strong style="color:#c084fc;">3. Modes, Farms &amp; Special Abilities</strong><br>
-          Challenge 8 modes up to <strong>Abysmal</strong>, <strong>Astro</strong> &amp; <strong>Endless</strong>! Earn <strong>Endless Rank XP</strong> from waves to unlock Slots (Rank 5, 15, <strong>30</strong>), <strong>Cash Surge</strong> (Rank <strong>50</strong>), and <strong>Railgun Upgraded Titan Cameraman</strong> (Rank <strong>111</strong>), or pull <strong>Apex Clockman</strong> in the Ultimate Multiverse Crate!
+          Challenge 8 modes up to <strong>Abysmal</strong>, <strong>Astro</strong> &amp; <strong>Endless</strong>! Earn <strong>Endless Rank XP</strong> from waves to unlock Slots (Rank 5, 15, <strong>30</strong>), <strong>Cash Surge</strong> (Rank <strong>50</strong>), and <strong>Railgun Upgraded Titan Cameraman</strong> (Rank <strong>100</strong> or the 1,000-coin <strong>Ultimate Crate</strong> for Shiny), or pull <strong>Apex Clockman</strong> in the Ultimate Multiverse Crate!
         </div>
       </div>
       <button class="btn primary" id="btnStartPlaying" style="width:100%;justify-content:center;margin-top:12px;padding:10px;font-size:13px;">Got It — Let's Play!</button>
@@ -1107,7 +1107,7 @@
         { id:"ult_titan_drill", name:"Upgraded Titan Drill Man", cat:"Titan", rarity:"ultimate", cost:2700, dmg:780, range:165, rate:0.34, air:true, splash:85, aoe:true, slow:0.5, stun:1.2, farm:0, color:"#ef4444", head:"#334155", suit:"#991b1b", titan:true, desc:"ULTIMATE: Crimson armor, twin melee Titan Drills, Magma Core Tremor & Drill Barrage." },
         { id:"upg_titan_clock", name:"Upgraded Titan Clockman", cat:"Titan", rarity:"ultimate", cost:2800, dmg:720, range:285, rate:0.38, air:true, splash:110, aoe:true, slow:0.8, stun:1.5, farm:0, color:"#fde047", head:"#fbbf24", suit:"#78350f", titan:true, desc:"ULTIMATE: Golden chrono-cannons, time-stop aura & reality-splitting blade." },
         { id:"apex_clock", name:"Apex Clockman", cat:"Clock", rarity:"ultimate", cost:3100, dmg:960, range:275, rate:0.34, air:true, splash:105, aoe:true, slow:0.75, stun:1.6, farm:0, color:"#fbbf24", head:"#fde047", suit:"#1e3a8a", titan:true, desc:"ULTIMATE (Multiverse Crate): Sovereign golden-navy armor, clockwork crown & Chrono Halberd." },
-        { id:"railgun_upg_titan_cam", shopOnly:true, rankUnlock:111, name:"Railgun Upgraded Titan Cameraman", cat:"Titan", rarity:"ultimate", cost:3400, dmg:1050, range:290, rate:0.32, air:true, splash:110, aoe:true, slow:0.65, stun:1.4, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#f8fafc", titan:true, desc:"RANK 111 EXCLUSIVE: Cryo-Plasma Railgun, Arc-Core Chest Laser, Thruster Wing Barrage & Graviton Slam." }
+        { id:"railgun_upg_titan_cam", shopOnly:true, crateOnly:"ultimate_coin", rankUnlock:100, name:"Railgun Upgraded Titan Cameraman", cat:"Titan", rarity:"ultimate", cost:3400, dmg:1050, range:290, rate:0.32, air:true, splash:110, aoe:true, slow:0.65, stun:1.4, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#f8fafc", titan:true, desc:"RANK 100 / ULTIMATE CRATE: Cryo-Plasma Railgun, Arc-Core Chest Laser, Thruster Wing Barrage & Graviton Slam." }
       ];
 
       const UNIT_BY_ID = Object.fromEntries(UNITS.map(u => [u.id, u]));
@@ -1131,6 +1131,11 @@
           id: "titan", name: "Titan Core Crate", icon: "⚡", cost: 600,
           desc: "High-tier crate for Rare+ and Titan units.",
           odds: { common: 0, uncommon: 28, rare: 38, epic: 24, legendary: 8, mythic: 1.7, godly: 0.3 }
+        },
+        {
+          id: "ultimate_coin", name: "Ultimate Crate", icon: "💠", cost: 1000,
+          desc: "Elite 1,000-coin crate featuring Ultimate units (including Railgun Upg Titan Cam)!",
+          odds: { epic: 45, legendary: 35, mythic: 14, godly: 4.5, ultimate: 1.5 }
         }
       ];
 
@@ -1284,12 +1289,12 @@
       function getXpForNextRank(rank) {
         return Math.floor(80 + rank * 45 + Math.pow(rank, 1.35) * 4);
       }
-      function checkRank111Unlock() {
-        if (save.endlessRank >= 111 && !save.unlocked.includes("railgun_upg_titan_cam")) {
+      function checkRank100Unlock() {
+        if (save.endlessRank >= 100 && !save.unlocked.includes("railgun_upg_titan_cam")) {
           save.unlocked.push("railgun_upg_titan_cam");
           if (!save.unitCounts) save.unitCounts = {};
           save.unitCounts["railgun_upg_titan_cam"] = (save.unitCounts["railgun_upg_titan_cam"] || 0) + 1;
-          showToast("🎉 RANK 111 UNLOCKED: Railgun Upgraded Titan Cameraman!");
+          showToast("🎉 RANK 100 UNLOCKED: Railgun Upgraded Titan Cameraman!");
         }
       }
       function grantEndlessXp(amount, silent = false) {
@@ -1301,7 +1306,7 @@
           save.endlessRank++;
           gained++;
         }
-        checkRank111Unlock();
+        checkRank100Unlock();
         if (gained > 0 && !silent) {
           showToast(`♾️ Endless Rank Up! Rank ${save.endlessRank}`);
         }
@@ -1428,7 +1433,7 @@
       let lobbyTime = 0;
 
       function renderLobbyStats() {
-        checkRank111Unlock();
+        checkRank100Unlock();
         lblCredits.textContent = save.credits.toLocaleString();
         lblGems.textContent = save.gems.toLocaleString();
         lblEndlessRank.textContent = save.endlessRank;
@@ -1449,7 +1454,7 @@
           { req: 20,  label: "Rank 20: Smite (35s CD)" },
           { req: 30,  label: "Rank 30: 8th Hotbar Slot" },
           { req: 50,  label: "Rank 50: Cash Surge Ability" },
-          { req: 111, label: "Rank 111: Railgun Upg Titan Cam" }
+          { req: 100, label: "Rank 100: Railgun Upg Titan Cam" }
         ];
         document.getElementById("rankMilestones").innerHTML = items.map(m =>
           `<div class="milestone-pill ${r >= m.req ? "unlocked" : ""}">${r >= m.req ? "✓ " : "🔒 "}${m.label}</div>`
@@ -1646,7 +1651,7 @@
         AudioSys.beep(540, 0.14, "triangle", 0.08);
         const rarity = rollRarity(crate.odds);
         const basePool = crate.poolFilter ? UNITS.filter(crate.poolFilter) : UNITS;
-        let pool = basePool.filter(u => !u.shopOnly && u.rarity === rarity && (rarity !== "exclusive" || crate.id === "multiverse" || u.limited));
+        let pool = basePool.filter(u => (!u.shopOnly || u.crateOnly === crate.id) && u.rarity === rarity && (rarity !== "exclusive" || crate.id === "multiverse" || u.limited));
         if (pool.length === 0) pool = basePool.length ? basePool : UNITS;
         const pick = pool[Math.floor(Math.random() * pool.length)];
 
@@ -5748,7 +5753,7 @@
       });
       document.getElementById("admRankUp").addEventListener("click", () => {
         if (!adminUnlocked) return;
-        save.endlessRank += 5; checkRank111Unlock(); writeSave(); renderLobbyStats(); renderModeCards(); renderInventory();
+        save.endlessRank += 5; checkRank100Unlock(); writeSave(); renderLobbyStats(); renderModeCards(); renderInventory();
         if (battle) { renderDock(); updateBattleHUD(); }
         showToast(`Endless Rank: ${save.endlessRank}`);
       });
