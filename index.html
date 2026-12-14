@@ -951,7 +951,7 @@
           <button class="adm-tile" id="admGems"><span>💎 +10,000 Gems</span><span class="adm-sub">Exclusive shop currency</span></button>
           <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All <span class="js-unit-count">47</span> Units</span><span class="adm-sub">Populate full inventory</span></button>
           <button class="adm-tile" id="admShinyAll"><span>✨ Grant All Shiny</span><span class="adm-sub">+1 Shiny of every unit</span></button>
-          <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 10%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
+          <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 1%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
           <button class="adm-tile" id="admLuckToggle"><span>🍀 Roll Luck: Normal</span><span class="adm-sub">Boost rare/mythic/godly odds</span></button>
           <button class="adm-tile" id="admRankUp"><span>♾️ +5 Endless Ranks</span><span class="adm-sub">Unlock slots &amp; abilities</span></button>
           <button class="adm-tile" id="admOverlordNormal" style="border-color:rgba(244,63,94,0.55);"><span>👑 ADMIN OVERLORD (Normal)</span><span class="adm-sub">Grant 1 Unobtainable unit (max 1)</span></button>
@@ -1137,6 +1137,11 @@
         { id:"red_laser_cam", name:"Red Laser Cameraman", cat:"Camera", rarity:"mythic", cost:1280, dmg:260, range:225, rate:0.25, air:true, splash:55, aoe:true, slow:0.4, stun:0.45, farm:0, color:"#ef4444", head:"#1e293b", suit:"#111827", desc:"MYTHIC: Twin shoulder-mounted crimson laser cannons & visor beam melt armored toilets." },
         { id:"railgun_upg_titan_cam", shopOnly:true, crateOnly:"ultimate_coin", rankUnlock:100, name:"Railgun Upgraded Titan Cameraman", cat:"Titan", rarity:"ultimate", cost:3400, dmg:1050, range:290, rate:0.32, air:true, splash:110, aoe:true, slow:0.65, stun:1.4, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#f8fafc", titan:true, desc:"RANK 100 / ULTIMATE CRATE: Cryo-Plasma Railgun, Arc-Core Chest Laser & Thruster Wing Barrage." },
         { id:"quantum_cam", name:"Quantum Cameraman", cat:"Camera", rarity:"ultimate", cost:3200, dmg:980, range:280, rate:0.30, air:true, splash:115, aoe:false, slow:0.65, stun:1.2, farm:0, color:"#2563eb", head:"#090d16", suit:"#1e3a8a", titan:true, desc:"ULTIMATE (Ultimate Crate): Fires blue quantum lasers & spawns Black Holes that warp enemies back; returned enemies kamikaze into the Black Hole (regenerates HP in 30s if it kills, or is destroyed)." },
+        { id:"forcefield_speaker", shopOnly:true, crateOnly:"forcefield_crate", limited:true, forcefield:true, ffColor:"#a855f7", name:"Forcefield Speakerman", cat:"Speaker", rarity:"exclusive", cost:650, dmg:135, range:185, rate:0.42, air:false, splash:45, aoe:false, slow:0.35, stun:0.25, farm:0, color:"#a855f7", head:"#38bdf8", suit:"#7e22ce", desc:"LIMITED EXCLUSIVE (Forcefield Crate): Sonic pulse attacks in range. Place 3+ Forcefield Speakermen to form a purple Forcefield dealing combined damage inside!" },
+        { id:"forcefield_cam", shopOnly:true, crateOnly:"forcefield_crate", limited:true, forcefield:true, ffColor:"#38bdf8", name:"Forcefield Cameraman", cat:"Camera", rarity:"exclusive", cost:950, dmg:230, range:205, rate:0.36, air:true, splash:55, aoe:false, slow:0.4, stun:0.4, farm:0, color:"#38bdf8", head:"#2563eb", suit:"#1d4ed8", desc:"LIMITED EXCLUSIVE (Forcefield Crate): Blue plasma bolts in range. Place 3+ Forcefield Cameramen to form a blue Forcefield dealing combined damage inside!" },
+        { id:"large_forcefield_cam", shopOnly:true, crateOnly:"forcefield_crate", limited:true, forcefield:true, ffColor:"#818cf8", name:"Large Forcefield Cameraman", cat:"Camera", rarity:"exclusive", cost:1550, dmg:460, range:225, rate:0.34, air:true, splash:75, aoe:true, slow:0.5, stun:0.65, farm:0, color:"#818cf8", head:"#38bdf8", suit:"#6d28d9", desc:"LIMITED EXCLUSIVE (Forcefield Crate): Shoulder-cannon plasma blasts. Place 3+ Large Forcefield Cameramen to form an indigo Forcefield dealing combined damage inside!" },
+        { id:"titan_forcefield_man", shopOnly:true, crateOnly:"forcefield_crate", limited:true, forcefield:true, ffColor:"#22d3ee", name:"Titan Forcefield Man", cat:"Titan", rarity:"exclusive", cost:3400, dmg:1350, range:290, rate:0.24, air:true, splash:125, aoe:true, slow:0.75, stun:1.5, farm:0, color:"#22d3ee", head:"#38bdf8", suit:"#1e3a8a", titan:true, desc:"LIMITED EXCLUSIVE (Best in Forcefield Crate): Floating Cyan Titan with twin energy blades & orb cannons. Place 3+ Titan Forcefield Men to form a cyan Forcefield dealing combined damage inside!" },
+        { id:"titan_forcefield_woman", shopOnly:true, crateOnly:"forcefield_crate", limited:true, forcefield:true, ffColor:"#e879f9", name:"Titan Forcefield Woman", cat:"Titan", rarity:"exclusive", cost:3100, dmg:1050, range:270, rate:0.28, air:true, splash:110, aoe:true, slow:0.68, stun:1.3, farm:0, color:"#e879f9", head:"#22d3ee", suit:"#9333ea", titan:true, desc:"LIMITED EXCLUSIVE (Forcefield Crate): Floating Magenta Titan with twin energy blades & visor beams. Place 3+ Titan Forcefield Women to form a magenta Forcefield dealing combined damage inside!" },
         { id:"dj_tv", limited:true, name:"DJ TV Man", cat:"Exclusive", rarity:"exclusive", cost:1450, dmg:140, range:215, rate:0.45, air:true, splash:55, aoe:true, slow:0.45, stun:0.6, buffDmg:0.50, buffRate:0.50, buffRange:0.30, farm:0, color:"#c084fc", head:"#e879f9", suit:"#3b0764", desc:"LIMITED EXCLUSIVE BOOSTER: +50% DMG, +50% Speed (50% cooldown reduction) & +30% Range aura to nearby allies!" },
         { id:"admin_overlord", shopOnly:true, adminOnly:true, name:"ADMIN OVERLORD", cat:"Admin", rarity:"unobtainable", cost:5000, dmg:45000, range:450, rate:0.08, air:true, splash:220, aoe:true, slow:0.9, stun:3.0, buffDmg:0.75, buffRate:0.85, buffRange:0.35, farm:0, color:"#ff2a55", head:"#18181b", suit:"#090d16", titan:true, desc:"UNOBTAINABLE (Admin Panel Only): System Ban-Hammer (Boss %HP shred & instant-delete), Command Console Gauntlet, Shoulder Spike Pylons, Corrupted Core Beam & Admin Override Aura (+75% DMG, +85% Speed, +35% Range)." }
       ];
@@ -1186,6 +1191,19 @@
           desc: "Features Clockman & Drillman units up to Ultimate!",
           poolFilter: u => (u.cat === "Clock" || u.cat === "Drill" || u.id.includes("clock") || u.id.includes("drill")),
           odds: { uncommon: 52, rare: 34, epic: 11, legendary: 2.6, mythic: 0.355, godly: 0.027, ultimate: 0.018 }
+        },
+        {
+          id: "forcefield_crate", name: "Forcefield Crate", icon: "🛡️", cost: 150,
+          desc: "Exclusive crate containing ONLY the 5 Limited Forcefield Family units!",
+          poolFilter: u => u.forcefield === true,
+          odds: { exclusive: 100 },
+          unitWeights: {
+            forcefield_speaker: 56,
+            forcefield_cam: 29,
+            large_forcefield_cam: 12,
+            titan_forcefield_woman: 2.5,
+            titan_forcefield_man: 0.5
+          }
         }
       ];
 
@@ -1367,7 +1385,7 @@
 
       let adminForceShiny = false;
       let adminLuckBoost = false;
-      const SHINY_CHANCE = 0.10;
+      const SHINY_CHANCE = 0.01;
 
       function parseLoadoutEntry(entry) {
         if (!entry) return null;
@@ -1441,6 +1459,7 @@
         if (u.buffRate) feats.push(`Rate Buff (+${Math.round(u.buffRate * 100)}%)`);
         if (u.buffRange) feats.push(`Range Buff (+${Math.round(u.buffRange * 100)}%)`);
         if (u.id === "quantum_cam") feats.push("Black Hole (Send-Back & 30s Regen)");
+        if (u.forcefield) feats.push("Forcefield Link (3+ Same Unit)");
         return feats.length ? feats : ["Single Target"];
       }
 
@@ -1663,9 +1682,14 @@
       function renderCrateSection(crates, gridId, resultId, isGem) {
         const grid = document.getElementById(gridId);
         grid.innerHTML = crates.map(c => {
-          const oddsHtml = Object.entries(c.odds).map(([rar, pct]) =>
-            `<span class="rarity-${rar}" style="text-transform:capitalize;">${rar}: ${pct}%</span>`
-          ).join("<br>");
+          const oddsHtml = c.unitWeights
+            ? Object.entries(c.unitWeights).map(([uid, pct]) => {
+                const uu = UNIT_BY_ID[uid];
+                return `<span class="rarity-exclusive">${uu ? uu.name : uid}: ${pct}%</span>`;
+              }).join("<br>")
+            : Object.entries(c.odds).map(([rar, pct]) =>
+                `<span class="rarity-${rar}" style="text-transform:capitalize;">${rar}: ${pct}%</span>`
+              ).join("<br>");
           return `
             <div class="crate-card ${isGem ? "gem-crate" : ""}">
               <div class="crate-info-badge" tabindex="0">?</div>
@@ -1724,7 +1748,16 @@
         const basePool = crate.poolFilter ? UNITS.filter(crate.poolFilter) : UNITS;
         let pool = basePool.filter(u => (!u.shopOnly || u.crateOnly === crate.id) && u.rarity === rarity && (rarity !== "exclusive" || crate.id === "multiverse" || u.limited));
         if (pool.length === 0) pool = basePool.length ? basePool : UNITS;
-        const pick = pool[Math.floor(Math.random() * pool.length)];
+        let pick = pool[Math.floor(Math.random() * pool.length)];
+        if (crate.unitWeights) {
+          const wEntries = pool.map(u => ({ u, w: crate.unitWeights[u.id] || 1 }));
+          const wTotal = wEntries.reduce((sum, x) => sum + x.w, 0);
+          let rRoll = Math.random() * wTotal;
+          for (const x of wEntries) {
+            rRoll -= x.w;
+            if (rRoll <= 0) { pick = x.u; break; }
+          }
+        }
 
         const RARITY_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "mythic", "godly", "exclusive", "ultimate"];
         const tierSel = document.getElementById(isGem ? "autoSellTierGem" : "autoSellTierCoin").value;
@@ -2979,6 +3012,66 @@
         for (let i = 0; i < battle.towers.length; i++) battle.towers[i]._buffCount = -1;
       }
 
+      function computeConvexHull(pts) {
+        if (pts.length <= 2) return pts;
+        const sorted = [...pts].sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
+        const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+        const lower = [];
+        for (const p of sorted) {
+          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+          lower.push(p);
+        }
+        const upper = [];
+        for (let i = sorted.length - 1; i >= 0; i--) {
+          const p = sorted[i];
+          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+          upper.push(p);
+        }
+        lower.pop(); upper.pop();
+        return lower.concat(upper);
+      }
+
+      function pointInForcefield(px, py, poly) {
+        if (!poly || poly.length < 3) return false;
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+          if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-6) + xi)) {
+            inside = !inside;
+          }
+          if (distToSegment(px, py, xi, yi, xj, yj) <= 18) return true;
+        }
+        return inside;
+      }
+
+      function getActiveForcefields() {
+        if (!battle || !battle.towers) return [];
+        const groups = {};
+        for (const t of battle.towers) {
+          const u = UNIT_BY_ID[t.unitId];
+          if (u && u.forcefield) {
+            if (!groups[u.id]) groups[u.id] = { unit: u, towers: [] };
+            groups[u.id].towers.push(t);
+          }
+        }
+        const fields = [];
+        for (const uid of Object.keys(groups)) {
+          const g = groups[uid];
+          if (g.towers.length >= 3) {
+            const hull = computeConvexHull(g.towers.map(t => ({ x: t.x, y: t.y })));
+            const combinedDps = g.towers.reduce((sum, t) => sum + getTowerDPS(t, g.unit), 0);
+            fields.push({
+              unitId: uid,
+              color: g.unit.ffColor || g.unit.color || "#38bdf8",
+              towers: g.towers,
+              poly: hull.length >= 3 ? hull : g.towers.map(t => ({ x: t.x, y: t.y })),
+              dps: combinedDps
+            });
+          }
+        }
+        return fields;
+      }
+
       function getTowerDPS(t, u) {
         const { rateMult, dmgMult } = getTowerBuffs(t);
         return getUnitWeapons(t, u).reduce((sum, w) => sum + (w.dmg * dmgMult) / Math.max(0.05, w.rate / rateMult), 0);
@@ -3202,6 +3295,23 @@
           document.getElementById("resultModal").classList.remove("hidden");
           updateBattleHUD();
           return;
+        }
+
+        // Forcefields (2D)
+        for (const ff of getActiveForcefields()) {
+          if (ff.poly.length < 3) continue;
+          bCtx.save();
+          bCtx.beginPath();
+          ff.poly.forEach((pt, idx) => idx === 0 ? bCtx.moveTo(pt.x, pt.y) : bCtx.lineTo(pt.x, pt.y));
+          bCtx.closePath();
+          bCtx.fillStyle = ff.color;
+          bCtx.globalAlpha = 0.22;
+          bCtx.fill();
+          bCtx.globalAlpha = 0.9;
+          bCtx.strokeStyle = ff.color;
+          bCtx.lineWidth = 3;
+          bCtx.stroke();
+          bCtx.restore();
         }
 
         // Black Holes (2D)
@@ -3455,6 +3565,29 @@
           } else {
             p.x += (dx / d) * p.spd * simDt;
             p.y += (dy / d) * p.spd * simDt;
+          }
+        }
+
+        // Forcefield Family Zones: 3+ of the same Forcefield unit form an independent Forcefield dealing combined DPS inside
+        const activeFFs = getActiveForcefields();
+        if (activeFFs.length > 0 && battle.enemies.length > 0) {
+          battle._ffTick = (battle._ffTick || 0) + simDt;
+          if (battle._ffTick >= 0.25) {
+            const tickStep = battle._ffTick;
+            battle._ffTick = 0;
+            for (const ff of activeFFs) {
+              const tickDmg = ff.dps * tickStep;
+              const ownerTower = ff.towers[0];
+              for (let ei = 0; ei < battle.enemies.length; ei++) {
+                const e = battle.enemies[ei];
+                if (e.hp <= 0) continue;
+                if (pointInForcefield(e.x, e.y, ff.poly)) {
+                  e.hp -= tickDmg;
+                  if (ownerTower) e.lastHitBy = ownerTower;
+                  if (Math.random() < 0.22) spawnSparks(e.x, e.y, ff.color, 2);
+                }
+              }
+            }
           }
         }
 
@@ -4333,6 +4466,66 @@
             const muzzle = new THREE.Mesh(new THREE.SphereGeometry(2.4, 10, 10), coneMat);
             muzzle.position.set(side * 10.5, 14, 12.2);
             body.add(innerSpk, outerSpk, blaster, muzzle);
+          }
+        } else if (u.id === "forcefield_speaker" || u.id === "forcefield_cam" || u.id === "large_forcefield_cam") {
+          // Forcefield Speakerman / Cameraman / Large Cameraman (image_dbb72e, image_dbb733, image_dbb753)
+          const isSpk = u.id === "forcefield_speaker";
+          const isLg = u.id === "large_forcefield_cam";
+          const sc = isLg ? 1.18 : 0.96;
+          body.scale.set(sc, sc, sc);
+          const armorCol = isSpk ? 0x7e22ce : isLg ? 0x6d28d9 : 0x1d4ed8;
+          const armorMat = new THREE.MeshStandardMaterial({ color: armorCol, metalness: 0.55, roughness: 0.32 });
+          const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45 });
+          const ventMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+          const headGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 9.5, 5), armorMat); l1.position.set(-3.2, 4.75, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 9.5, 5), armorMat); l2.position.set(3.2, 4.75, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(12.5, 11.5, 8), armorMat); torso.position.y = 14.5; torso.castShadow = true;
+          const vL = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.8, 8.4), ventMat); vL.position.set(-3.2, 11, 0);
+          const vR = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.8, 8.4), ventMat); vR.position.set(3.2, 11, 0);
+          const aL = new THREE.Mesh(new THREE.BoxGeometry(4, 10, 4.8), armorMat); aL.position.set(-8.5, 14, 0.5);
+          const aR = new THREE.Mesh(new THREE.BoxGeometry(4, 10, 4.8), armorMat); aR.position.set(8.5, 14, 0.5);
+          body.add(l1, l2, torso, vL, vR, aL, aR);
+          if (isSpk) {
+            const spkHead = new THREE.Mesh(new THREE.BoxGeometry(10.5, 7.5, 6), headGlow); spkHead.position.set(0, 24.5, 0.5);
+            const cone = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 1.2, 12), darkMat);
+            cone.rotation.x = Math.PI / 2; cone.position.set(0, 24.5, 3.6);
+            body.add(spkHead, cone);
+          } else {
+            const camHead = new THREE.Mesh(new THREE.BoxGeometry(7.5, 6.2, 9.5), headGlow); camHead.position.set(0, 24.5, 1);
+            const lens = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 1.4, 12), darkMat);
+            lens.rotation.x = Math.PI / 2; lens.position.set(0, 24.5, 5.8);
+            body.add(camHead, lens);
+            if (isLg) {
+              const can = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 10, 8), headGlow);
+              can.rotation.x = Math.PI / 2; can.position.set(-6.5, 24, 2);
+              body.add(can);
+            }
+          }
+        } else if (u.id === "titan_forcefield_man" || u.id === "titan_forcefield_woman") {
+          // Titan Forcefield Man & Woman (image_dbb76d, image_dbb773): Floating mech Titans with leg pylons, thruster pod, shoulder orbs & twin energy blades
+          const isW = u.id === "titan_forcefield_woman";
+          const armorMat = new THREE.MeshStandardMaterial({ color: isW ? 0x9333ea : 0x3b82f6, metalness: 0.65, roughness: 0.28 });
+          const trimMat = new THREE.MeshStandardMaterial({ color: isW ? 0x581c87 : 0x1e3a8a, metalness: 0.5, roughness: 0.35 });
+          const orbMat = new THREE.MeshBasicMaterial({ color: isW ? 0x22d3ee : 0x38bdf8 });
+          const bladeMat = new THREE.MeshBasicMaterial({ color: isW ? 0xe879f9 : 0x4ade80 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5, 13, 5.5), armorMat); l1.position.set(-5.5, 8.5, 0); l1.rotation.z = 0.14;
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5, 13, 5.5), armorMat); l2.position.set(5.5, 8.5, 0); l2.rotation.z = -0.14;
+          const pod = new THREE.Mesh(new THREE.ConeGeometry(3.2, 8, 8), trimMat); pod.rotation.x = Math.PI; pod.position.set(0, 7, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(15, 13, 9), armorMat); torso.position.y = 21; torso.castShadow = true;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(8, 7.5, 8), trimMat); head.position.set(0, 31.5, 0.5);
+          const visor = new THREE.Mesh(new THREE.BoxGeometry(6.2, 2.4, 1), orbMat); visor.position.set(0, 31.5, 4.4);
+          body.add(l1, l2, pod, torso, head, visor);
+          for (const side of [-1, 1]) {
+            const shOrb = new THREE.Mesh(new THREE.SphereGeometry(3.2, 10, 10), orbMat);
+            shOrb.position.set(side * 9.5, 29.5, 0);
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(4.8, 11, 5), armorMat);
+            arm.position.set(side * 11.5, 19, 2); arm.rotation.z = side * -0.18;
+            const wOrb = new THREE.Mesh(new THREE.SphereGeometry(2.1, 8, 8), orbMat);
+            wOrb.position.set(side * 13, 12.5, 4);
+            const blade = new THREE.Mesh(new THREE.BoxGeometry(1.5, 14, 3.2), bladeMat);
+            blade.position.set(side * 13.8, 5.5, 6); blade.rotation.x = 0.45;
+            body.add(shOrb, arm, wOrb, blade);
           }
         } else if (u.id === "quantum_cam") {
           // Quantum Cameraman (image_db9641.png): Dark metallic-blue Titan armor, royal-blue trench coat skirt, horned camera head + antenna, glowing cyan chest core, jetpack wings & right-arm laser cannon
@@ -5844,6 +6037,45 @@
           mesh.scale.set(th, mesh.userData.baseLen, th);
         }
 
+        // Sync Forcefield Family Zones (3D translucent energy polygon + glowing border)
+        if (!window._tdFFGroup) {
+          window._tdFFGroup = new THREE.Group();
+          tWorldGroup.add(window._tdFFGroup);
+          window._tdFFKey = "";
+        }
+        const activeFFs3D = getActiveForcefields();
+        const ffKey = activeFFs3D.map(f => f.unitId + ":" + f.poly.map(pt => Math.round(pt.x) + "," + Math.round(pt.y)).join(";")).join("|");
+        if (window._tdFFKey !== ffKey) {
+          window._tdFFKey = ffKey;
+          while (window._tdFFGroup.children.length) {
+            const ch = window._tdFFGroup.children[0];
+            window._tdFFGroup.remove(ch);
+            disposeGroup3D(ch);
+          }
+          for (const ff of activeFFs3D) {
+            if (ff.poly.length < 3) continue;
+            const shape = new THREE.Shape();
+            const w0 = toWorld(ff.poly[0].x, ff.poly[0].y);
+            shape.moveTo(w0.x, -w0.z);
+            const linePts = [new THREE.Vector3(w0.x, 12, w0.z)];
+            for (let i = 1; i < ff.poly.length; i++) {
+              const wi = toWorld(ff.poly[i].x, ff.poly[i].y);
+              shape.lineTo(wi.x, -wi.z);
+              linePts.push(new THREE.Vector3(wi.x, 12, wi.z));
+            }
+            shape.closePath();
+            const fillGeo = new THREE.ShapeGeometry(shape);
+            fillGeo.rotateX(-Math.PI / 2);
+            const fillMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(ff.color), transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
+            const fillMesh = new THREE.Mesh(fillGeo, fillMat);
+            fillMesh.position.y = 3.5;
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+            const lineMat = new THREE.LineBasicMaterial({ color: new THREE.Color(ff.color) });
+            const loop = new THREE.LineLoop(lineGeo, lineMat);
+            window._tdFFGroup.add(fillMesh, loop);
+          }
+        }
+
         // Sync Quantum Cameraman Black Holes
         if (!window._tdBhAssets) {
           const coreGeo = new THREE.SphereGeometry(12, 12, 12); coreGeo.userData.shared = true;
@@ -6500,9 +6732,9 @@
         if (!adminUnlocked) return;
         adminForceShiny = !adminForceShiny;
         const btn = document.getElementById("admShinyToggle");
-        btn.querySelector("span").textContent = adminForceShiny ? "🎲 Shiny Odds: 100%" : "🎲 Shiny Odds: 10%";
+        btn.querySelector("span").textContent = adminForceShiny ? "🎲 Shiny Odds: 100%" : "🎲 Shiny Odds: 1%";
         btn.classList.toggle("active-toggle", adminForceShiny);
-        showToast(adminForceShiny ? "✨ Guaranteed Shiny Rolls ON!" : "Shiny Rolls reset to 10%");
+        showToast(adminForceShiny ? "✨ Guaranteed Shiny Rolls ON!" : "Shiny Rolls reset to 1%");
       });
       document.getElementById("admLuckToggle").addEventListener("click", () => {
         if (!adminUnlocked) return;
