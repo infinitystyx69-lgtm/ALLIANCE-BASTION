@@ -1136,6 +1136,7 @@
         { id:"apex_clock", name:"Apex Clockman", cat:"Clock", rarity:"ultimate", cost:3100, dmg:960, range:275, rate:0.34, air:true, splash:105, aoe:true, slow:0.75, stun:1.6, farm:0, color:"#fbbf24", head:"#fde047", suit:"#1e3a8a", titan:true, desc:"ULTIMATE (Multiverse Crate): Sovereign golden-navy armor, clockwork crown & Chrono Halberd." },
         { id:"red_laser_cam", name:"Red Laser Cameraman", cat:"Camera", rarity:"mythic", cost:1280, dmg:260, range:225, rate:0.25, air:true, splash:55, aoe:true, slow:0.4, stun:0.45, farm:0, color:"#ef4444", head:"#1e293b", suit:"#111827", desc:"MYTHIC: Twin shoulder-mounted crimson laser cannons & visor beam melt armored toilets." },
         { id:"railgun_upg_titan_cam", shopOnly:true, crateOnly:"ultimate_coin", rankUnlock:100, name:"Railgun Upgraded Titan Cameraman", cat:"Titan", rarity:"ultimate", cost:3400, dmg:1050, range:290, rate:0.32, air:true, splash:110, aoe:true, slow:0.65, stun:1.4, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#f8fafc", titan:true, desc:"RANK 100 / ULTIMATE CRATE: Cryo-Plasma Railgun, Arc-Core Chest Laser & Thruster Wing Barrage." },
+        { id:"quantum_cam", name:"Quantum Cameraman", cat:"Camera", rarity:"ultimate", cost:3200, dmg:980, range:280, rate:0.30, air:true, splash:115, aoe:false, slow:0.65, stun:1.2, farm:0, color:"#2563eb", head:"#090d16", suit:"#1e3a8a", titan:true, desc:"ULTIMATE (Ultimate Crate): Fires blue quantum lasers & spawns Black Holes that warp enemies back; returned enemies kamikaze into the Black Hole (regenerates HP in 30s if it kills, or is destroyed)." },
         { id:"dj_tv", limited:true, name:"DJ TV Man", cat:"Exclusive", rarity:"exclusive", cost:1450, dmg:140, range:215, rate:0.45, air:true, splash:55, aoe:true, slow:0.45, stun:0.6, buffDmg:0.50, buffRate:0.50, buffRange:0.30, farm:0, color:"#c084fc", head:"#e879f9", suit:"#3b0764", desc:"LIMITED EXCLUSIVE BOOSTER: +50% DMG, +50% Speed (50% cooldown reduction) & +30% Range aura to nearby allies!" },
         { id:"admin_overlord", shopOnly:true, adminOnly:true, name:"ADMIN OVERLORD", cat:"Admin", rarity:"unobtainable", cost:5000, dmg:45000, range:450, rate:0.08, air:true, splash:220, aoe:true, slow:0.9, stun:3.0, buffDmg:0.75, buffRate:0.85, buffRange:0.35, farm:0, color:"#ff2a55", head:"#18181b", suit:"#090d16", titan:true, desc:"UNOBTAINABLE (Admin Panel Only): System Ban-Hammer (Boss %HP shred & instant-delete), Command Console Gauntlet, Shoulder Spike Pylons, Corrupted Core Beam & Admin Override Aura (+75% DMG, +85% Speed, +35% Range)." }
       ];
@@ -1150,22 +1151,22 @@
         {
           id: "basic", name: "Alliance Supply", icon: "📦", cost: 100,
           desc: "Standard Camera & Speaker reinforcements.",
-          odds: { common: 76, uncommon: 19, rare: 4.5, epic: 0.46, legendary: 0.035, mythic: 0.004, godly: 0.0006 }
+          odds: { common: 84, uncommon: 14, rare: 1.85, epic: 0.14, legendary: 0.009, mythic: 0.0008, godly: 0.00015 }
         },
         {
           id: "tech", name: "TV & Clock Crate", icon: "📺", cost: 260,
           desc: "Boosted Rare, Epic & Legendary Titan odds.",
-          odds: { common: 60, uncommon: 28, rare: 10, epic: 1.8, legendary: 0.18, mythic: 0.018, godly: 0.0015 }
+          odds: { common: 72, uncommon: 22.5, rare: 4.8, epic: 0.64, legendary: 0.055, mythic: 0.0045, godly: 0.0004 }
         },
         {
           id: "titan", name: "Titan Core Crate", icon: "⚡", cost: 600,
           desc: "High-tier crate for Rare+ and Titan units.",
-          odds: { common: 25, uncommon: 42, rare: 25, epic: 7.2, legendary: 0.72, mythic: 0.07, godly: 0.01 }
+          odds: { common: 42, uncommon: 40, rare: 15, epic: 2.75, legendary: 0.23, mythic: 0.018, godly: 0.002 }
         },
         {
           id: "ultimate_coin", name: "Ultimate Crate", icon: "💠", cost: 1000,
-          desc: "Elite 1,000-coin crate featuring Ultimate units (including Railgun Upg Titan Cam)!",
-          odds: { epic: 56, legendary: 34, mythic: 8.8, godly: 1.15, ultimate: 0.05 }
+          desc: "Elite 1,000-coin crate featuring Quantum Cameraman & Railgun Upg Titan Cam!",
+          odds: { epic: 72, legendary: 24.5, mythic: 3.15, godly: 0.335, ultimate: 0.015 }
         }
       ];
 
@@ -1173,18 +1174,18 @@
         {
           id: "glitch_limited", name: "Corrupted Limited Crate", icon: "🔮", cost: 50,
           desc: "Limited Gem Crate with Exclusive units!",
-          odds: { epic: 75, legendary: 21.5, mythic: 3.35, exclusive: 0.15 }
+          odds: { epic: 86, legendary: 12.8, mythic: 1.15, exclusive: 0.05 }
         },
         {
           id: "astro_limited", name: "Titan Vault (Limited)", icon: "👑", cost: 100,
           desc: "High-tier Limited Crate for Exclusives & Godlies!",
-          odds: { legendary: 70, mythic: 25, godly: 4.5, exclusive: 0.4, ultimate: 0.1 }
+          odds: { legendary: 84, mythic: 14.5, godly: 1.355, exclusive: 0.12, ultimate: 0.025 }
         },
         {
           id: "multiverse", name: "Ultimate Multiverse Crate", icon: "🌀", cost: 120,
           desc: "Features Clockman & Drillman units up to Ultimate!",
           poolFilter: u => (u.cat === "Clock" || u.cat === "Drill" || u.id.includes("clock") || u.id.includes("drill")),
-          odds: { uncommon: 38, rare: 34, epic: 19, legendary: 7.5, mythic: 1.35, godly: 0.09, ultimate: 0.06 }
+          odds: { uncommon: 52, rare: 34, epic: 11, legendary: 2.6, mythic: 0.355, godly: 0.027, ultimate: 0.018 }
         }
       ];
 
@@ -1439,6 +1440,7 @@
         if (u.buffDmg) feats.push(`DMG Buff (+${Math.round(u.buffDmg * 100)}%)`);
         if (u.buffRate) feats.push(`Rate Buff (+${Math.round(u.buffRate * 100)}%)`);
         if (u.buffRange) feats.push(`Range Buff (+${Math.round(u.buffRange * 100)}%)`);
+        if (u.id === "quantum_cam") feats.push("Black Hole (Send-Back & 30s Regen)");
         return feats.length ? feats : ["Single Target"];
       }
 
@@ -2173,6 +2175,7 @@
             enemies: [],
             projectiles: [],
             particles: [],
+            blackHoles: [],
             beams: [],
             floatTexts: [],
             emergencyCd: 0,
@@ -2560,11 +2563,16 @@
             const { owner, ...rest } = g;
             return rest;
           });
+          const cleanBlackHoles = (battle.blackHoles || []).map(bh => {
+            const { owner, ...rest } = bh;
+            return rest;
+          });
           save.battle = {
             ...battle,
             towers: cleanTowers,
             enemies: cleanEnemies,
             guards: cleanGuards,
+            blackHoles: cleanBlackHoles,
             projectiles: [],
             particles: [],
             beams: [],
@@ -2825,6 +2833,27 @@
             splash: 180,
             slow: 0.9,
             stun: 2.2
+          });
+        }
+
+        if (u.id === "quantum_cam") {
+          list[0].name = "Quantum Blue Laser";
+          list[0].dmg = baseDmg;
+          list[0].kind = "beam";
+          list[0].aoe = false;
+          list[0].splash = 115;
+          list[0].color = "#38bdf8";
+          list.push({
+            name: "Singularity Pulse",
+            dmg: baseDmg * 0.85,
+            range: baseRng * 1.12,
+            rate: Math.max(0.24, baseRate * 1.25),
+            color: "#6366f1",
+            kind: "bolt",
+            aoe: false,
+            splash: 90,
+            slow: 0.55,
+            stun: 0.85
           });
         }
 
@@ -3175,6 +3204,22 @@
           return;
         }
 
+        // Black Holes (2D)
+        for (const bh of (battle.blackHoles || [])) {
+          bCtx.save();
+          bCtx.fillStyle = "#020617";
+          bCtx.strokeStyle = "#6366f1";
+          bCtx.lineWidth = 3;
+          bCtx.beginPath(); bCtx.arc(bh.x, bh.y, bh.r, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+          bCtx.strokeStyle = "#38bdf8"; bCtx.lineWidth = 1.5;
+          bCtx.beginPath(); bCtx.arc(bh.x, bh.y, bh.r * 0.65, 0, Math.PI * 2); bCtx.stroke();
+          bCtx.fillStyle = "rgba(0,0,0,0.8)";
+          bCtx.fillRect(bh.x - 18, bh.y - bh.r - 10, 36, 4);
+          bCtx.fillStyle = bh.hp < bh.maxHp ? "#818cf8" : "#38bdf8";
+          bCtx.fillRect(bh.x - 18, bh.y - bh.r - 10, 36 * Math.max(0, Math.min(1, bh.hp / bh.maxHp)), 4);
+          bCtx.restore();
+        }
+
         // Towers Fire (Multi-weapon attacks: Primary, Secondary, Ultimate)
         if (!battle.beams) battle.beams = [];
         for (let i = battle.beams.length - 1; i >= 0; i--) {
@@ -3192,6 +3237,30 @@
           if (t.attackAnim > 0) t.attackAnim = Math.max(0, t.attackAnim - dt);
 
           // Octopus VIP spawns Squid Game Triangle Guards along the track
+          if (u.id === "quantum_cam") {
+            if (!battle.blackHoles) battle.blackHoles = [];
+            t._bhCd = (t._bhCd || 0) - simDt;
+            const hasActiveBh = battle.blackHoles.some(bh => bh.owner === t);
+            if (!hasActiveBh && t._bhCd <= 0) {
+              t._bhCd = 10;
+              let bestDist = Infinity, spawnX = t.x, spawnY = t.y;
+              for (let si = 0; si < pts.length - 1; si++) {
+                const ax = pts[si].x, ay = pts[si].y, bx = pts[si + 1].x, by = pts[si + 1].y;
+                const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy || 1;
+                const proj = Math.max(0, Math.min(1, ((t.x - ax) * dx + (t.y - ay) * dy) / len2));
+                const px = ax + proj * dx, py = ay + proj * dy;
+                const d = Math.hypot(t.x - px, t.y - py);
+                if (d < bestDist) { bestDist = d; spawnX = px; spawnY = py; }
+              }
+              const bhMaxHp = Math.round(180000 * (1 + (t.level - 1) * 0.65) * (t.isShiny ? 1.35 : 1));
+              battle.blackHoles.push({
+                x: spawnX, y: spawnY, r: 24,
+                hp: bhMaxHp, maxHp: bhMaxHp,
+                owner: t
+              });
+              spawnSparks(spawnX, spawnY, "#6366f1", 6);
+            }
+          }
           if (u.guardInterval) {
             t.guardCd = (t.guardCd || 0) - simDt;
             if (t.guardCd <= 0 && battle.waveActive && battle.guards.length < 12) {
@@ -3386,6 +3455,48 @@
           } else {
             p.x += (dx / d) * p.spd * simDt;
             p.y += (dy / d) * p.spd * simDt;
+          }
+        }
+
+        // Quantum Cameraman Black Holes: send enemies back; already-returned enemies kamikaze into the Black Hole
+        if (battle.blackHoles && battle.blackHoles.length > 0) {
+          for (let bi = battle.blackHoles.length - 1; bi >= 0; bi--) {
+            const bh = battle.blackHoles[bi];
+            if (bh.hp < bh.maxHp) {
+              bh.hp = Math.min(bh.maxHp, bh.hp + (bh.maxHp / 30) * simDt);
+            }
+            for (let ei = battle.enemies.length - 1; ei >= 0; ei--) {
+              const e = battle.enemies[ei];
+              if (e.hp <= 0) continue;
+              const hitR = bh.r + (e.r || 12);
+              const dx = e.x - bh.x, dy = e.y - bh.y;
+              if (dx * dx + dy * dy <= hitR * hitR) {
+                if (!e._bhSentBack) {
+                  e._bhSentBack = true;
+                  e.x = pts[0].x; e.y = pts[0].y; e.wp = 1;
+                  spawnSparks(bh.x, bh.y, "#6366f1", 5);
+                  battle.floatTexts.push({ x: bh.x, y: bh.y - 18, text: "🕳️ SENT BACK!", life: 0.9, color: "#818cf8" });
+                } else {
+                  const bhHp = bh.hp;
+                  const eHp = e.hp;
+                  if (bhHp >= eHp) {
+                    e.hp = 0;
+                    if (bh.owner) e.lastHitBy = bh.owner;
+                    bh.hp = Math.max(1, bhHp - eHp);
+                    spawnSparks(bh.x, bh.y, "#38bdf8", 6);
+                    battle.floatTexts.push({ x: bh.x, y: bh.y - 20, text: "🕳️ ABSORBED!", life: 0.95, color: "#38bdf8" });
+                  } else {
+                    e.hp -= bhHp;
+                    if (bh.owner) e.lastHitBy = bh.owner;
+                    bh.hp = 0;
+                    spawnSparks(bh.x, bh.y, "#ef4444", 10);
+                    battle.floatTexts.push({ x: bh.x, y: bh.y - 22, text: "💥 BLACK HOLE DESTROYED!", life: 1.1, color: "#ef4444" });
+                    battle.blackHoles.splice(bi, 1);
+                    break;
+                  }
+                }
+              }
+            }
           }
         }
 
@@ -3801,6 +3912,7 @@
       let tBeamMeshes = new Map();
       let tPartMeshes = new Map();
       let tGuardMeshes = new Map();
+      let tBlackHoleMeshes = new Map();
       let tBaseCore = null;
       let tBuiltW = 0, tBuiltH = 0, tBuiltMapId = "";
 
@@ -4222,6 +4334,40 @@
             muzzle.position.set(side * 10.5, 14, 12.2);
             body.add(innerSpk, outerSpk, blaster, muzzle);
           }
+        } else if (u.id === "quantum_cam") {
+          // Quantum Cameraman (image_db9641.png): Dark metallic-blue Titan armor, royal-blue trench coat skirt, horned camera head + antenna, glowing cyan chest core, jetpack wings & right-arm laser cannon
+          const darkArmor = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.72, roughness: 0.28 });
+          const blueCoat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.45, roughness: 0.35 });
+          const cyanGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          const indigoGlow = new THREE.MeshBasicMaterial({ color: 0x6366f1 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 11, 6), darkArmor); l1.position.set(-4, 5.5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 11, 6), darkArmor); l2.position.set(4, 5.5, 0);
+          const coat = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 12.5, 11, 8, 1, true), blueCoat);
+          coat.position.set(0, 9, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(15.5, 14, 9.5), darkArmor); torso.position.y = 17; torso.castShadow = true;
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 1.4, 14), cyanGlow);
+          core.rotation.x = Math.PI / 2; core.position.set(0, 17.5, 4.9);
+          const coreRing = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.65, 6, 16), indigoGlow);
+          coreRing.position.set(0, 17.5, 5.0);
+          const camHead = new THREE.Mesh(new THREE.BoxGeometry(9.5, 7.5, 11), darkArmor); camHead.position.set(0, 28.5, 1); camHead.castShadow = true;
+          const lens = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 1.5, 14), cyanGlow);
+          lens.rotation.x = Math.PI / 2; lens.position.set(0, 28.5, 6.6);
+          const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 9, 6), darkArmor); ant.position.set(0, 36, -1.5);
+          for (const side of [-1, 1]) {
+            const horn = new THREE.Mesh(new THREE.ConeGeometry(1.1, 5.5, 5), darkArmor);
+            horn.position.set(side * 4.5, 33.5, 2.5); horn.rotation.z = side * -0.4;
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(15, 2.2, 8.5), darkArmor);
+            wing.position.set(side * 13, 22.5, -5.5); wing.rotation.z = side * -0.22; wing.rotation.y = side * 0.25;
+            const wingGlow = new THREE.Mesh(new THREE.BoxGeometry(11, 0.8, 2.4), indigoGlow);
+            wingGlow.position.set(side * 13, 22.7, -5.5); wingGlow.rotation.z = side * -0.22; wingGlow.rotation.y = side * 0.25;
+            const shCan = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 10, 8), darkArmor);
+            shCan.rotation.x = Math.PI / 2; shCan.position.set(side * 9.5, 25, 1);
+            body.add(horn, wing, wingGlow, shCan);
+          }
+          const armGun = new THREE.Mesh(new THREE.BoxGeometry(4.5, 4.5, 14), darkArmor); armGun.position.set(-11, 15.5, 6);
+          const armTip = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 2, 8), cyanGlow);
+          armTip.rotation.x = Math.PI / 2; armTip.position.set(-11, 15.5, 13.5);
+          body.add(l1, l2, coat, torso, core, coreRing, camHead, lens, ant, armGun, armTip);
         } else if (u.id === "admin_overlord") {
           // ADMIN OVERLORD (image_547a33.jpg): Obsidian-gunmetal Titan armor, crimson-purple circuit trim, glowing red chest core, terminal monitor head + holographic windows, shoulder spike pylons, cape, System Ban-Hammer (right), Command Console Gauntlet (left)
           const armorMat = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.78, roughness: 0.25 });
@@ -5698,6 +5844,39 @@
           mesh.scale.set(th, mesh.userData.baseLen, th);
         }
 
+        // Sync Quantum Cameraman Black Holes
+        if (!window._tdBhAssets) {
+          const coreGeo = new THREE.SphereGeometry(12, 12, 12); coreGeo.userData.shared = true;
+          const outerGeo = new THREE.TorusGeometry(20, 2.1, 6, 20); outerGeo.userData.shared = true;
+          const innerGeo = new THREE.TorusGeometry(15.2, 1.0, 6, 16); innerGeo.userData.shared = true;
+          const coreMat = new THREE.MeshBasicMaterial({ color: 0x020617 }); coreMat.userData.shared = true;
+          const outerMat = new THREE.MeshBasicMaterial({ color: 0x6366f1 }); outerMat.userData.shared = true;
+          const innerMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 }); innerMat.userData.shared = true;
+          window._tdBhAssets = { coreGeo, outerGeo, innerGeo, coreMat, outerMat, innerMat };
+        }
+        const bha = window._tdBhAssets;
+        const activeBhs = new Set(battle.blackHoles || []);
+        for (const [bh, mesh] of tBlackHoleMeshes.entries()) {
+          if (!activeBhs.has(bh)) { tWorldGroup.remove(mesh); tBlackHoleMeshes.delete(bh); }
+        }
+        for (const bh of (battle.blackHoles || [])) {
+          let mesh = tBlackHoleMeshes.get(bh);
+          if (!mesh) {
+            mesh = new THREE.Group();
+            const core = new THREE.Mesh(bha.coreGeo, bha.coreMat); core.position.y = 14;
+            const ring1 = new THREE.Mesh(bha.outerGeo, bha.outerMat); ring1.position.y = 14; ring1.rotation.x = Math.PI / 2.4;
+            const ring2 = new THREE.Mesh(bha.innerGeo, bha.innerMat); ring2.position.y = 14; ring2.rotation.x = -Math.PI / 3;
+            mesh.add(core, ring1, ring2);
+            mesh.userData.r1 = ring1; mesh.userData.r2 = ring2;
+            tWorldGroup.add(mesh);
+            tBlackHoleMeshes.set(bh, mesh);
+          }
+          const wp = toWorld(bh.x, bh.y);
+          mesh.position.set(wp.x, 0, wp.z);
+          if (mesh.userData.r1) mesh.userData.r1.rotation.z += 0.09;
+          if (mesh.userData.r2) mesh.userData.r2.rotation.z -= 0.14;
+        }
+
         // Sync Squid Game Triangle Guards
         if (!window._tdGuardAssets) {
           const pinkMat = new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.45 });
@@ -5775,6 +5954,20 @@
                 bCtx.fillStyle = "#fde047";
                 bCtx.fillText("⚡", sp.x, sp.y - 10);
               }
+            }
+          }
+        }
+        if (battle.blackHoles && battle.blackHoles.length > 0) {
+          for (let i = 0; i < battle.blackHoles.length; i++) {
+            const bh = battle.blackHoles[i];
+            const wp = toWorld(bh.x, bh.y);
+            const sp = projectToScreen(wp.x, 32, wp.z);
+            if (sp.visible && sp.x >= -30 && sp.x <= battleW + 30 && sp.y >= -30 && sp.y <= battleH + 30) {
+              const bw = 38;
+              bCtx.fillStyle = "rgba(0,0,0,0.8)";
+              bCtx.fillRect(sp.x - bw / 2, sp.y - 6, bw, 5);
+              bCtx.fillStyle = bh.hp < bh.maxHp ? "#818cf8" : "#38bdf8";
+              bCtx.fillRect(sp.x - bw / 2, sp.y - 6, bw * Math.max(0, Math.min(1, bh.hp / bh.maxHp)), 5);
             }
           }
         }
@@ -6130,6 +6323,7 @@
       btnSellTower.addEventListener("click", () => {
         if (!selectedTower) return;
         battle.cash += Math.floor(selectedTower.spent * 0.75);
+        if (battle.blackHoles) battle.blackHoles = battle.blackHoles.filter(bh => bh.owner !== selectedTower);
         battle.towers = battle.towers.filter(t => t !== selectedTower);
         invalidateTowerBuffs();
         selectedTower = null; sellConfirmArmed = false; inspector.classList.add("hidden");
