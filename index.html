@@ -1299,7 +1299,7 @@
             if (!Array.isArray(save.unlocked) || save.unlocked.length === 0) {
               save.unlocked = UNITS.filter(u => u.starter).map(u => u.id);
             }
-            if (!Array.isArray(save.loadout) || save.loadout.length === 0) {
+            if (!Array.isArray(save.loadout)) {
               save.loadout = save.unlocked.slice(0, getMaxSlots());
             }
           }
@@ -1813,13 +1813,7 @@
           if (!p) return false;
           return p.isShiny ? (save.shinyCounts[p.unitId] || 0) > 0 : (save.unitCounts[p.unitId] || 0) > 0;
         }).slice(0, cap);
-        if (save.loadout.length === 0) {
-          const avail = [
-            ...Object.keys(save.shinyCounts).filter(k => save.shinyCounts[k] > 0).map(k => "shiny:" + k),
-            ...Object.keys(save.unitCounts).filter(k => save.unitCounts[k] > 0)
-          ];
-          save.loadout = (avail.length ? avail : UNITS.filter(u => u.starter).map(u => u.id)).slice(0, cap);
-        }
+
 
         document.getElementById("lblLoadoutCount").textContent = save.loadout.length;
         document.getElementById("lblLoadoutCap").textContent = cap;
@@ -1839,7 +1833,6 @@
         slotsEl.innerHTML = slotsHtml;
         slotsEl.querySelectorAll(".slot-box.filled").forEach(el => {
           el.addEventListener("click", () => {
-            if (save.loadout.length <= 1) { showToast("Keep at least 1 unit equipped!"); return; }
             save.loadout.splice(parseInt(el.dataset.slot, 10), 1);
             writeSave();
             renderInventory();
@@ -1886,8 +1879,10 @@
               <div style="color:var(--muted);font-size:10px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>${u.cat} • $${u.cost} ${u.farm ? `• +$${farmShow}/wave` : `• DMG ${dmgShow}`}</span>${isLimitedUnit(u) ? `<span style="background:rgba(244,114,182,0.18);border:1px solid rgba(244,114,182,0.55);color:#f9a8d4;font-size:8.5px;font-weight:900;padding:1px 5px;border-radius:4px;">LIMITED</span>` : ""}</div>
               <div style="display:flex;gap:4px;margin-top:auto;padding-top:4px;">
                 <button class="btn ${equipped ? "danger" : "primary"} equip-toggle-btn" data-entry="${entryKey}" style="flex:1;justify-content:center;padding:4px 6px;">${equipped ? "Unequip" : "Equip"}</button>
-                <button class="btn amber sell-inv-btn" data-entry="${entryKey}" data-curr="coins" title="Sell 1 for Coins" style="padding:4px 6px;">+${sCoins}🪙</button>
-                <button class="btn gem sell-inv-btn" data-entry="${entryKey}" data-curr="gems" title="Sell 1 for Gems" style="padding:4px 6px;">+${sGems}💎</button>
+                ${(!isShiny && u.id === "cameraman" && count <= 1)
+                  ? `<span style="font-size:9.5px;color:#94a3b8;padding:4px 6px;font-weight:700;display:flex;align-items:center;">🔒 Starter</span>`
+                  : `<button class="btn amber sell-inv-btn" data-entry="${entryKey}" data-curr="coins" title="Sell 1 for Coins" style="padding:4px 6px;">+${sCoins}🪙</button>
+                     <button class="btn gem sell-inv-btn" data-entry="${entryKey}" data-curr="gems" title="Sell 1 for Gems" style="padding:4px 6px;">+${sGems}💎</button>`}
               </div>
             </div>
           `;
@@ -1905,7 +1900,6 @@
             const entry = b.dataset.entry;
             const idx = save.loadout.indexOf(entry);
             if (idx >= 0) {
-              if (save.loadout.length <= 1) { showToast("Keep at least 1 unit equipped!"); return; }
               save.loadout.splice(idx, 1);
             } else {
               if (save.loadout.length >= cap) { showToast(`Hotbar full (${cap}/${cap} slots)!`); return; }
@@ -1919,6 +1913,7 @@
         grid.querySelectorAll(".sell-inv-btn").forEach(b => {
           b.addEventListener("click", () => {
             const p = parseLoadoutEntry(b.dataset.entry);
+            if (!p.isShiny && p.unitId === "cameraman" && (save.unitCounts[p.unitId] || 0) <= 1) { showToast("You can't sell your starter Cameraman!"); return; }
             const curr = b.dataset.curr;
             const totalOwned = Object.values(save.unitCounts).reduce((a, b) => a + b, 0) + Object.values(save.shinyCounts).reduce((a, b) => a + b, 0);
             if (totalOwned <= 1) { showToast("You cannot sell your very last unit!"); return; }
@@ -1932,12 +1927,7 @@
             const left = p.isShiny ? save.shinyCounts[p.unitId] : save.unitCounts[p.unitId];
             if (left === 0) {
               save.loadout = save.loadout.filter(x => x !== b.dataset.entry);
-              if (save.loadout.length === 0) {
-                const fbNorm = Object.keys(save.unitCounts).find(k => save.unitCounts[k] > 0);
-                const fbShiny = Object.keys(save.shinyCounts).find(k => save.shinyCounts[k] > 0);
-                if (fbShiny) save.loadout.push("shiny:" + fbShiny);
-                else if (fbNorm) save.loadout.push(fbNorm);
-              }
+
             }
             if (curr === "gems") save.gems += gain;
             else save.credits += gain;
@@ -2356,14 +2346,8 @@
 
       function renderDock() {
         const cap = getMaxSlots();
-        if (!Array.isArray(save.loadout) || save.loadout.length === 0) {
-          const avail = [
-            ...Object.keys(save.shinyCounts || {}).filter(k => save.shinyCounts[k] > 0).map(k => "shiny:" + k),
-            ...Object.keys(save.unitCounts || {}).filter(k => save.unitCounts[k] > 0),
-            ...(Array.isArray(save.unlocked) ? save.unlocked : [])
-          ];
-          const unique = [...new Set(avail)];
-          save.loadout = (unique.length ? unique : UNITS.filter(u => u.starter).map(u => u.id)).slice(0, cap);
+        if (!Array.isArray(save.loadout)) {
+          save.loadout = UNITS.filter(u => u.starter).map(u => u.id).slice(0, cap);
           writeSave();
         }
         let equipped = save.loadout.slice(0, cap).map(entry => {
@@ -2371,13 +2355,11 @@
           const u = p ? UNITS.find(x => x.id === p.unitId) : null;
           return u ? { entry, u, isShiny: p.isShiny } : null;
         }).filter(Boolean);
-        if (equipped.length === 0) {
-          const starters = UNITS.filter(u => u.starter).slice(0, cap);
-          save.loadout = starters.map(u => u.id);
-          equipped = starters.map(u => ({ entry: u.id, u, isShiny: false }));
-          writeSave();
-        }
         const du = document.getElementById("dockUnits");
+        if (equipped.length === 0) {
+          du.innerHTML = `<div style="color:var(--muted);font-size:11px;padding:8px 14px;font-weight:700;">No units equipped (0/${cap})</div>`;
+          return;
+        }
         du.innerHTML = equipped.map(({ entry, u, isShiny }, idx) => {
           const cant = battle && battle.cash < u.cost;
           return `
