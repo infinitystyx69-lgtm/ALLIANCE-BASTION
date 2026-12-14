@@ -966,6 +966,16 @@
           <button class="adm-tile" id="admGodMode"><span>🛡️ God Mode (9999 HP)</span><span class="adm-sub">Fortify Alliance HQ</span></button>
           <button class="adm-tile" id="admClearEnemies"><span>💥 Nuke Active Toilets</span><span class="adm-sub">Clear current threats</span></button>
           <button class="adm-tile" id="admSpawnBoss"><span>👑 Spawn Astro Boss</span><span class="adm-sub">Deploy 5,000 HP test boss</span></button>
+          <div class="adm-tile" style="grid-column: span 2; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:8px; cursor:default;">
+            <div style="display:flex; flex-direction:column;">
+              <span>🌀 Warp To XXXX Wave</span>
+              <span class="adm-sub">Warp directly to any wave in active battle</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input id="admWarpWaveInput" type="number" min="1" placeholder="1200" style="width:86px; padding:6px 8px; border-radius:8px; border:1px solid #334155; background:#090d16; color:#f1f5f9; font-weight:700; font-size:0.85rem; text-align:center;" />
+              <button class="btn btn-primary" id="admWarpWaveBtn" style="padding:6px 12px; font-size:0.8rem;">Warp</button>
+            </div>
+          </div>
         </div>
 
         <div class="term-section-lbl">System</div>
@@ -2519,7 +2529,7 @@
         battle.waveActive = true;
         battle.waveTime = 0;
         const newEnemies = buildWaveQueue(battle.wave);
-        const qRoom = Math.max(0, 140 - battle.spawnQueue.length);
+        const qRoom = Math.max(0, 90 - battle.spawnQueue.length);
         if (qRoom > 0) battle.spawnQueue = battle.spawnQueue.concat(newEnemies.slice(0, qRoom));
         battle.spawnTimer = 0;
         const now = performance.now();
@@ -2528,7 +2538,7 @@
           AudioSys.beep(440, 0.12, "sawtooth", 0.05);
         }
         updateBattleHUD();
-        if (!fromSkip || now - _lastSkipDock > 120) {
+        if (!fromSkip || now - _lastSkipDock > 500) {
           _lastSkipDock = now;
           renderDock();
         }
@@ -2909,19 +2919,30 @@
       }
 
       function getTowerBuffs(t) {
-        let rm = 1, rngm = 1, dm = 1;
+        let regRate = 0, regRange = 0, regDmg = 0;
+        let admRate = 0, admRange = 0, admDmg = 0;
         if (!battle || !battle.towers) return { rateMult: 1, rangeMult: 1, dmgMult: 1 };
         const towers = battle.towers;
         for (let i = 0; i < towers.length; i++) {
           const other = towers[i];
           const ou = UNIT_BY_ID[other.unitId];
           if (ou && (ou.buffRate || ou.buffRange || ou.buffDmg) && Math.hypot(other.x - t.x, other.y - t.y) <= other.range) {
-            if (ou.buffRate) rm += ou.buffRate;
-            if (ou.buffRange) rngm += ou.buffRange;
-            if (ou.buffDmg) dm += ou.buffDmg;
+            if (other.unitId === "admin_overlord") {
+              if (ou.buffRate) admRate += ou.buffRate;
+              if (ou.buffRange) admRange += ou.buffRange;
+              if (ou.buffDmg) admDmg += ou.buffDmg;
+            } else {
+              if (ou.buffRate) regRate = Math.max(regRate, ou.buffRate);
+              if (ou.buffRange) regRange = Math.max(regRange, ou.buffRange);
+              if (ou.buffDmg) regDmg = Math.max(regDmg, ou.buffDmg);
+            }
           }
         }
-        return { rateMult: rm, rangeMult: rngm, dmgMult: dm };
+        return {
+          rateMult: 1 + regRate + admRate,
+          rangeMult: 1 + regRange + admRange,
+          dmgMult: 1 + regDmg + admDmg
+        };
       }
 
       function invalidateTowerBuffs() {
@@ -3075,7 +3096,7 @@
               ? (battle.wave >= 1000 ? 0.018 : battle.wave > 300 ? 0.038 : 0.065)
               : (battle.wave >= 1000 ? 0.035 : battle.wave > 300 ? 0.075 : 0.12);
             let spawnedThisTick = 0;
-            while (battle.spawnQueue.length > 0 && battle.spawnTimer <= 0 && spawnedThisTick < 8 && battle.enemies.length < 130) {
+            while (battle.spawnQueue.length > 0 && battle.spawnTimer <= 0 && spawnedThisTick < 6 && battle.enemies.length < 60) {
               const next = battle.spawnQueue.shift();
               battle.enemies.push({ ...next, x: pts[0].x, y: pts[0].y, wp: 1, slowTimer: 0, stunTimer: battle.timeStopActive > 0 ? battle.timeStopActive : 0 });
               battle.spawnTimer += Math.max(minSpawnInt, 0.44 - battle.wave * 0.008);
@@ -3198,19 +3219,10 @@
           if (u.farm && !(u.dmg > 0)) continue;
 
           if (t._buffCount !== towerCount) {
-            let rm = 1, rngm = 1, dm = 1;
-            for (let oi = 0; oi < towerCount; oi++) {
-              const other = battle.towers[oi];
-              const ou = UNIT_BY_ID[other.unitId];
-              if (ou && Math.hypot(other.x - t.x, other.y - t.y) <= other.range) {
-                if (ou.buffRate) rm += ou.buffRate;
-                if (ou.buffRange) rngm += ou.buffRange;
-                if (ou.buffDmg) dm += ou.buffDmg;
-              }
-            }
-            t._rateMult = rm;
-            t._rangeMult = rngm;
-            t._dmgMult = dm;
+            const buffs = getTowerBuffs(t);
+            t._rateMult = buffs.rateMult;
+            t._rangeMult = buffs.rangeMult;
+            t._dmgMult = buffs.dmgMult;
             t._buffCount = towerCount;
           }
           const rateMult = t._rateMult || 1;
@@ -5561,17 +5573,38 @@
           }
         }
 
-        // Sync Enemies
+        // Sync Enemies (pooled by enemy type for zero GC / zero allocs)
+        if (!window._tdEnemyPool) window._tdEnemyPool = {};
+        const ePool = window._tdEnemyPool;
         const activeEnemies = new Set(battle.enemies);
         for (const [e, mesh] of tEnemyMeshes.entries()) {
-          if (!activeEnemies.has(e)) { tWorldGroup.remove(mesh); disposeGroup3D(mesh); tEnemyMeshes.delete(e); }
+          if (!activeEnemies.has(e)) {
+            mesh.visible = false;
+            const tp = e.type || "skibidi";
+            if (!ePool[tp]) ePool[tp] = [];
+            if (ePool[tp].length < 24) {
+              ePool[tp].push(mesh);
+            } else {
+              tWorldGroup.remove(mesh);
+              disposeGroup3D(mesh);
+            }
+            tEnemyMeshes.delete(e);
+          }
         }
         const enemyPts = getPathPoints();
         for (const e of battle.enemies) {
           let mesh = tEnemyMeshes.get(e);
           if (!mesh) {
-            mesh = buildToiletMesh3D(e);
-            tWorldGroup.add(mesh);
+            const tp = e.type || "skibidi";
+            if (ePool[tp] && ePool[tp].length > 0) {
+              mesh = ePool[tp].pop();
+              const sc = Math.max(1.05, e.r / 10);
+              mesh.scale.set(sc, sc, sc);
+              mesh.visible = true;
+            } else {
+              mesh = buildToiletMesh3D(e);
+              tWorldGroup.add(mesh);
+            }
             tEnemyMeshes.set(e, mesh);
           }
           const wp = toWorld(e.x, e.y);
@@ -5732,7 +5765,7 @@
             const e = battle.enemies[i];
             const wp = toWorld(e.x, e.y);
             const sp = projectToScreen(wp.x, 30 * Math.max(1, e.r / 10), wp.z);
-            if (sp.visible) {
+            if (sp.visible && sp.x >= -24 && sp.x <= battleW + 24 && sp.y >= -24 && sp.y <= battleH + 24) {
               const bw = 28;
               bCtx.fillStyle = "rgba(0,0,0,0.75)";
               bCtx.fillRect(sp.x - bw / 2, sp.y - 6, bw, 4);
@@ -5975,6 +6008,7 @@
         camDist = Math.max(260, Math.min(1100, camDist + e.deltaY * 0.45));
         updateCamera3D();
       }, { passive: false });
+      let _hoverDirty = false, _hoverClientX = 0, _hoverClientY = 0;
       battleCanvas.addEventListener("pointermove", e => {
         if (isOrbiting && use3D) {
           const dx = e.clientX - orbitLast.x;
@@ -5985,16 +6019,28 @@
           updateCamera3D();
           return;
         }
-        hoverPos = screenToBattle2D(e.clientX, e.clientY);
+        _hoverClientX = e.clientX;
+        _hoverClientY = e.clientY;
+        _hoverDirty = true;
       });
-      battleCanvas.addEventListener("pointerup", () => { isOrbiting = false; });
-      battleCanvas.addEventListener("pointerleave", () => { hoverPos = null; isOrbiting = false; });
+      battleCanvas.addEventListener("pointerup", e => {
+        if (isOrbiting) {
+          isOrbiting = false;
+          try { battleCanvas.releasePointerCapture(e.pointerId); } catch {}
+        }
+      });
+      battleCanvas.addEventListener("pointercancel", e => {
+        isOrbiting = false;
+        try { battleCanvas.releasePointerCapture(e.pointerId); } catch {}
+      });
+      battleCanvas.addEventListener("pointerleave", () => { hoverPos = null; _hoverDirty = false; });
       battleCanvas.addEventListener("pointerdown", e => {
         if (!battle || battle.ended) return;
         AudioSys.init();
         if (use3D && (e.button === 2 || e.button === 1 || e.shiftKey)) {
           isOrbiting = true;
           orbitLast = { x: e.clientX, y: e.clientY };
+          try { battleCanvas.setPointerCapture(e.pointerId); } catch {}
           return;
         }
         const pt = screenToBattle2D(e.clientX, e.clientY);
@@ -6296,6 +6342,7 @@
             maxed++;
           }
         });
+        invalidateTowerBuffs();
         if (selectedTower) openInspector(selectedTower);
         updateBattleHUD();
         showToast(maxed > 0 ? "⚡ All placed units upgraded to Max Level!" : "All placed units are already Max Level!");
@@ -6306,6 +6353,38 @@
         battle.spawnQueue = [];
         startNextWave(true);
         showToast("Admin: Wave cleared & skipped!");
+      });
+      function warpToWave() {
+        if (!adminUnlocked) return;
+        if (!battle || battle.ended) {
+          showToast("Start a battle first!");
+          return;
+        }
+        const inp = document.getElementById("admWarpWaveInput");
+        let targetWave = Math.floor(Number(inp.value));
+        if (!Number.isFinite(targetWave) || targetWave < 1) {
+          showToast("Enter a valid wave number (1+)!");
+          return;
+        }
+        const m = MODES[battle.modeId];
+        if (battle.modeId !== "endless" && targetWave > m.waves) {
+          targetWave = m.waves;
+          inp.value = targetWave;
+        }
+        battle.enemies = [];
+        battle.spawnQueue = [];
+        battle.projectiles = [];
+        battle.beams = [];
+        battle.wave = Math.max(0, targetWave - 1);
+        startNextWave(false);
+        saveBattleState();
+        const tw = document.getElementById("telWave");
+        if (tw) tw.textContent = battle.wave;
+        showToast(`🌀 Warped to Wave ${battle.wave}!`);
+      }
+      document.getElementById("admWarpWaveBtn").addEventListener("click", warpToWave);
+      document.getElementById("admWarpWaveInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); warpToWave(); }
       });
       document.getElementById("admGodMode").addEventListener("click", () => {
         if (!adminUnlocked || !battle) return;
@@ -6400,6 +6479,10 @@
           lastTs = ts;
           if (!lobbyView.classList.contains("hidden")) drawLobbyBackground(dt);
           if (!battleView.classList.contains("hidden")) {
+            if (_hoverDirty && !isOrbiting) {
+              _hoverDirty = false;
+              hoverPos = screenToBattle2D(_hoverClientX, _hoverClientY);
+            }
             if (use3D && keysDown.size > 0) {
               const panSpd = 380 * dt;
               const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
