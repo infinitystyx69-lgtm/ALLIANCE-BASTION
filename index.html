@@ -1118,7 +1118,7 @@
         { id:"sigma_drill", name:"Sigma Drillman", cat:"Drill", rarity:"mythic", cost:1750, dmg:1350, range:205, rate:0.36, air:true, splash:65, aoe:true, slow:0.45, stun:6.0, farm:0, color:"#4ade80", head:"#1e293b", suit:"#090d16", desc:"MYTHIC: Fancy tuxedo Drillman! Distracts/stuns toilets for 6s, flexes $ aura & deals ~45k max DPS." },
         { id:"upg_titan_tv", name:"Upgraded Titan TV Man", cat:"Titan", rarity:"mythic", cost:1580, dmg:290, range:230, rate:0.48, air:true, splash:75, aoe:true, slow:0.55, stun:1.0, farm:0, color:"#a855f7", head:"#f3e8ff", suit:"#111827", titan:true, desc:"Triple-screen overload & core blade devastation." },
         { id:"astro_core", limited:true, name:"Hyper Upgraded Titan Speakerman", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:540, range:270, rate:0.35, air:false, splash:95, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#ff3b1d", head:"#18181b", suit:"#b91c1c", titan:true, desc:"EXCLUSIVE: Hypercharged crimson plasma blasters & sonic shockwaves." },
-        { id:"green_laser_cam", starter:true, name:"Green Laser Cameraman", cat:"Exclusive", rarity:"exclusive", cost:500, dmg:165, range:215, rate:0.28, air:true, splash:50, aoe:true, slow:0.45, stun:0.35, farm:0, color:"#22c55e", head:"#1e293b", suit:"#0f172a", desc:"STARTER EXCLUSIVE: Costs $500! Shoulder-mounted emerald plasma laser melts armor & slows." },
+        { id:"green_laser_cam", name:"Green Laser Cameraman", cat:"Exclusive", rarity:"exclusive", cost:500, dmg:165, range:215, rate:0.28, air:true, splash:50, aoe:true, slow:0.45, stun:0.35, farm:0, color:"#22c55e", head:"#1e293b", suit:"#0f172a", desc:"EXCLUSIVE: Costs $500! Shoulder-mounted emerald plasma laser melts armor & slows." },
         { id:"octopus_vip", limited:true, name:"Octopus VIP", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:0, range:140, rate:3.2, air:false, splash:0, aoe:false, slow:0, stun:0, farm:2500, guardInterval:3.2, color:"#f59e0b", head:"#18181b", suit:"#b45309", desc:"EXCLUSIVE: +$2,500/wave & spawns 250k HP Triangle Guards (20k DPS) every 3.2s to kamikaze toilets." },
         { id:"astro_upg_titan_cam", limited:true, name:"Astro Upgraded Titan Cameraman", cat:"Exclusive", rarity:"exclusive", cost:2150, dmg:380, range:255, rate:0.34, air:true, splash:72, aoe:false, slow:0.55, stun:0.85, farm:0, color:"#38bdf8", head:"#0f172a", suit:"#0c4a6e", titan:true, desc:"EXCLUSIVE: Astro detainer arm shoots energy balls & beams, plus cyan core flame & jetpack." },
         { id:"ult_titan_drill", name:"Upgraded Titan Drill Man", cat:"Titan", rarity:"ultimate", cost:2700, dmg:780, range:165, rate:0.34, air:true, splash:85, aoe:true, slow:0.5, stun:1.2, farm:0, color:"#ef4444", head:"#334155", suit:"#991b1b", titan:true, desc:"ULTIMATE: Crimson armor, twin melee Titan Drills, Magma Core Tremor & Drill Barrage." },
@@ -1254,8 +1254,14 @@
           }
           if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
         },
+        _lastShotMs: 0,
         beep(freq, dur, type = "triangle", vol = 0.05) {
           if (this.muted || !this.ctx) return;
+          const nowMs = performance.now();
+          if (vol <= 0.03) {
+            if (nowMs - this._lastShotMs < 65) return;
+            this._lastShotMs = nowMs;
+          }
           const t = this.ctx.currentTime;
           const o = this.ctx.createOscillator(), g = this.ctx.createGain();
           o.type = type;
@@ -2252,15 +2258,9 @@
         }
 
 
-        // Keep open unit inspector upgrade button & kills live as cash changes
+        // Keep open unit inspector stats, boosted damage, kills & upgrade button live
         if (selectedTower && !inspector.classList.contains("hidden")) {
-          const u = UNITS.find(x => x.id === selectedTower.unitId);
-          if (u) {
-            const maxLv = getUnitMaxLevel(u);
-            const upgCost = Math.floor(u.cost * 0.75 * selectedTower.level);
-            btnUpgradeTower.textContent = selectedTower.level >= maxLv ? "Max Level (E)" : `Upgrade $${upgCost} (E)`;
-            btnUpgradeTower.disabled = selectedTower.level >= maxLv || battle.cash < upgCost;
-          }
+          refreshInspectorStats();
         }
 
         // Keep hotbar affordability live as cash changes from kills
@@ -2519,7 +2519,8 @@
         battle.waveActive = true;
         battle.waveTime = 0;
         const newEnemies = buildWaveQueue(battle.wave);
-        battle.spawnQueue = battle.spawnQueue.concat(newEnemies);
+        const qRoom = Math.max(0, 140 - battle.spawnQueue.length);
+        if (qRoom > 0) battle.spawnQueue = battle.spawnQueue.concat(newEnemies.slice(0, qRoom));
         battle.spawnTimer = 0;
         const now = performance.now();
         if (!fromSkip || now - _lastSkipBeep > 90) {
@@ -2538,7 +2539,7 @@
           save.battle = null;
         } else {
           const cleanTowers = (battle.towers || []).map(t => {
-            const { _weapons, _wLv, _buffCount, _rateMult, ...rest } = t;
+            const { _weapons, _wLv, _buffCount, _rateMult, _rangeMult, _dmgMult, ...rest } = t;
             return rest;
           });
           const cleanEnemies = (battle.enemies || []).map(e => {
@@ -2907,15 +2908,37 @@
         return list;
       }
 
-      function getTowerDPS(t, u) {
-        return getUnitWeapons(t, u).reduce((sum, w) => sum + w.dmg / Math.max(0.05, w.rate), 0);
+      function getTowerBuffs(t) {
+        let rm = 1, rngm = 1, dm = 1;
+        if (!battle || !battle.towers) return { rateMult: 1, rangeMult: 1, dmgMult: 1 };
+        const towers = battle.towers;
+        for (let i = 0; i < towers.length; i++) {
+          const other = towers[i];
+          const ou = UNIT_BY_ID[other.unitId];
+          if (ou && (ou.buffRate || ou.buffRange || ou.buffDmg) && Math.hypot(other.x - t.x, other.y - t.y) <= other.range) {
+            if (ou.buffRate) rm += ou.buffRate;
+            if (ou.buffRange) rngm += ou.buffRange;
+            if (ou.buffDmg) dm += ou.buffDmg;
+          }
+        }
+        return { rateMult: rm, rangeMult: rngm, dmgMult: dm };
       }
 
-      function openInspector(t) {
-        selectedTower = t;
-        sellConfirmArmed = false;
-        clearTimeout(sellConfirmTimer);
+      function invalidateTowerBuffs() {
+        if (!battle || !battle.towers) return;
+        for (let i = 0; i < battle.towers.length; i++) battle.towers[i]._buffCount = -1;
+      }
+
+      function getTowerDPS(t, u) {
+        const { rateMult, dmgMult } = getTowerBuffs(t);
+        return getUnitWeapons(t, u).reduce((sum, w) => sum + (w.dmg * dmgMult) / Math.max(0.05, w.rate / rateMult), 0);
+      }
+
+      function refreshInspectorStats() {
+        if (!selectedTower || !battle) return;
+        const t = selectedTower;
         const u = UNITS.find(x => x.id === t.unitId);
+        if (!u) return;
         const maxLv = getUnitMaxLevel(u);
         inspName.textContent = `${t.isShiny ? "✨ " : ""}${u.name} (Lv ${t.level}/${maxLv})`;
         const upgCost = Math.floor(u.cost * 0.75 * t.level);
@@ -2923,13 +2946,45 @@
         const feats = getUnitFeatures(u).join(", ");
         const dps = Math.round(getTowerDPS(t, u));
         const wNames = getUnitWeapons(t, u).map(w => w.name).join(" + ");
-        inspStats.innerHTML = u.farm
+        const { rateMult, rangeMult, dmgMult } = getTowerBuffs(t);
+        const baseDmg = Math.floor(t.dmg);
+        const boostedDmg = Math.floor(t.dmg * dmgMult);
+        const dmgText = dmgMult > 1
+          ? `DMG: <span style="opacity:0.65;text-decoration:line-through;">${baseDmg.toLocaleString()}</span> <span style="color:#4ade80;font-weight:800;">${boostedDmg.toLocaleString()} (+${Math.round((dmgMult - 1) * 100)}%)</span>`
+          : `DMG: ${baseDmg.toLocaleString()}`;
+        const baseRng = Math.floor(t.range);
+        const boostedRng = Math.floor(t.range * rangeMult);
+        const rngText = rangeMult > 1
+          ? `RNG: <span style="opacity:0.65;text-decoration:line-through;">${baseRng}</span> <span style="color:#38bdf8;font-weight:800;">${boostedRng} (+${Math.round((rangeMult - 1) * 100)}%)</span>`
+          : `RNG: ${baseRng}`;
+        const dpsText = (dmgMult > 1 || rateMult > 1)
+          ? `<strong style="color:#4ade80;">DPS: ${dps.toLocaleString()}/s</strong>`
+          : `<strong>DPS: ${dps.toLocaleString()}/s</strong>`;
+        const buffBadges = [];
+        if (dmgMult > 1) buffBadges.push(`+${Math.round((dmgMult - 1) * 100)}% DMG`);
+        if (rateMult > 1) buffBadges.push(`+${Math.round((rateMult - 1) * 100)}% SPD`);
+        if (rangeMult > 1) buffBadges.push(`+${Math.round((rangeMult - 1) * 100)}% RNG`);
+        const buffLine = buffBadges.length
+          ? `<br><span style="color:#c084fc;font-weight:700;">⚡ Boosted: ${buffBadges.join(" • ")}</span>`
+          : "";
+        const nextHtml = u.farm
           ? `Income: +$${Math.floor((t.isShiny ? Math.round(u.farm * 1.25) : u.farm) * (1 + (t.level - 1) * 0.6))}/wave`
-          : `DMG: ${Math.floor(t.dmg)} • <strong>DPS: ${dps.toLocaleString()}/s</strong><br>RNG: ${Math.floor(t.range)} • Weapons: ${wNames}<br>Traits: ${feats} • Kills: ${t.kills}`;
+          : `${dmgText} • ${dpsText}<br>${rngText} • Weapons: ${wNames}<br>Traits: ${feats} • Kills: ${t.kills}${buffLine}`;
+        if (inspStats._lastHtml !== nextHtml) {
+          inspStats.innerHTML = nextHtml;
+          inspStats._lastHtml = nextHtml;
+        }
         btnUpgradeTower.textContent = t.level >= maxLv ? "Max Level (E)" : `Upgrade $${upgCost} (E)`;
         btnUpgradeTower.disabled = t.level >= maxLv || battle.cash < upgCost;
         btnTargetMode.textContent = "Target: " + t.targetMode;
-        btnSellTower.textContent = `Sell +$${sellVal} (XX)`;
+        btnSellTower.textContent = sellConfirmArmed ? "Confirm Sell (X)" : `Sell +$${sellVal} (XX)`;
+      }
+
+      function openInspector(t) {
+        selectedTower = t;
+        sellConfirmArmed = false;
+        clearTimeout(sellConfirmTimer);
+        refreshInspectorStats();
         inspector.classList.remove("hidden");
       }
 
@@ -2994,7 +3049,7 @@
       function updateBattle(dt) {
         if (!battle || battle.ended) return;
         battle._saveTick = (battle._saveTick || 0) + dt;
-        if (battle._saveTick >= 0.85) {
+        if (battle._saveTick >= 3.0) {
           battle._saveTick = 0;
           if (typeof requestIdleCallback === "function") {
             requestIdleCallback(() => { if (battle && !battle.ended) saveBattleState(); }, { timeout: 600 });
@@ -3020,16 +3075,16 @@
               ? (battle.wave >= 1000 ? 0.018 : battle.wave > 300 ? 0.038 : 0.065)
               : (battle.wave >= 1000 ? 0.035 : battle.wave > 300 ? 0.075 : 0.12);
             let spawnedThisTick = 0;
-            while (battle.spawnQueue.length > 0 && battle.spawnTimer <= 0 && spawnedThisTick < 12) {
+            while (battle.spawnQueue.length > 0 && battle.spawnTimer <= 0 && spawnedThisTick < 8 && battle.enemies.length < 130) {
               const next = battle.spawnQueue.shift();
               battle.enemies.push({ ...next, x: pts[0].x, y: pts[0].y, wp: 1, slowTimer: 0, stunTimer: battle.timeStopActive > 0 ? battle.timeStopActive : 0 });
               battle.spawnTimer += Math.max(minSpawnInt, 0.44 - battle.wave * 0.008);
               spawnedThisTick++;
             }
           }
-          // Fast Auto-Skip (even snappier at Wave 300+ & 1000+)
-          const autoMinT = battle.wave >= 1000 ? 0.6 : battle.wave > 300 ? 0.9 : 1.2;
-          const autoMaxT = battle.wave >= 1000 ? 1.5 : battle.wave > 300 ? 2.0 : 2.6;
+          // Ultra-Fast Auto-Skip (even snappier at Wave 300+ & 1000+)
+          const autoMinT = battle.wave >= 1000 ? 0.12 : battle.wave > 300 ? 0.2 : 0.35;
+          const autoMaxT = battle.wave >= 1000 ? 0.45 : battle.wave > 300 ? 0.65 : 0.95;
           if (battle.autoSkip && ((battle.spawnQueue.length === 0 && battle.waveTime >= autoMinT) || battle.waveTime >= autoMaxT)) {
             const m = MODES[battle.modeId];
             if (battle.modeId === "endless" || battle.wave < m.waves) {
@@ -3215,9 +3270,12 @@
                 } else if (w.kind === "beam") {
                   if (battle.beams.length < 18) battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.14 });
                   if (w.splash > 0) {
-                    spawnSparks(target.x, target.y, w.color, 6);
-                    for (const e of battle.enemies) {
-                      if (Math.hypot(e.x - target.x, e.y - target.y) <= w.splash) {
+                    spawnSparks(target.x, target.y, w.color, 4);
+                    const sp2 = w.splash * w.splash;
+                    for (let ei = 0; ei < enemies.length; ei++) {
+                      const e = enemies[ei];
+                      const sdx = e.x - target.x, sdy = e.y - target.y;
+                      if (sdx * sdx + sdy * sdy <= sp2) {
                         e.hp -= effDmg + (u.id === "admin_overlord" ? e.maxHp * 0.04 : 0);
                         e.lastHitBy = t;
                         if (w.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
@@ -3431,7 +3489,7 @@
             document.getElementById("resultModal").classList.remove("hidden");
           } else {
             saveBattleState();
-            battle.autoTimer = 0.05;
+            battle.autoTimer = 0;
           }
           renderDock();
         }
@@ -5990,6 +6048,7 @@
           range: u.range, rate: u.rate,
           cd: 0, angle: 0, targetMode: "First", kills: 0
         });
+        invalidateTowerBuffs();
         selectedUnitId = null; // Return to idle
         AudioSys.beep(380, 0.08, "triangle", 0.07);
         saveBattleState();
@@ -6009,6 +6068,7 @@
         if (battle.cash < cost) return;
         battle.cash -= cost; selectedTower.spent += cost; selectedTower.level++;
         selectedTower.dmg *= 1.45; selectedTower.range *= 1.08; selectedTower.rate *= 0.88;
+        invalidateTowerBuffs();
         saveBattleState();
         openInspector(selectedTower); renderDock(); updateBattleHUD();
       });
@@ -6025,6 +6085,7 @@
         if (!selectedTower) return;
         battle.cash += Math.floor(selectedTower.spent * 0.75);
         battle.towers = battle.towers.filter(t => t !== selectedTower);
+        invalidateTowerBuffs();
         selectedTower = null; sellConfirmArmed = false; inspector.classList.add("hidden");
         saveBattleState();
         renderDock(); updateBattleHUD();
