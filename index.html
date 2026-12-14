@@ -947,8 +947,8 @@
 
         <div class="term-section-lbl">Economy &amp; Roster</div>
         <div class="admin-grid">
-          <button class="adm-tile" id="admCredits"><span>🪙 +1,000 Coins</span><span class="adm-sub">Add lobby currency</span></button>
-          <button class="adm-tile" id="admGems"><span>💎 +100 Gems</span><span class="adm-sub">Exclusive shop currency</span></button>
+          <button class="adm-tile" id="admCredits"><span>🪙 +100,000 Coins</span><span class="adm-sub">Add lobby currency</span></button>
+          <button class="adm-tile" id="admGems"><span>💎 +10,000 Gems</span><span class="adm-sub">Exclusive shop currency</span></button>
           <button class="adm-tile" id="admUnlockAll"><span>🔓 Unlock All <span class="js-unit-count">47</span> Units</span><span class="adm-sub">Populate full inventory</span></button>
           <button class="adm-tile" id="admShinyAll"><span>✨ Grant All Shiny</span><span class="adm-sub">+1 Shiny of every unit</span></button>
           <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 10%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
@@ -1119,7 +1119,7 @@
         { id:"upg_titan_tv", name:"Upgraded Titan TV Man", cat:"Titan", rarity:"mythic", cost:1580, dmg:290, range:230, rate:0.48, air:true, splash:75, aoe:true, slow:0.55, stun:1.0, farm:0, color:"#a855f7", head:"#f3e8ff", suit:"#111827", titan:true, desc:"Triple-screen overload & core blade devastation." },
         { id:"astro_core", limited:true, name:"Hyper Upgraded Titan Speakerman", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:540, range:270, rate:0.35, air:false, splash:95, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#ff3b1d", head:"#18181b", suit:"#b91c1c", titan:true, desc:"EXCLUSIVE: Hypercharged crimson plasma blasters & sonic shockwaves." },
         { id:"green_laser_cam", name:"Green Laser Cameraman", cat:"Exclusive", rarity:"exclusive", cost:920, dmg:165, range:215, rate:0.28, air:true, splash:50, aoe:true, slow:0.45, stun:0.35, farm:0, color:"#22c55e", head:"#1e293b", suit:"#0f172a", desc:"EXCLUSIVE: Shoulder-mounted emerald plasma laser melts armor & slows." },
-        { id:"octopus_vip", name:"Octopus VIP", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:0, range:140, rate:3.2, air:false, splash:0, aoe:false, slow:0, stun:0, farm:2500, guardInterval:3.2, color:"#f59e0b", head:"#18181b", suit:"#b45309", desc:"EXCLUSIVE: +$2,500/wave & spawns 250k HP Triangle Guards (20k DPS) every 3.2s to kamikaze toilets." },
+        { id:"octopus_vip", limited:true, name:"Octopus VIP", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:0, range:140, rate:3.2, air:false, splash:0, aoe:false, slow:0, stun:0, farm:2500, guardInterval:3.2, color:"#f59e0b", head:"#18181b", suit:"#b45309", desc:"EXCLUSIVE: +$2,500/wave & spawns 250k HP Triangle Guards (20k DPS) every 3.2s to kamikaze toilets." },
         { id:"astro_upg_titan_cam", limited:true, name:"Astro Upgraded Titan Cameraman", cat:"Exclusive", rarity:"exclusive", cost:2150, dmg:380, range:255, rate:0.34, air:true, splash:72, aoe:false, slow:0.55, stun:0.85, farm:0, color:"#38bdf8", head:"#0f172a", suit:"#0c4a6e", titan:true, desc:"EXCLUSIVE: Astro detainer arm shoots energy balls & beams, plus cyan core flame & jetpack." },
         { id:"ult_titan_drill", name:"Upgraded Titan Drill Man", cat:"Titan", rarity:"ultimate", cost:2700, dmg:780, range:165, rate:0.34, air:true, splash:85, aoe:true, slow:0.5, stun:1.2, farm:0, color:"#ef4444", head:"#334155", suit:"#991b1b", titan:true, desc:"ULTIMATE: Crimson armor, twin melee Titan Drills, Magma Core Tremor & Drill Barrage." },
         { id:"upg_titan_clock", name:"Upgraded Titan Clockman", cat:"Titan", rarity:"ultimate", cost:2800, dmg:720, range:285, rate:0.38, air:true, splash:110, aoe:true, slow:0.8, stun:1.5, farm:0, color:"#fde047", head:"#fbbf24", suit:"#78350f", titan:true, desc:"ULTIMATE: Golden chrono-cannons, time-stop aura & reality-splitting blade." },
@@ -1315,7 +1315,7 @@
         return 5;
       }
       function getXpForNextRank(rank) {
-        return Math.floor(400 + rank * 220 + Math.pow(rank, 1.65) * 28);
+        return Math.floor(1000 + rank * 1200 + Math.pow(rank, 2.35) * 65);
       }
       function checkRank100Unlock() {
         if (save.endlessRank >= 100) {
@@ -1839,7 +1839,7 @@
           });
         });
 
-        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive", "Ultimate", "Limited"];
+        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive", "Ultimate", "Limited", "Unobtainable"];
         const fRow = document.getElementById("inventoryFilters");
         fRow.innerHTML = cats.map(c => `<button class="cat-pill ${armoryFilter === c ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
         fRow.querySelectorAll(".cat-pill").forEach(b => b.addEventListener("click", () => {
@@ -1848,7 +1848,16 @@
         }));
 
         const isLimitedUnit = u => !!u.limited;
-        const matchesCat = (u, f) => f === "All" || (f === "Ultimate" ? u.rarity === "ultimate" : f === "Limited" ? isLimitedUnit(u) : f === "Clock" ? (u.cat === "Clock" || u.id.includes("clock")) : f === "Drill" ? (u.cat === "Drill" || u.id.includes("drill")) : u.cat === f);
+        const matchesCat = (u, f) => f === "All"
+          || (f === "Unobtainable" ? u.rarity === "unobtainable"
+          : f === "Ultimate" ? u.rarity === "ultimate"
+          : f === "Exclusive" ? (u.cat === "Exclusive" || u.rarity === "exclusive")
+          : f === "Limited" ? isLimitedUnit(u)
+          : f === "Farm" ? (u.cat === "Farm" || u.farm > 0)
+          : f === "Titan" ? (u.cat === "Titan" || !!u.titan)
+          : f === "Clock" ? (u.cat === "Clock" || u.id.includes("clock"))
+          : f === "Drill" ? (u.cat === "Drill" || u.id.includes("drill"))
+          : u.cat === f);
         const entries = [];
         UNITS.forEach(u => {
           if (!matchesCat(u, armoryFilter)) return;
@@ -1940,7 +1949,7 @@
       }
 
       function renderIndex() {
-        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive", "Ultimate", "Limited"];
+        const cats = ["All", "Camera", "Speaker", "TV", "Clock", "Drill", "Titan", "Farm", "Exclusive", "Ultimate", "Limited", "Unobtainable"];
         const fRow = document.getElementById("indexFilters");
         fRow.innerHTML = cats.map(c => `<button class="cat-pill ${indexFilter === c ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
         fRow.querySelectorAll(".cat-pill").forEach(b => b.addEventListener("click", () => {
@@ -1949,7 +1958,16 @@
         }));
 
         const isLim = u => !!u.limited;
-        const list = UNITS.filter(u => indexFilter === "All" || (indexFilter === "Ultimate" ? u.rarity === "ultimate" : indexFilter === "Limited" ? isLim(u) : indexFilter === "Clock" ? (u.cat === "Clock" || u.id.includes("clock")) : indexFilter === "Drill" ? (u.cat === "Drill" || u.id.includes("drill")) : u.cat === indexFilter));
+        const list = UNITS.filter(u => indexFilter === "All"
+          || (indexFilter === "Unobtainable" ? u.rarity === "unobtainable"
+          : indexFilter === "Ultimate" ? u.rarity === "ultimate"
+          : indexFilter === "Exclusive" ? (u.cat === "Exclusive" || u.rarity === "exclusive")
+          : indexFilter === "Limited" ? isLim(u)
+          : indexFilter === "Farm" ? (u.cat === "Farm" || u.farm > 0)
+          : indexFilter === "Titan" ? (u.cat === "Titan" || !!u.titan)
+          : indexFilter === "Clock" ? (u.cat === "Clock" || u.id.includes("clock"))
+          : indexFilter === "Drill" ? (u.cat === "Drill" || u.id.includes("drill"))
+          : u.cat === indexFilter));
         list.sort((a, b) => (RARITY_SORT_ORDER[a.rarity] ?? 99) - (RARITY_SORT_ORDER[b.rarity] ?? 99));
         const grid = document.getElementById("indexGrid");
         grid.innerHTML = list.map(u => {
@@ -6077,11 +6095,11 @@
       });
       document.getElementById("admCredits").addEventListener("click", () => {
         if (!adminUnlocked) return;
-        save.credits += 1000; writeSave(); renderLobbyStats(); showToast("+1,000 Coins");
+        save.credits += 100000; writeSave(); renderLobbyStats(); showToast("+100,000 Coins");
       });
       document.getElementById("admGems").addEventListener("click", () => {
         if (!adminUnlocked) return;
-        save.gems += 100; writeSave(); renderLobbyStats(); showToast("+100 Gems");
+        save.gems += 10000; writeSave(); renderLobbyStats(); showToast("+10,000 Gems");
       });
       document.getElementById("admUnlockAll").addEventListener("click", () => {
         if (!adminUnlocked) return;
