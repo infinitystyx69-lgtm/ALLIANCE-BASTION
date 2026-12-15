@@ -797,6 +797,7 @@
                 <option value="epic">Up to Epic</option>
                 <option value="legendary">Up to Legendary</option>
                 <option value="mythic">Up to Mythic</option>
+                <option value="godly">Up to Godly</option>
               </select>
               <select id="autoSellCurrCoin" class="btn" style="padding:4px 8px;">
                 <option value="coins">For 🪙 Coins</option>
@@ -825,6 +826,7 @@
                 <option value="epic">Up to Epic</option>
                 <option value="legendary">Up to Legendary</option>
                 <option value="mythic">Up to Mythic</option>
+                <option value="godly">Up to Godly</option>
               </select>
               <select id="autoSellCurrGem" class="btn" style="padding:4px 8px;">
                 <option value="coins">For 🪙 Coins</option>
@@ -1154,6 +1156,8 @@
         { id:"dj_speaker", shopOnly:true, crateOnly:"boosters_crate", limited:true, name:"DJ Speakerman", cat:"Speaker", rarity:"exclusive", cost:550, dmg:35, range:180, rate:0.55, air:false, splash:35, aoe:true, slow:0.2, stun:0, buffDmg:0.15, farm:0, color:"#f43f5e", head:"#1e293b", suit:"#0f172a", desc:"BOOSTERS CRATE (Common): Turntable Speakerman boosting nearby allies' damage by +15%!" },
         { id:"announcer_cam", shopOnly:true, crateOnly:"boosters_crate", limited:true, name:"Announcer Cameraman", cat:"Camera", rarity:"exclusive", cost:750, dmg:55, range:195, rate:0.50, air:false, splash:0, aoe:false, slow:0.25, stun:0.2, buffRate:0.20, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#1e293b", desc:"BOOSTERS CRATE: Megaphone Cameraman boosting nearby allies' cooldown speed by +20%!" },
         { id:"dj_tv", limited:true, name:"DJ TV Man", cat:"Exclusive", rarity:"exclusive", cost:1450, dmg:140, range:215, rate:0.45, air:true, splash:55, aoe:true, slow:0.45, stun:0.6, buffDmg:0.50, buffRate:0.50, buffRange:0.30, farm:0, color:"#c084fc", head:"#e879f9", suit:"#3b0764", desc:"LIMITED EXCLUSIVE BOOSTER: +50% DMG, +50% Speed (50% cooldown reduction) & +30% Range aura to nearby allies!" },
+        { id:"speaker_repair_drone", limited:true, shopOnly:true, name:"Speaker Repair Drone", cat:"Speaker", rarity:"exclusive", cost:1200, dmg:145, range:215, rate:0.42, air:true, splash:55, aoe:true, slow:0.35, stun:0, repairBlocks:3, farm:0, color:"#10b981", head:"#34d399", suit:"#0f172a", desc:"LIMITED SHOP EXCLUSIVE: Hovering Speaker Drone that wakes stunned allies, restores +3 Blocks every 4.5s & fires Sonic Repair Waves!" },
+        { id:"scientist_cam_1337", limited:true, shopOnly:true, name:"Scientist Cameraman 1337", cat:"Exclusive", rarity:"exclusive", cost:3200, dmg:20000, range:250, rate:0.20, air:true, splash:55, aoe:false, slow:0.35, stun:0, farm:3000, color:"#38bdf8", head:"#f8fafc", suit:"#f8fafc", desc:"LIMITED SHOP EXCLUSIVE (30k 💎): White-coat Scientist Cameraman wielding the 1337 Beam Cannon (100k starting DPS) + $3,000/wave Farm!" },
         { id:"admin_overlord", shopOnly:true, adminOnly:true, name:"ADMIN OVERLORD", cat:"Admin", rarity:"unobtainable", cost:5000, dmg:675000, range:450, rate:0.08, air:true, splash:220, aoe:true, slow:0.9, stun:3.0, buffDmg:0.75, buffRate:0.85, buffRange:0.35, farm:0, color:"#ff2a55", head:"#18181b", suit:"#090d16", titan:true, desc:"UNOBTAINABLE (Admin Panel Only): System Ban-Hammer (Boss %HP shred & instant-delete), Command Console Gauntlet, Shoulder Spike Pylons, Corrupted Core Beam & Admin Override Aura (+75% DMG, +85% Speed, +35% Range)." }
       ];
 
@@ -1230,13 +1234,13 @@
       ];
 
       const MODES = {
-        easy:       { id:"easy",       name:"Easy",       waves:25, startCash:750,  hp:100, hpMult:2.4,  spdMult:1.12, rewardCoins:100, rewardGems:15,  desc:"25 Waves • +15 💎" },
-        normal:     { id:"normal",     name:"Normal",     waves:35, startCash:700,  hp:100, hpMult:4.2,  spdMult:1.25, rewardCoins:160, rewardGems:25,  desc:"35 Waves • +25 💎" },
-        medium:     { id:"medium",     name:"Medium",     waves:45, startCash:650,  hp:100, hpMult:7.5,  spdMult:1.38, rewardCoins:220, rewardGems:40,  desc:"45 Waves • +40 💎" },
-        hard:       { id:"hard",       name:"Hard",       waves:55, startCash:600,  hp:100, hpMult:13.5, spdMult:1.52, rewardCoins:320, rewardGems:65,  desc:"55 Waves • +65 💎" },
-        impossible: { id:"impossible", name:"Impossible", waves:65, startCash:550,  hp:100, hpMult:24.0, spdMult:1.68, rewardCoins:550, rewardGems:100, desc:"65 Waves • +100 💎" },
-        abysmal:    { id:"abysmal",    name:"Abysmal",    waves:80, startCash:550,  hp:100, hpMult:42.0, spdMult:1.85, rewardCoins:850, rewardGems:160, desc:"80 Waves • Nightmare Surge • +160 💎" },
-        astro:      { id:"astro",      name:"Astro",      waves:95, startCash:600,  hp:100, hpMult:75.0, spdMult:2.08, rewardCoins:1400, rewardGems:260, desc:"95 Waves • Astro Invasion • +260 💎" },
+        easy:       { id:"easy",       name:"Easy",       waves:25, startCash:750,  hp:100, hpMult:2.4,  spdMult:1.12, rewardCoins:250, rewardGems:45,  desc:"25 Waves • +45 💎" },
+        normal:     { id:"normal",     name:"Normal",     waves:35, startCash:700,  hp:100, hpMult:4.2,  spdMult:1.25, rewardCoins:400, rewardGems:75,  desc:"35 Waves • +75 💎" },
+        medium:     { id:"medium",     name:"Medium",     waves:45, startCash:650,  hp:100, hpMult:7.5,  spdMult:1.38, rewardCoins:600, rewardGems:120, desc:"45 Waves • +120 💎" },
+        hard:       { id:"hard",       name:"Hard",       waves:55, startCash:600,  hp:100, hpMult:13.5, spdMult:1.52, rewardCoins:900, rewardGems:185, desc:"55 Waves • +185 💎" },
+        impossible: { id:"impossible", name:"Impossible", waves:65, startCash:550,  hp:100, hpMult:24.0, spdMult:1.68, rewardCoins:1400, rewardGems:280, desc:"65 Waves • +280 💎" },
+        abysmal:    { id:"abysmal",    name:"Abysmal",    waves:80, startCash:550,  hp:100, hpMult:42.0, spdMult:1.85, rewardCoins:2200, rewardGems:450, desc:"80 Waves • Nightmare Surge • +450 💎" },
+        astro:      { id:"astro",      name:"Astro",      waves:95, startCash:600,  hp:100, hpMult:75.0, spdMult:2.08, rewardCoins:3500, rewardGems:700, desc:"95 Waves • Astro Invasion • +700 💎" },
         endless:    { id:"endless",    name:"Endless",    waves:9999, startCash:650, hp:100, hpMult:14.0, spdMult:1.28, rewardCoins:0, rewardGems:0, desc:"Brutal Tanks & Hyper Raiders • Wave-scaled 🪙 & 💎" }
       };
 
@@ -1536,6 +1540,7 @@
           : 0;
         const statParts = [`Cost: <strong>$${u.cost.toLocaleString()}</strong>`];
         if (u.farm > 0) statParts.push(`Income: <strong style="color:#facc15;">+$${farmVal.toLocaleString()}/wave</strong>`);
+        statParts.push(`🛡️ Blocks: <strong style="color:#38bdf8;">${getUnitMaxBlocks(u)}</strong>`);
         if (u.dmg > 0 && u.rate > 0) {
           statParts.push(`DMG: <strong>${dmgVal.toLocaleString()}</strong>`);
           statParts.push(`DPS: <strong style="color:#4ade80;">${dpsVal.toLocaleString()}</strong>`);
@@ -1649,14 +1654,13 @@
       }
 
       const UNIT_SHOP_OFFERS = [
+        { unitId: "scientist_cam_1337", curr: "gems", price: 30000, tag: "LIMITED EXCLUSIVE" },
         { unitId: "golden_titan_speaker", curr: "gems", price: 15000, tag: "LIMITED ULTIMATE" },
-        { unitId: "green_laser_cam", curr: "gems", price: 2000, tag: "SHOP EXCLUSIVE" },
+        { unitId: "speaker_repair_drone", curr: "gems", price: 10000, tag: "LIMITED EXCLUSIVE" },
         { unitId: "octopus_vip", curr: "gems", price: 5500, tag: "VIP EXCLUSIVE" },
         { unitId: "titan_santa_tv", curr: "gems", price: 3800, tag: "LIMITED SHOP" },
-        { unitId: "santa_tv", curr: "gems", price: 850, tag: "LIMITED SHOP" },
-        { unitId: "chief_clock", curr: "coins", price: 4500, tag: "LEGENDARY" },
-        { unitId: "tv_signal_farm", curr: "coins", price: 2200, tag: "EPIC FARM" },
-        { unitId: "carrot_bunny", curr: "coins", price: 1200, tag: "RARE FARM" }
+        { unitId: "green_laser_cam", curr: "gems", price: 2000, tag: "SHOP EXCLUSIVE" },
+        { unitId: "santa_tv", curr: "gems", price: 850, tag: "LIMITED SHOP" }
       ];
 
       function renderUnitShop() {
@@ -2248,6 +2252,16 @@
       function startNewBattle(modeId, resumeData = null) {
         const m = MODES[modeId] || MODES.normal;
         if (resumeData) {
+          (resumeData.towers || []).forEach(tw => {
+            const tu = UNITS.find(x => x.id === tw.unitId);
+            if (tu && (!tw.maxBlocks || tw.blocks === undefined)) {
+              tw.maxBlocks = getUnitMaxBlocks(tu);
+              tw.blocks = tw.maxBlocks;
+            }
+            if (tw.stunTimer === undefined) tw.stunTimer = 0;
+            if (tw.blockFlash === undefined) tw.blockFlash = 0;
+            if (tw.blockShowTimer === undefined) tw.blockShowTimer = 0;
+          });
           battle = resumeData;
           if (!Array.isArray(battle.loadout)) {
             battle.loadout = Array.isArray(save.loadout) ? [...save.loadout] : [];
@@ -2419,6 +2433,37 @@
             <circle cx="16" cy="11.5" r="2" fill="#334155"/><circle cx="16" cy="15.5" r="2" fill="#334155"/>
             <ellipse cx="16" cy="5.5" rx="6" ry="3.8" fill="#e879f9" stroke="#581c87" stroke-width="1"/>
             <circle cx="14" cy="5.5" r="1" fill="#fff"/><circle cx="18" cy="5.5" r="1" fill="#fff"/>
+          </svg>`;
+        }
+        if (u.id === "scientist_cam_1337") {
+          list[0].name = "1337 Beam Cannon";
+          list[0].kind = "beam";
+          list[0].aoe = false;
+          list[0].color = "#38bdf8";
+        }
+        if (u.id === "scientist_cam_1337") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="8" y="13" width="16" height="15" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <rect x="10" y="3" width="12" height="9" rx="1.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+            <circle cx="16" cy="7.5" r="2.2" fill="#0f172a" stroke="#38bdf8" stroke-width="0.9"/>
+            <rect x="6" y="17" width="14" height="5" rx="1.5" fill="#1e293b" stroke="#38bdf8" stroke-width="0.9"/>
+            <rect x="19" y="18" width="8" height="3" rx="1" fill="#ca8a04"/>
+            <rect x="26" y="16.5" width="4" height="6" rx="1" fill="#4ade80" stroke="#1e293b" stroke-width="0.8"/>
+          </svg>`;
+        }
+        if (u.id === "speaker_repair_drone") {
+          list[0].name = "Sonic Repair Wave";
+          list[0].kind = "wave";
+          list[0].aoe = true;
+          list[0].color = "#34d399";
+        }
+        if (u.id === "speaker_repair_drone") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="4" y="10" width="7" height="10" rx="2" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
+            <rect x="21" y="10" width="7" height="10" rx="2" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
+            <rect x="10" y="9" width="12" height="11" rx="3" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
+            <circle cx="16" cy="14.5" r="3" fill="#34d399"/>
+            <path d="M12 22 L16 28 L20 22" fill="rgba(52,211,153,0.45)"/>
           </svg>`;
         }
         if (u.id === "future_large_clock") {
@@ -2610,10 +2655,10 @@
           const stats = {
             skibidi:        { hp: 65 * scale,  spd: 46 * m.spdMult * waveSpd, reward: 12, dmg: 5,  air: false, color: "#e2e8f0", r: 10 },
             glasses_toilet: { hp: 130 * scale, spd: 56 * m.spdMult * waveSpd, reward: 20, dmg: 10, air: false, color: "#94a3b8", r: 12 },
-            armored_toilet: { hp: 380 * scale, spd: 36 * m.spdMult * waveSpd, reward: 32, dmg: 18, air: false, color: "#64748b", r: 14 },
-            mutant_toilet:  { hp: 850 * scale, spd: 30 * m.spdMult * waveSpd, reward: 55, dmg: 25, air: false, color: "#a855f7", r: 16 },
-            jet_toilet:     { hp: 125 * scale, spd: 64 * m.spdMult * waveSpd, reward: 28, dmg: 14, air: false, color: "#38bdf8", r: 13 },
-            astro_toilet:   { hp: 175 * scale, spd: 72 * m.spdMult * waveSpd, reward: 38, dmg: 16, air: false, color: "#f43f5e", r: 13 }
+            armored_toilet: { hp: 380 * scale, stunPower: 1, stunRange: 105, stunCd: 7.5, stunDur: 3.0, stunAnim: "swing", spd: 36 * m.spdMult * waveSpd, reward: 32, dmg: 18, air: false, color: "#64748b", r: 14 },
+            mutant_toilet:  { hp: 850 * scale, spd: 30 * m.spdMult * waveSpd, reward: 55, dmg: 25, air: false, color: "#a855f7", r: 16, stunPower: 2, stunRange: 115, stunCd: 6.5, stunDur: 3.5, stunAnim: "swing" },
+            jet_toilet:     { hp: 125 * scale, spd: 64 * m.spdMult * waveSpd, reward: 28, dmg: 14, air: false, color: "#38bdf8", r: 13, stunPower: 1, stunRange: 130, stunCd: 6.0, stunDur: 3.0, stunAnim: "shock" },
+            astro_toilet:   { hp: 175 * scale, spd: 72 * m.spdMult * waveSpd, reward: 38, dmg: 16, air: false, color: "#f43f5e", r: 13, stunPower: 3, stunRange: 165, stunCd: 5.5, stunDur: 4.5, stunAnim: "beam" }
           }[type];
           q.push({ type, ...stats, maxHp: stats.hp, spawnWave: waveNum });
         }
@@ -2621,7 +2666,7 @@
           const gTier = waveNum >= 25 ? 5 : waveNum >= 20 ? 4 : waveNum >= 15 ? 3 : waveNum >= 10 ? 2 : 1;
           const gType = "gman_" + gTier;
           const bossHp = (battle.modeId === "endless" || battle.modeId === "astro" ? 4200 : 2400) * scale;
-          q.push({ type: gType, hp: bossHp, maxHp: bossHp, spd: (25 + gTier) * m.spdMult * waveSpd, reward: 190 + gTier * 40, dmg: 40 + gTier * 8, air: false, color: "#fbbf24", r: 21 + gTier, spawnWave: waveNum });
+          q.push({ type: gType, hp: bossHp, maxHp: bossHp, spd: (25 + gTier) * m.spdMult * waveSpd, reward: 190 + gTier * 40, dmg: 40 + gTier * 8, air: false, color: "#fbbf24", r: 21 + gTier, stunPower: Math.min(5, 2 + Math.floor(gTier / 2)), stunRange: 175, stunCd: 5.0, stunDur: 5.0, stunAnim: "beam", spawnWave: waveNum });
         }
         return q;
       }
@@ -2642,10 +2687,10 @@
 
       function calcEndlessTotalsUpTo(maxWave) {
         const n = Math.max(0, Math.floor(maxWave));
-        const coins = 20 * n + 3 * n * (n + 1);
-        const capW = Math.min(n, 35);
-        let gems = n > 35 ? (n - 35) * 100 : 0;
-        for (let w = 1; w <= capW; w++) gems += 10 + Math.floor(w / 2) * 5;
+        const coins = Math.floor(15 * n + 2.5 * n * (n + 1));
+        const capW = Math.min(n, 33);
+        let gems = n > 33 ? (n - 33) * 75 : 0;
+        for (let w = 1; w <= capW; w++) gems += Math.min(75, 8 + Math.floor(w / 2) * 4);
         const xp = 25 * n + Math.floor(5 * n * (n + 1) / 2);
         return { coins, gems, xp };
       }
@@ -2746,6 +2791,18 @@
           };
         }
         writeSave();
+      }
+
+      function getUnitMaxBlocks(u) {
+        if (!u) return 4;
+        const baseByRarity = {
+          common: 3, uncommon: 5, rare: 7, epic: 10,
+          legendary: 13, mythic: 16, godly: 20,
+          exclusive: 17, ultimate: 25, unobtainable: 40
+        };
+        const base = baseByRarity[u.rarity] || 4;
+        const costBonus = Math.min(4, Math.floor((u.cost || 0) / 900));
+        return base + costBonus;
       }
 
       function getUnitMaxLevel(u) {
@@ -3392,7 +3449,9 @@
         const u = UNITS.find(x => x.id === t.unitId);
         if (!u) return;
         const maxLv = getUnitMaxLevel(u);
-        inspName.textContent = `${t.isShiny ? "✨ " : ""}${u.name} (Lv ${t.level}/${maxLv})`;
+        const maxB = t.maxBlocks || getUnitMaxBlocks(u);
+        const curB = t.blocks !== undefined ? t.blocks : maxB;
+        inspName.textContent = `${t.isShiny ? "✨ " : ""}${u.name} (Lv ${t.level}/${maxLv}) • 🛡️ ${curB}/${maxB}${t.stunTimer > 0 ? " 💤" : ""}`;
         const upgCost = Math.floor(u.cost * 0.75 * t.level);
         const sellVal = Math.floor(t.spent * 0.75);
         const feats = getUnitFeatures(u).join(", ");
@@ -3567,8 +3626,46 @@
           const e = battle.enemies[i];
           if (e.stunImmunity > 0) e.stunImmunity -= simDt;
           if (e.stunTimer > 0) { e.stunTimer -= simDt; continue; }
+          if (e.stunCastPause > 0) e.stunCastPause = Math.max(0, e.stunCastPause - simDt);
+          if (e.stunAttackCd > 0) e.stunAttackCd = Math.max(0, e.stunAttackCd - simDt);
           if (e.slowTimer > 0) e.slowTimer -= simDt; else e.slowFactor = 0;
-          const spd = e.spd * (e.slowTimer > 0 ? Math.max(0.1, 1 - (e.slowFactor || 0.5)) : 1);
+          if (e.stunPower > 0 && (e.stunAttackCd || 0) <= 0 && battle.towers.length > 0) {
+            const sr2 = (e.stunRange || 120) ** 2;
+            let stunTarget = null, bestTd2 = sr2;
+            for (let ti = 0; ti < battle.towers.length; ti++) {
+              const tw = battle.towers[ti];
+              if ((tw.stunTimer || 0) > 0) continue;
+              const td2 = (tw.x - e.x) ** 2 + (tw.y - e.y) ** 2;
+              if (td2 <= bestTd2) { bestTd2 = td2; stunTarget = tw; }
+            }
+            if (stunTarget) {
+              e.stunAttackCd = e.stunCd || 6.0;
+              e.stunCastPause = 0.6;
+              if (battle.beams.length < 28) {
+                if (e.stunAnim === "beam") {
+                  battle.beams.push({ x1: e.x, y1: e.y, x2: stunTarget.x, y2: stunTarget.y, color: "#ef4444", life: 0.28, maxLife: 0.28, isWave: true });
+                } else if (e.stunAnim === "shock") {
+                  battle.beams.push({ x1: e.x, y1: e.y, x2: stunTarget.x, y2: stunTarget.y, color: "#38bdf8", life: 0.24, maxLife: 0.24, isLightning: true });
+                } else {
+                  battle.beams.push({ isSlash: true, x1: e.x, y1: e.y, x2: stunTarget.x, y2: stunTarget.y, color: "#f97316", life: 0.26, maxLife: 0.26 });
+                }
+              }
+              const tu = UNITS.find(x => x.id === stunTarget.unitId);
+              if (stunTarget.maxBlocks === undefined) { stunTarget.maxBlocks = getUnitMaxBlocks(tu); stunTarget.blocks = stunTarget.maxBlocks; }
+              if (stunTarget.blocks >= e.stunPower) {
+                stunTarget.blocks -= e.stunPower;
+                stunTarget.blockFlash = 0.75;
+                stunTarget.blockShowTimer = 2.8;
+                battle.floatTexts.push({ x: stunTarget.x, y: stunTarget.y - 24, text: `🛡️ BLOCKED (${stunTarget.blocks}/${stunTarget.maxBlocks})`, life: 0.95, color: "#38bdf8" });
+              } else {
+                stunTarget.blocks = 0;
+                stunTarget.stunTimer = e.stunDur || 4.0;
+                stunTarget.blockShowTimer = 2.8;
+                battle.floatTexts.push({ x: stunTarget.x, y: stunTarget.y - 24, text: "💤 STUNNED!", life: 1.0, color: "#f87171" });
+              }
+            }
+          }
+          const spd = e.spd * (e.slowTimer > 0 ? Math.max(0.1, 1 - (e.slowFactor || 0.5)) : 1) * (e.stunCastPause > 0 ? 0.12 : 1);
 
           if (e.air) {
             e.x += spd * simDt;
@@ -3629,6 +3726,36 @@
           const u = UNIT_BY_ID[t.unitId];
           if (!u) continue;
           if (t.attackAnim > 0) t.attackAnim = Math.max(0, t.attackAnim - dt);
+          if (t.maxBlocks === undefined) { t.maxBlocks = getUnitMaxBlocks(u); t.blocks = t.maxBlocks; }
+          if (t.blockFlash > 0) t.blockFlash = Math.max(0, t.blockFlash - simDt);
+          if (t.blockShowTimer > 0) t.blockShowTimer = Math.max(0, t.blockShowTimer - simDt);
+          if (t.stunTimer > 0) {
+            t.stunTimer = Math.max(0, t.stunTimer - simDt);
+            continue;
+          }
+          if (u.repairBlocks > 0) {
+            t.repairTimer = (t.repairTimer || 0) - simDt;
+            if (t.repairTimer <= 0) {
+              t.repairTimer = 4.5;
+              const healAmt = u.repairBlocks + Math.floor((t.level - 1) / 2);
+              const r2 = t.range * t.range;
+              for (const ally of battle.towers) {
+                if ((ally.x - t.x) ** 2 + (ally.y - t.y) ** 2 <= r2) {
+                  const au = UNITS.find(x => x.id === ally.unitId);
+                  if (ally.maxBlocks === undefined) { ally.maxBlocks = getUnitMaxBlocks(au); ally.blocks = ally.maxBlocks; }
+                  const needed = (ally.stunTimer > 0) || (ally.blocks < ally.maxBlocks);
+                  if (needed) {
+                    ally.stunTimer = 0;
+                    ally.blocks = Math.min(ally.maxBlocks, ally.blocks + healAmt);
+                    ally.blockShowTimer = 2.4;
+                    ally.blockFlash = 0.45;
+                    if (battle.beams.length < 28) battle.beams.push({ x1: t.x, y1: t.y, x2: ally.x, y2: ally.y, color: "#34d399", life: 0.25, maxLife: 0.25 });
+                    battle.floatTexts.push({ x: ally.x, y: ally.y - 22, text: `🔧 +${healAmt} 🛡️`, life: 0.85, color: "#34d399" });
+                  }
+                }
+              }
+            }
+          }
 
           // Octopus VIP spawns Squid Game Triangle Guards along the track
           if (u.id === "quantum_cam") {
@@ -3930,6 +4057,60 @@
         }
 
         // Quantum Cameraman Black Holes: send enemies back; already-returned enemies kamikaze into the Black Hole
+        const nowMs = performance.now();
+        for (let i = 0; i < battle.towers.length; i++) {
+          const t = battle.towers[i];
+          const tu = UNITS.find(x => x.id === t.unitId);
+          if (!tu) continue;
+          const isHov = hoverPos && ((t.x - hoverPos.x) ** 2 + (t.y - hoverPos.y) ** 2 <= 24 * 24);
+          const showBlocks = isHov || t === selectedTower || (t.blockShowTimer || 0) > 0;
+          const isStunned = (t.stunTimer || 0) > 0;
+          if (!showBlocks && !isStunned && (t.blockFlash || 0) <= 0) continue;
+          const wp = toWorld(t.x, t.y);
+          const sp = projectToScreen(wp.x, tu.titan ? 42 : 30, wp.z);
+          if (!sp.visible || sp.x < -40 || sp.x > battleW + 40 || sp.y < -40 || sp.y > battleH + 40) continue;
+          if ((t.blockFlash || 0) > 0) {
+            const prog = 1 - t.blockFlash / 0.75;
+            bCtx.save();
+            bCtx.globalAlpha = Math.max(0, t.blockFlash / 0.75);
+            bCtx.strokeStyle = "#38bdf8";
+            bCtx.lineWidth = 3;
+            bCtx.beginPath(); bCtx.arc(sp.x, sp.y + 16, 16 + prog * 18, 0, Math.PI * 2); bCtx.stroke();
+            bCtx.restore();
+          }
+          if (isStunned) {
+            const bob = Math.sin(nowMs * 0.007 + i) * 3;
+            bCtx.save();
+            bCtx.fillStyle = "rgba(15,23,42,0.88)";
+            bCtx.strokeStyle = "#f87171";
+            bCtx.lineWidth = 1.4;
+            bCtx.beginPath(); bCtx.roundRect(sp.x - 19, sp.y - 26 + bob, 38, 17, 6); bCtx.fill(); bCtx.stroke();
+            bCtx.fillStyle = "#fde047";
+            bCtx.font = "bold 11px sans-serif";
+            bCtx.textAlign = "center";
+            bCtx.fillText("💤 Zzz", sp.x, sp.y - 14 + bob);
+            bCtx.restore();
+          }
+          if (showBlocks) {
+            const maxB = t.maxBlocks || getUnitMaxBlocks(tu);
+            const curB = t.blocks !== undefined ? t.blocks : maxB;
+            const ratio = Math.max(0, Math.min(1, curB / maxB));
+            const barCol = ratio > 0.5 ? "#38bdf8" : ratio > 0.2 ? "#facc15" : "#ef4444";
+            const yOff = isStunned ? -44 : -22;
+            bCtx.save();
+            bCtx.fillStyle = "rgba(10,16,30,0.9)";
+            bCtx.strokeStyle = barCol;
+            bCtx.lineWidth = 1.2;
+            bCtx.beginPath(); bCtx.roundRect(sp.x - 24, sp.y + yOff, 48, 16, 5); bCtx.fill(); bCtx.stroke();
+            bCtx.fillStyle = barCol;
+            bCtx.fillRect(sp.x - 20, sp.y + yOff + 11.5, 40 * ratio, 2.5);
+            bCtx.fillStyle = "#f8fafc";
+            bCtx.font = "bold 10px sans-serif";
+            bCtx.textAlign = "center";
+            bCtx.fillText(`🛡️ ${curB}/${maxB}`, sp.x, sp.y + yOff + 9.5);
+            bCtx.restore();
+          }
+        }
         if (battle.blackHoles && battle.blackHoles.length > 0) {
           for (let bi = battle.blackHoles.length - 1; bi >= 0; bi--) {
             const bh = battle.blackHoles[bi];
@@ -4895,6 +5076,50 @@
             const blade = new THREE.Mesh(new THREE.BoxGeometry(1.5, 14, 3.2), bladeMat);
             blade.position.set(side * 13.8, 5.5, 6); blade.rotation.x = 0.45;
             body.add(shOrb, arm, wOrb, blade);
+          }
+        } else if (u.id === "scientist_cam_1337") {
+          // Scientist Cameraman 1337 (image_76a66a.png): White lab coat & trousers, white camera head, large two-handed sci-fi beam cannon w/ cyan/green accents & brass ribbed barrel
+          const coatMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+          const camMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.35, roughness: 0.35 });
+          const gunDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.25 });
+          const brassMat = new THREE.MeshStandardMaterial({ color: 0xca8a04, metalness: 0.7, roughness: 0.3 });
+          const cyanGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          const greenGlow = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 8.5, 4.5), coatMat); l1.position.set(-2.6, 4.25, 0); l1.castShadow = true;
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 8.5, 4.5), coatMat); l2.position.set(2.6, 4.25, 0); l2.castShadow = true;
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(10.5, 10, 6.5), coatMat); torso.position.set(0, 13.5, 0); torso.castShadow = true;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(6.2, 5.5, 6.5), camMat); head.position.set(0, 21.5, 0.4); head.castShadow = true;
+          const lens = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 1.0, 12), gunDark);
+          lens.rotation.x = Math.PI / 2; lens.position.set(0, 21.5, 3.8);
+          const aL = new THREE.Mesh(new THREE.BoxGeometry(3.2, 7.5, 3.5), coatMat); aL.position.set(-6.5, 13.5, 1.8); aL.rotation.x = -0.6;
+          const aR = new THREE.Mesh(new THREE.BoxGeometry(3.2, 7.5, 3.5), coatMat); aR.position.set(6.5, 13.5, 1.8); aR.rotation.x = -0.6;
+          // 1337 Beam Cannon held across front
+          const receiver = new THREE.Mesh(new THREE.BoxGeometry(5.5, 5.5, 9), gunDark); receiver.position.set(0, 12.5, 5.5);
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.9, 7.5), cyanGlow); rail.position.set(0, 13.2, 5.5);
+          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 7, 12), brassMat);
+          barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 12.2, 12.2);
+          const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.4, 3.2, 12), gunDark);
+          muzzle.rotation.x = Math.PI / 2; muzzle.position.set(0, 12.2, 16.5);
+          const muzzleGlow = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.45, 6, 14), greenGlow); muzzleGlow.position.set(0, 12.2, 18.0);
+          body.add(l1, l2, torso, head, lens, aL, aR, receiver, rail, barrel, muzzle, muzzleGlow);
+        } else if (u.id === "speaker_repair_drone") {
+          const hullMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.3 });
+          const trimMat = new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.5, roughness: 0.3 });
+          const mintGlow = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+          const core = new THREE.Mesh(new THREE.BoxGeometry(10, 7, 10), hullMat); core.position.set(0, 22, 0); core.castShadow = true;
+          const eye = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 1.2, 14), mintGlow);
+          eye.rotation.x = Math.PI / 2; eye.position.set(0, 22, 5.1);
+          const emitter = new THREE.Mesh(new THREE.ConeGeometry(3.2, 6, 12), mintGlow);
+          emitter.position.set(0, 15.5, 0);
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(6.5, 0.55, 6, 18), mintGlow);
+          ring.rotation.x = Math.PI / 2; ring.position.set(0, 22, 0);
+          body.add(core, eye, emitter, ring);
+          for (const side of [-1, 1]) {
+            const pod = new THREE.Mesh(new THREE.BoxGeometry(4.5, 8.5, 6.5), trimMat);
+            pod.position.set(side * 8.2, 22.5, 0);
+            const cone = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 1.0, 12), hullMat);
+            cone.rotation.x = Math.PI / 2; cone.position.set(side * 8.2, 22.5, 3.3);
+            body.add(pod, cone);
           }
         } else if (u.id === "future_large_clock" || u.id === "golden_future_large_clock" || u.id === "rainbow_future_large_clock") {
           const isGoldF = u.id === "golden_future_large_clock";
@@ -6879,6 +7104,39 @@
             });
           }
           drawUnitSprite(t, u);
+          const isHov = hoverPos && ((t.x - hoverPos.x) ** 2 + (t.y - hoverPos.y) ** 2 <= 24 * 24);
+          const showBlocks = isHov || t === selectedTower || (t.blockShowTimer || 0) > 0;
+          const isStunned = (t.stunTimer || 0) > 0;
+          if ((t.blockFlash || 0) > 0) {
+            const prog = 1 - t.blockFlash / 0.75;
+            bCtx.save(); bCtx.globalAlpha = Math.max(0, t.blockFlash / 0.75);
+            bCtx.strokeStyle = "#38bdf8"; bCtx.lineWidth = 3;
+            bCtx.beginPath(); bCtx.arc(t.x, t.y, 16 + prog * 16, 0, Math.PI * 2); bCtx.stroke();
+            bCtx.restore();
+          }
+          if (isStunned) {
+            const bob = Math.sin(performance.now() * 0.007) * 3;
+            bCtx.save();
+            bCtx.fillStyle = "rgba(15,23,42,0.9)"; bCtx.strokeStyle = "#f87171"; bCtx.lineWidth = 1.4;
+            bCtx.beginPath(); bCtx.roundRect(t.x - 19, t.y - 36 + bob, 38, 17, 6); bCtx.fill(); bCtx.stroke();
+            bCtx.fillStyle = "#fde047"; bCtx.font = "bold 11px sans-serif"; bCtx.textAlign = "center";
+            bCtx.fillText("💤 Zzz", t.x, t.y - 24 + bob);
+            bCtx.restore();
+          }
+          if (showBlocks) {
+            const maxB = t.maxBlocks || getUnitMaxBlocks(u);
+            const curB = t.blocks !== undefined ? t.blocks : maxB;
+            const ratio = Math.max(0, Math.min(1, curB / maxB));
+            const barCol = ratio > 0.5 ? "#38bdf8" : ratio > 0.2 ? "#facc15" : "#ef4444";
+            const yOff = isStunned ? -54 : -34;
+            bCtx.save();
+            bCtx.fillStyle = "rgba(10,16,30,0.92)"; bCtx.strokeStyle = barCol; bCtx.lineWidth = 1.2;
+            bCtx.beginPath(); bCtx.roundRect(t.x - 24, t.y + yOff, 48, 16, 5); bCtx.fill(); bCtx.stroke();
+            bCtx.fillStyle = barCol; bCtx.fillRect(t.x - 20, t.y + yOff + 11.5, 40 * ratio, 2.5);
+            bCtx.fillStyle = "#f8fafc"; bCtx.font = "bold 10px sans-serif"; bCtx.textAlign = "center";
+            bCtx.fillText(`🛡️ ${curB}/${maxB}`, t.x, t.y + yOff + 9.5);
+            bCtx.restore();
+          }
         }
 
         for (const e of battle.enemies) drawToiletEnemy(e);
@@ -7142,6 +7400,12 @@
         save.questProgress.placed++;
         battle.towers.push({
           unitId: u.id, isShiny: pEntry.isShiny, x, y, level: 1, spent: u.cost,
+          maxBlocks: getUnitMaxBlocks(u),
+          blocks: getUnitMaxBlocks(u),
+          stunTimer: 0,
+          blockFlash: 0,
+          blockShowTimer: 0,
+          repairTimer: 0,
           dmg: pEntry.isShiny ? Math.round(u.dmg * 1.35) : u.dmg,
           range: u.range, rate: u.rate,
           cd: 0, angle: 0, targetMode: "First", kills: 0
