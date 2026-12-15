@@ -1128,7 +1128,7 @@
         { id:"sigma_drill", name:"Sigma Drillman", cat:"Drill", rarity:"mythic", cost:1750, dmg:1350, range:205, rate:0.36, air:true, splash:65, aoe:true, slow:0.45, stun:6.0, farm:0, color:"#4ade80", head:"#1e293b", suit:"#090d16", desc:"MYTHIC: Fancy tuxedo Drillman! Distracts/stuns toilets for 6s, flexes $ aura & deals ~45k max DPS." },
         { id:"upg_titan_tv", name:"Upgraded Titan TV Man", cat:"Titan", rarity:"mythic", cost:1580, dmg:290, range:230, rate:0.48, air:true, splash:75, aoe:true, slow:0.55, stun:1.0, farm:0, color:"#a855f7", head:"#f3e8ff", suit:"#111827", titan:true, desc:"Triple-screen overload & core blade devastation." },
         { id:"astro_core", limited:true, name:"Hyper Upgraded Titan Speakerman", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:540, range:270, rate:0.35, air:false, splash:95, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#ff3b1d", head:"#18181b", suit:"#b91c1c", titan:true, desc:"EXCLUSIVE: Hypercharged crimson plasma blasters & sonic shockwaves." },
-        { id:"green_laser_cam", name:"Green Laser Cameraman", cat:"Exclusive", rarity:"exclusive", cost:500, dmg:165, range:215, rate:0.28, air:true, splash:50, aoe:true, slow:0.45, stun:0.35, farm:0, color:"#22c55e", head:"#1e293b", suit:"#0f172a", desc:"EXCLUSIVE: Costs $500! Shoulder-mounted emerald plasma laser melts armor & slows." },
+        { id:"green_laser_cam", name:"Green Laser Cameraman", cat:"Exclusive", rarity:"exclusive", cost:500, dmg:320, range:230, rate:0.20, air:true, splash:65, aoe:true, slow:0.85, stun:0.35, farm:0, color:"#22c55e", head:"#1e293b", suit:"#0f172a", desc:"EXCLUSIVE: Costs $500! High-DPS emerald plasma laser melts early & mid waves and slows by 85%." },
         { id:"octopus_vip", limited:true, name:"Octopus VIP", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:0, range:140, rate:3.2, air:false, splash:0, aoe:false, slow:0, stun:0, farm:2500, guardInterval:3.2, color:"#f59e0b", head:"#18181b", suit:"#b45309", desc:"EXCLUSIVE: +$2,500/wave & spawns 250k HP Triangle Guards (20k DPS) every 3.2s to kamikaze toilets." },
         { id:"astro_upg_titan_cam", limited:true, name:"Astro Upgraded Titan Cameraman", cat:"Exclusive", rarity:"exclusive", cost:2150, dmg:380, range:255, rate:0.34, air:true, splash:72, aoe:false, slow:0.55, stun:0.85, farm:0, color:"#38bdf8", head:"#0f172a", suit:"#0c4a6e", titan:true, desc:"EXCLUSIVE: Astro detainer arm shoots energy balls & beams, plus cyan core flame & jetpack." },
         { id:"ult_titan_drill", name:"Upgraded Titan Drill Man", cat:"Titan", rarity:"ultimate", cost:2700, dmg:780, range:165, rate:0.34, air:true, splash:85, aoe:true, slow:0.5, stun:1.2, farm:0, color:"#ef4444", head:"#334155", suit:"#991b1b", titan:true, desc:"ULTIMATE: Crimson armor, twin melee Titan Drills, Magma Core Tremor & Drill Barrage." },
@@ -1208,13 +1208,13 @@
       ];
 
       const MODES = {
-        easy:       { id:"easy",       name:"Easy",       waves:25, startCash:750,  hp:150, hpMult:2.4,  spdMult:1.12, rewardCoins:100, rewardGems:15,  desc:"25 Waves • +15 💎" },
-        normal:     { id:"normal",     name:"Normal",     waves:35, startCash:700,  hp:120, hpMult:4.2,  spdMult:1.25, rewardCoins:160, rewardGems:25,  desc:"35 Waves • +25 💎" },
+        easy:       { id:"easy",       name:"Easy",       waves:25, startCash:750,  hp:100, hpMult:2.4,  spdMult:1.12, rewardCoins:100, rewardGems:15,  desc:"25 Waves • +15 💎" },
+        normal:     { id:"normal",     name:"Normal",     waves:35, startCash:700,  hp:100, hpMult:4.2,  spdMult:1.25, rewardCoins:160, rewardGems:25,  desc:"35 Waves • +25 💎" },
         medium:     { id:"medium",     name:"Medium",     waves:45, startCash:650,  hp:100, hpMult:7.5,  spdMult:1.38, rewardCoins:220, rewardGems:40,  desc:"45 Waves • +40 💎" },
-        hard:       { id:"hard",       name:"Hard",       waves:55, startCash:600,  hp:80,  hpMult:13.5, spdMult:1.52, rewardCoins:320, rewardGems:65,  desc:"55 Waves • +65 💎" },
-        impossible: { id:"impossible", name:"Impossible", waves:65, startCash:550,  hp:40,  hpMult:24.0, spdMult:1.68, rewardCoins:550, rewardGems:100, desc:"65 Waves • +100 💎" },
-        abysmal:    { id:"abysmal",    name:"Abysmal",    waves:80, startCash:550,  hp:30,  hpMult:42.0, spdMult:1.85, rewardCoins:850, rewardGems:160, desc:"80 Waves • Nightmare Surge • +160 💎" },
-        astro:      { id:"astro",      name:"Astro",      waves:95, startCash:600,  hp:25,  hpMult:75.0, spdMult:2.08, rewardCoins:1400, rewardGems:260, desc:"95 Waves • Astro Invasion • +260 💎" },
+        hard:       { id:"hard",       name:"Hard",       waves:55, startCash:600,  hp:100, hpMult:13.5, spdMult:1.52, rewardCoins:320, rewardGems:65,  desc:"55 Waves • +65 💎" },
+        impossible: { id:"impossible", name:"Impossible", waves:65, startCash:550,  hp:100, hpMult:24.0, spdMult:1.68, rewardCoins:550, rewardGems:100, desc:"65 Waves • +100 💎" },
+        abysmal:    { id:"abysmal",    name:"Abysmal",    waves:80, startCash:550,  hp:100, hpMult:42.0, spdMult:1.85, rewardCoins:850, rewardGems:160, desc:"80 Waves • Nightmare Surge • +160 💎" },
+        astro:      { id:"astro",      name:"Astro",      waves:95, startCash:600,  hp:100, hpMult:75.0, spdMult:2.08, rewardCoins:1400, rewardGems:260, desc:"95 Waves • Astro Invasion • +260 💎" },
         endless:    { id:"endless",    name:"Endless",    waves:9999, startCash:650, hp:100, hpMult:14.0, spdMult:1.28, rewardCoins:0, rewardGems:0, desc:"Brutal Tanks & Hyper Raiders • Wave-scaled 🪙 & 💎" }
       };
 
@@ -2503,6 +2503,39 @@
 
       function payoutWaveIncome() {
         let waveCash = 65 + battle.wave * 14;
+        // Forcefields (2D)
+        for (const ff of getActiveForcefields()) {
+          if (ff.poly.length < 3) continue;
+          bCtx.save();
+          bCtx.beginPath();
+          ff.poly.forEach((pt, idx) => idx === 0 ? bCtx.moveTo(pt.x, pt.y) : bCtx.lineTo(pt.x, pt.y));
+          bCtx.closePath();
+          bCtx.fillStyle = ff.color;
+          bCtx.globalAlpha = 0.22;
+          bCtx.fill();
+          bCtx.globalAlpha = 0.9;
+          bCtx.strokeStyle = ff.color;
+          bCtx.lineWidth = 3;
+          bCtx.stroke();
+          bCtx.restore();
+        }
+
+        // Black Holes (2D)
+        for (const bh of (battle.blackHoles || [])) {
+          bCtx.save();
+          bCtx.fillStyle = "#020617";
+          bCtx.strokeStyle = "#6366f1";
+          bCtx.lineWidth = 3;
+          bCtx.beginPath(); bCtx.arc(bh.x, bh.y, bh.r, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+          bCtx.strokeStyle = "#38bdf8"; bCtx.lineWidth = 1.5;
+          bCtx.beginPath(); bCtx.arc(bh.x, bh.y, bh.r * 0.65, 0, Math.PI * 2); bCtx.stroke();
+          bCtx.fillStyle = "rgba(0,0,0,0.8)";
+          bCtx.fillRect(bh.x - 18, bh.y - bh.r - 10, 36, 4);
+          bCtx.fillStyle = bh.hp < bh.maxHp ? "#818cf8" : "#38bdf8";
+          bCtx.fillRect(bh.x - 18, bh.y - bh.r - 10, 36 * Math.max(0, Math.min(1, bh.hp / bh.maxHp)), 4);
+          bCtx.restore();
+        }
+
         for (const t of battle.towers) {
           const u = UNITS.find(x => x.id === t.unitId);
           if (u.farm > 0) {
@@ -2527,7 +2560,13 @@
 
       function syncEndlessPayoutUpTo(targetWave, silent = false) {
         if (battle.modeId !== "endless" || targetWave <= 0) return;
-        const { coins, gems, xp } = calcEndlessTotalsUpTo(targetWave);
+        const kills = battle.endlessKills || 0;
+        const cleared = battle.endlessClearedWaves || 0;
+        // Anti-cheese: require actual kills proportional to the wave skipped to (8 kills per wave, or cleanly cleared waves)
+        const killCapWave = Math.max(cleared, Math.floor(kills / 8));
+        const effectiveWave = Math.min(targetWave, killCapWave);
+        if (effectiveWave <= 0) return;
+        const { coins, gems, xp } = calcEndlessTotalsUpTo(effectiveWave);
         const addCoins = Math.max(0, coins - (battle.endlessCoins || 0));
         const addGems = Math.max(0, gems - (battle.endlessGems || 0));
         const addXp = Math.max(0, xp - (battle.endlessXpPaid || 0));
@@ -2538,7 +2577,7 @@
         battle.endlessXpPaid = (battle.endlessXpPaid || 0) + addXp;
         if (addXp > 0) grantEndlessXp(addXp, silent);
         if (!silent && (addCoins > 0 || addGems > 0)) {
-          showToast(`Wave ${targetWave} Cleared! +${addCoins} 🪙, +${addGems} 💎, +${addXp} XP`);
+          showToast(`Wave ${effectiveWave} Cleared! +${addCoins} 🪙, +${addGems} 💎, +${addXp} XP`);
         }
       }
 
@@ -2546,6 +2585,7 @@
         if (battle.modeId !== "endless" || battle.wave <= 0) return;
         // On skip (silent=true), do NOT pre-award skipped waves—wait until waves are actually cleared or defeatWave is resolved!
         if (silent) return;
+        battle.endlessClearedWaves = Math.max(battle.endlessClearedWaves || 0, battle.wave);
         syncEndlessPayoutUpTo(battle.wave, false);
       }
 
@@ -2600,8 +2640,9 @@
             const { owner, ...rest } = bh;
             return rest;
           });
+          const { _ffCache, _ffSig, ...battleRest } = battle;
           save.battle = {
-            ...battle,
+            ...battleRest,
             towers: cleanTowers,
             enemies: cleanEnemies,
             guards: cleanGuards,
@@ -3046,6 +3087,8 @@
 
       function getActiveForcefields() {
         if (!battle || !battle.towers) return [];
+        const sig = battle.towers.length + ":" + battle.towers.map(t => t.unitId + t.level).join(",");
+        if (battle._ffCache && battle._ffSig === sig) return battle._ffCache;
         const groups = {};
         for (const t of battle.towers) {
           const u = UNIT_BY_ID[t.unitId];
@@ -3069,6 +3112,8 @@
             });
           }
         }
+        battle._ffSig = sig;
+        battle._ffCache = fields;
         return fields;
       }
 
@@ -3254,24 +3299,26 @@
           const e = battle.enemies[i];
           if (e.stunImmunity > 0) e.stunImmunity -= simDt;
           if (e.stunTimer > 0) { e.stunTimer -= simDt; continue; }
-          if (e.slowTimer > 0) e.slowTimer -= simDt;
-          const spd = e.spd * (e.slowTimer > 0 ? 0.5 : 1);
+          if (e.slowTimer > 0) e.slowTimer -= simDt; else e.slowFactor = 0;
+          const spd = e.spd * (e.slowTimer > 0 ? Math.max(0.1, 1 - (e.slowFactor || 0.5)) : 1);
 
           if (e.air) {
             e.x += spd * simDt;
             e.y = battleH * 0.48 + Math.sin(e.x * 0.02) * 18;
             if (e.x >= pts[pts.length - 1].x) {
               battle.hp -= e.dmg;
+              e._dead = true;
               if (battle.hp <= 0) battle.defeatWave = e.spawnWave || battle.wave;
-              spawnSparks(e.x, e.y, "#ef4444", 6);
+              spawnSparks(e.x, e.y, "#ef4444", 5);
               battle.enemies.splice(i, 1);
             }
           } else {
             const target = pts[e.wp];
             if (!target) {
               battle.hp -= e.dmg;
+              e._dead = true;
               if (battle.hp <= 0) battle.defeatWave = e.spawnWave || battle.wave;
-              spawnSparks(e.x, e.y, "#ef4444", 6);
+              spawnSparks(e.x, e.y, "#ef4444", 5);
               battle.enemies.splice(i, 1);
               continue;
             }
@@ -3279,6 +3326,8 @@
             if (d <= spd * simDt) { e.x = target.x; e.y = target.y; e.wp++; }
             else { e.x += (dx / d) * spd * simDt; e.y += (dy / d) * spd * simDt; }
           }
+          const nxt = pts[e.wp];
+          e._prog = e.air ? (e.x / Math.max(1, battleW)) * 10 : ((e.wp || 1) - (nxt ? Math.hypot(nxt.x - e.x, nxt.y - e.y) / 1000 : 0));
         }
 
         if (battle.hp <= 0) {
@@ -3295,39 +3344,6 @@
           document.getElementById("resultModal").classList.remove("hidden");
           updateBattleHUD();
           return;
-        }
-
-        // Forcefields (2D)
-        for (const ff of getActiveForcefields()) {
-          if (ff.poly.length < 3) continue;
-          bCtx.save();
-          bCtx.beginPath();
-          ff.poly.forEach((pt, idx) => idx === 0 ? bCtx.moveTo(pt.x, pt.y) : bCtx.lineTo(pt.x, pt.y));
-          bCtx.closePath();
-          bCtx.fillStyle = ff.color;
-          bCtx.globalAlpha = 0.22;
-          bCtx.fill();
-          bCtx.globalAlpha = 0.9;
-          bCtx.strokeStyle = ff.color;
-          bCtx.lineWidth = 3;
-          bCtx.stroke();
-          bCtx.restore();
-        }
-
-        // Black Holes (2D)
-        for (const bh of (battle.blackHoles || [])) {
-          bCtx.save();
-          bCtx.fillStyle = "#020617";
-          bCtx.strokeStyle = "#6366f1";
-          bCtx.lineWidth = 3;
-          bCtx.beginPath(); bCtx.arc(bh.x, bh.y, bh.r, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
-          bCtx.strokeStyle = "#38bdf8"; bCtx.lineWidth = 1.5;
-          bCtx.beginPath(); bCtx.arc(bh.x, bh.y, bh.r * 0.65, 0, Math.PI * 2); bCtx.stroke();
-          bCtx.fillStyle = "rgba(0,0,0,0.8)";
-          bCtx.fillRect(bh.x - 18, bh.y - bh.r - 10, 36, 4);
-          bCtx.fillStyle = bh.hp < bh.maxHp ? "#818cf8" : "#38bdf8";
-          bCtx.fillRect(bh.x - 18, bh.y - bh.r - 10, 36 * Math.max(0, Math.min(1, bh.hp / bh.maxHp)), 4);
-          bCtx.restore();
         }
 
         // Towers Fire (Multi-weapon attacks: Primary, Secondary, Ultimate)
@@ -3373,7 +3389,7 @@
           }
           if (u.guardInterval) {
             t.guardCd = (t.guardCd || 0) - simDt;
-            if (t.guardCd <= 0 && battle.waveActive && battle.guards.length < 12) {
+            if (t.guardCd <= 0 && battle.waveActive) {
               t.guardCd = u.guardInterval;
               t.attackAnim = 0.28; t.attackKind = "melee";
               let bestDist = Infinity, spawnX = t.x, spawnY = t.y, spawnWp = Math.max(0, pts.length - 2);
@@ -3422,7 +3438,7 @@
               const effRange = w.range * rangeMult;
               const r2 = effRange * effRange;
               let target = null;
-              let bestMetric = t.targetMode === "Strong" ? -1 : Infinity;
+              let bestMetric = t.targetMode === "Close" ? Infinity : -Infinity;
               const candidates = w.aoe ? [] : null;
               for (let ei = 0; ei < enemies.length; ei++) {
                 const e = enemies[ei];
@@ -3430,13 +3446,13 @@
                 const d2 = dx * dx + dy * dy;
                 if (d2 <= r2) {
                   if (candidates) candidates.push(e);
-                  if (!target) {
-                    target = e;
-                    bestMetric = t.targetMode === "Strong" ? e.hp : d2;
-                  } else if (t.targetMode === "Strong" && e.hp > bestMetric) {
-                    target = e; bestMetric = e.hp;
-                  } else if (t.targetMode === "Close" && d2 < bestMetric) {
-                    target = e; bestMetric = d2;
+                  if (t.targetMode === "Strong") {
+                    if (e.hp > bestMetric) { target = e; bestMetric = e.hp; }
+                  } else if (t.targetMode === "Close") {
+                    if (d2 < bestMetric) { target = e; bestMetric = d2; }
+                  } else {
+                    const pr = e._prog || 0;
+                    if (pr > bestMetric) { target = e; bestMetric = pr; }
                   }
                 }
               }
@@ -3454,7 +3470,7 @@
                   for (const e of candidates) {
                     e.hp -= effDmg + (u.id === "admin_overlord" ? e.maxHp * 0.04 : 0);
                     e.lastHitBy = t;
-                    if (w.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
+                    if (w.slow) { e.slowTimer = Math.max(e.slowTimer, 2.0); e.slowFactor = Math.max(e.slowFactor || 0, w.slow); }
                     if (w.stun) applyEnemyStun(e, w.stun, stunBudget);
                   }
 
@@ -3469,14 +3485,14 @@
                       if (sdx * sdx + sdy * sdy <= sp2) {
                         e.hp -= effDmg + (u.id === "admin_overlord" ? e.maxHp * 0.04 : 0);
                         e.lastHitBy = t;
-                        if (w.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
+                        if (w.slow) { e.slowTimer = Math.max(e.slowTimer, 2.0); e.slowFactor = Math.max(e.slowFactor || 0, w.slow); }
                         if (w.stun) applyEnemyStun(e, w.stun, stunBudget);
                       }
                     }
                   } else {
                     target.hp -= effDmg + (u.id === "admin_overlord" ? target.maxHp * 0.04 : 0);
                     target.lastHitBy = t;
-                    if (w.slow) target.slowTimer = Math.max(target.slowTimer, 2.0);
+                    if (w.slow) { target.slowTimer = Math.max(target.slowTimer, 2.0); target.slowFactor = Math.max(target.slowFactor || 0, w.slow); }
                     if (w.stun) applyEnemyStun(target, w.stun, stunBudget);
                   }
                 } else if (w.kind === "saw") {
@@ -3493,7 +3509,7 @@
                   battle.projectiles.push({
                     x: t.x, y: t.y, tx: target.x, ty: target.y, target,
                     dmg: effDmg, splash: w.splash || 0, slow: w.slow || 0, stun: w.stun || 0,
-                    spd: w.kind === "rocket" ? 360 : 460, color: w.color, kind: w.kind, owner: t
+                    spd: w.kind === "rocket" ? 780 : 950, color: w.color, kind: w.kind, owner: t
                   });
                 }
                 if (wIdx === 0) AudioSys.beep(260 + (u.cost % 200), 0.04, "square", 0.02);
@@ -3532,7 +3548,7 @@
               for (const e of battle.enemies) {
                 if (Math.hypot(e.x - p.x, e.y - p.y) <= (p.splash || 34)) {
                   e.hp -= p.dmg; if (p.owner) e.lastHitBy = p.owner;
-                  if (p.slow) e.slowTimer = Math.max(e.slowTimer, 1.5);
+                  if (p.slow) { e.slowTimer = Math.max(e.slowTimer, 1.5); e.slowFactor = Math.max(e.slowFactor || 0, p.slow); }
                   if (p.stun) applyEnemyStun(e, p.stun, sawStunBudget);
                   hitAny = true;
                 }
@@ -3542,24 +3558,39 @@
             }
             continue;
           }
-          const tx = p.target && battle.enemies.includes(p.target) ? p.target.x : p.tx;
-          const ty = p.target && battle.enemies.includes(p.target) ? p.target.y : p.ty;
+          let liveTarget = (p.target && !p.target._dead && p.target.hp > 0) ? p.target : null;
+          if (!liveTarget && battle.enemies.length > 0) {
+            let bestD2 = 65 * 65;
+            for (let ei = 0; ei < battle.enemies.length; ei++) {
+              const e = battle.enemies[ei];
+              if (e._dead || e.hp <= 0) continue;
+              const ed2 = (e.x - p.tx) * (e.x - p.tx) + (e.y - p.ty) * (e.y - p.ty);
+              if (ed2 < bestD2) { bestD2 = ed2; liveTarget = e; }
+            }
+            p.target = liveTarget;
+          }
+          const tx = liveTarget ? liveTarget.x : p.tx;
+          const ty = liveTarget ? liveTarget.y : p.ty;
+          p.tx = tx; p.ty = ty;
           const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
-          if (d <= p.spd * simDt) {
+          if (d <= p.spd * simDt + 18) {
             const projStunBudget = { left: 5 };
             if (p.splash > 0) {
-              spawnSparks(tx, ty, p.color, 8);
-              for (const e of battle.enemies) {
-                if (Math.hypot(e.x - tx, e.y - ty) <= p.splash) {
+              spawnSparks(tx, ty, p.color, 6);
+              const sp2 = p.splash * p.splash;
+              for (let ei = 0; ei < battle.enemies.length; ei++) {
+                const e = battle.enemies[ei];
+                const sdx = e.x - tx, sdy = e.y - ty;
+                if (sdx * sdx + sdy * sdy <= sp2) {
                   e.hp -= p.dmg; if (p.owner) e.lastHitBy = p.owner;
-                  if (p.slow) e.slowTimer = Math.max(e.slowTimer, 2.0);
+                  if (p.slow) { e.slowTimer = Math.max(e.slowTimer, 2.0); e.slowFactor = Math.max(e.slowFactor || 0, p.slow); }
                   if (p.stun) applyEnemyStun(e, p.stun, projStunBudget);
                 }
               }
-            } else if (p.target && battle.enemies.includes(p.target)) {
-              p.target.hp -= p.dmg; if (p.owner) p.target.lastHitBy = p.owner;
-              if (p.slow) p.target.slowTimer = Math.max(p.target.slowTimer, 2.0);
-              if (p.stun) applyEnemyStun(p.target, p.stun, projStunBudget);
+            } else if (liveTarget) {
+              liveTarget.hp -= p.dmg; if (p.owner) liveTarget.lastHitBy = p.owner;
+              if (p.slow) { liveTarget.slowTimer = Math.max(liveTarget.slowTimer, 2.0); liveTarget.slowFactor = Math.max(liveTarget.slowFactor || 0, p.slow); }
+              if (p.stun) applyEnemyStun(liveTarget, p.stun, projStunBudget);
             }
             battle.projectiles.splice(i, 1);
           } else {
@@ -3698,10 +3729,12 @@
         for (let i = battle.enemies.length - 1; i >= 0; i--) {
           const e = battle.enemies[i];
           if (e.hp <= 0) {
+            e._dead = true;
             battle.cash += e.reward;
+            if (battle.modeId === "endless") battle.endlessKills = (battle.endlessKills || 0) + 1;
             save.questProgress.kills++;
             if (e.lastHitBy) e.lastHitBy.kills = (e.lastHitBy.kills || 0) + 1;
-            spawnSparks(e.x, e.y, e.color || "#38bdf8", 8);
+            spawnSparks(e.x, e.y, e.color || "#38bdf8", 6);
             battle.enemies.splice(i, 1);
           }
         }
