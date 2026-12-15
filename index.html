@@ -893,6 +893,10 @@
           <button class="ability-btn hidden" id="btnAbilityCashSurge" style="border-color:#4ade80;color:#bbf7d0;">💰 Cash Surge</button>
           <button class="ability-btn hidden" id="btnAbilityTimeStop" style="border-color:#22d3ee;color:#a5f3fc;">⏱️ Time Stop (20s)</button>
           <button class="ability-btn hidden" id="btnAbilityUltraTimeStop" style="border-color:#fde047;color:#fef08a;">⌛ Ultra Time Stop (30s)</button>
+          <button class="ability-btn hidden" id="btnAbilityChillTimeStop" style="border-color:#38bdf8;color:#bae6fd;">❄️ Chill Time Stop (30s • 5% HP)</button>
+          <button class="ability-btn hidden" id="btnAbilityFutureTimeStop" style="border-color:#fb923c;color:#fed7aa;">⏱️ Future Time Stop (10s)</button>
+          <button class="ability-btn hidden" id="btnAbilityGoldenTimeStop" style="border-color:#facc15;color:#fef08a;">👑 Golden Time Stop (20s • 10% HP)</button>
+          <button class="ability-btn hidden" id="btnAbilityRainbowTimeStop" style="border-color:#e879f9;color:#f5d0fe;">🌈 Rainbow Time Stop (20s • 5% HP)</button>
         </div>
 
         <div class="inspector hidden" id="inspector">
@@ -1108,6 +1112,9 @@
 
         // GODLY (2)
         { id:"titan_clock", name:"Titan Clockman", cat:"Titan", rarity:"godly", cost:1850, dmg:360, range:240, rate:0.5, air:true, splash:80, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#22d3ee", head:"#fde047", suit:"#1e293b", titan:true, desc:"Stops time with massive AOE stun & slow." },
+        { id:"chill_clock_guy", shopOnly:true, crateOnly:"multiverse", name:"Chill Clock Guy", cat:"Clock", rarity:"godly", cost:2900, dmg:880, range:255, rate:0.34, air:true, splash:85, aoe:true, slow:0.65, stun:1.0, farm:0, titan:true, color:"#facc15", head:"#fef08a", suit:"#0f172a", desc:"GODLY (Clock & Drill Crate): 30s Chill Time Stop dealing 5% Max HP to all toilets (250s CD) + Big Ben Chrono Pulse & Chill Gauntlet Smash!" },
+        { id:"golden_future_large_clock", shopOnly:true, crateOnly:"multiverse", name:"Golden Future Large Clockman", cat:"Clock", rarity:"godly", cost:3000, dmg:920, range:255, rate:0.32, air:true, splash:85, aoe:true, slow:0.65, stun:1.0, farm:0, titan:true, color:"#facc15", head:"#fef08a", suit:"#a16207", desc:"GODLY (Clock & Drill Crate): 20s Golden Time Stop dealing 10% Max HP to all toilets (180s CD) + Gilded Chrono Barrage & Golden Clockwork Smash!" },
+        { id:"rainbow_future_large_clock", shopOnly:true, crateOnly:"multiverse", name:"Rainbow Future Large Clockman", cat:"Clock", rarity:"godly", cost:3400, dmg:1150, range:265, rate:0.28, air:true, splash:95, aoe:true, slow:0.7, stun:1.15, farm:0, titan:true, color:"#e879f9", head:"#fde047", suit:"#38bdf8", desc:"GODLY (Clock & Drill Crate): 20s Rainbow Time Stop dealing 5% Max HP to all toilets (100s CD!) + Prismatic Chrono Beam & Spectrum Time Cleave!" },
         { id:"tri_titan", name:"Tri-Titan", cat:"Titan", rarity:"godly", cost:2200, dmg:460, range:260, rate:0.42, air:true, splash:90, aoe:true, slow:0.5, stun:0.8, farm:0, color:"#22d3ee", head:"#a5f3fc", suit:"#0f172a", titan:true, desc:"Cosmic gravity slashes hit every threat." },
 
         // EXCLUSIVE (3 — Gem Shop Limited Crates!)
@@ -1126,6 +1133,7 @@
         { id:"laser_gun_cam", name:"Laser Gun Cameraman", cat:"Camera", rarity:"legendary", cost:990, dmg:195, range:235, rate:0.34, air:true, splash:45, aoe:false, slow:0.25, stun:0, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#0f172a", desc:"LEGENDARY: Heavy blue laser rifle blasts rapid cyan-blue beams." },
         { id:"sigma_drill", name:"Sigma Drillman", cat:"Drill", rarity:"mythic", cost:1750, dmg:1350, range:205, rate:0.36, air:true, splash:65, aoe:true, slow:0.45, stun:1.2, farm:0, color:"#4ade80", head:"#1e293b", suit:"#090d16", desc:"MYTHIC: Fancy tuxedo Drillman! Distracts/stuns toilets for 1.2s, flexes $ aura & deals ~45k max DPS." },
         { id:"upg_titan_tv", name:"Upgraded Titan TV Man", cat:"Titan", rarity:"mythic", cost:1580, dmg:290, range:230, rate:0.48, air:true, splash:75, aoe:true, slow:0.55, stun:1.0, farm:0, color:"#a855f7", head:"#f3e8ff", suit:"#111827", titan:true, desc:"Triple-screen overload & core blade devastation." },
+        { id:"future_large_clock", shopOnly:true, crateOnly:"multiverse", name:"Future Large Clockman", cat:"Clock", rarity:"mythic", cost:2100, dmg:520, range:230, rate:0.36, air:true, splash:70, aoe:true, slow:0.55, stun:0.8, farm:0, color:"#f59e0b", head:"#fbbf24", suit:"#0f172a", desc:"MYTHIC (Clock & Drill Crate): 10s Future Time Stop (120s CD) + Chrono Trench Cannon & Temporal Gauntlet!" },
         { id:"astro_core", limited:true, name:"Hyper Upgraded Titan Speakerman", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:540, range:270, rate:0.35, air:false, splash:95, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#ff3b1d", head:"#18181b", suit:"#b91c1c", titan:true, desc:"EXCLUSIVE: Hypercharged crimson plasma blasters & sonic shockwaves." },
         { id:"green_laser_cam", name:"Green Laser Cameraman", cat:"Exclusive", rarity:"exclusive", cost:500, dmg:440, range:230, rate:0.18, air:true, splash:65, aoe:true, slow:0.55, stun:0.15, farm:0, color:"#22c55e", head:"#1e293b", suit:"#0f172a", desc:"EXCLUSIVE: Costs $500! High-DPS emerald plasma laser melts early & mid waves with moderate slow & light stun." },
         { id:"octopus_vip", limited:true, name:"Octopus VIP", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:0, range:140, rate:3.2, air:false, splash:0, aoe:false, slow:0, stun:0, farm:2500, guardInterval:3.2, color:"#f59e0b", head:"#18181b", suit:"#b45309", desc:"EXCLUSIVE: +$2,500/wave & spawns 250k HP Triangle Guards (20k DPS) every 3.2s to kamikaze toilets." },
@@ -1444,6 +1452,11 @@
       const btnAbilityCashSurge = document.getElementById("btnAbilityCashSurge");
       const btnAbilityTimeStop = document.getElementById("btnAbilityTimeStop");
       const btnAbilityUltraTimeStop = document.getElementById("btnAbilityUltraTimeStop");
+      const btnAbilityChillTimeStop = document.getElementById("btnAbilityChillTimeStop");
+      const btnAbilityFutureTimeStop = document.getElementById("btnAbilityFutureTimeStop");
+      const btnAbilityGoldenTimeStop = document.getElementById("btnAbilityGoldenTimeStop");
+      const btnAbilityRainbowTimeStop = document.getElementById("btnAbilityRainbowTimeStop");
+      const TIME_STOP_UNIT_IDS = new Set(["titan_clock", "upg_titan_clock", "chill_clock_guy", "future_large_clock", "golden_future_large_clock", "rainbow_future_large_clock"]);
 
       const inspector = document.getElementById("inspector");
       const inspName = document.getElementById("inspName");
@@ -2014,6 +2027,10 @@
               save.loadout.splice(idx, 1);
             } else {
               if (save.loadout.length >= cap) { showToast(`Hotbar full (${cap}/${cap} slots)!`); return; }
+              if (TIME_STOP_UNIT_IDS.has(u.id)) {
+                const tsEquipped = save.loadout.filter(e2 => { const p2 = parseLoadoutEntry(e2); return p2 && TIME_STOP_UNIT_IDS.has(p2.unitId); }).length;
+                if (tsEquipped >= 3) { showToast("⏱️ Max 3 Time Stop units can be equipped at once!"); return; }
+              }
               save.loadout.push(entry);
             }
             writeSave();
@@ -2263,6 +2280,10 @@
             cashSurgeCd: 0,
             timeStopCd: 0,
             ultraTimeStopCd: 0,
+            chillTimeStopCd: 0,
+            futureTimeStopCd: 0,
+            goldenTimeStopCd: 0,
+            rainbowTimeStopCd: 0,
             timeStopActive: 0,
             ended: false
           };
@@ -2332,22 +2353,25 @@
             ? `💰 Cash Surge (${Math.ceil(cd)}s)` : "💰 Cash Surge";
         }
 
-        const hasTC = battle.towers.some(t => t.unitId === "titan_clock");
-        btnAbilityTimeStop.classList.toggle("hidden", !hasTC);
-        if (hasTC) {
-          const cd = battle.timeStopCd || 0;
-          btnAbilityTimeStop.disabled = cd > 0 || battle.enemies.length === 0;
-          btnAbilityTimeStop.textContent = cd > 0
-            ? `⏱️ Time Stop (${Math.ceil(cd)}s)` : "⏱️ Time Stop (20s)";
-        }
-
-        const hasUTC = battle.towers.some(t => t.unitId === "upg_titan_clock");
-        btnAbilityUltraTimeStop.classList.toggle("hidden", !hasUTC);
-        if (hasUTC) {
-          const cd = battle.ultraTimeStopCd || 0;
-          btnAbilityUltraTimeStop.disabled = cd > 0 || battle.enemies.length === 0;
-          btnAbilityUltraTimeStop.textContent = cd > 0
-            ? `⌛ Ultra Time Stop (${Math.ceil(cd)}s)` : "⌛ Ultra Time Stop (30s)";
+        const tsDefs = [
+          { uid: "rainbow_future_large_clock", btn: btnAbilityRainbowTimeStop, cdKey: "rainbowTimeStopCd", label: "🌈 Rainbow Time Stop (20s • 5% HP)", cdLabel: "🌈 Rainbow Time Stop" },
+          { uid: "golden_future_large_clock", btn: btnAbilityGoldenTimeStop, cdKey: "goldenTimeStopCd", label: "👑 Golden Time Stop (20s • 10% HP)", cdLabel: "👑 Golden Time Stop" },
+          { uid: "chill_clock_guy", btn: btnAbilityChillTimeStop, cdKey: "chillTimeStopCd", label: "❄️ Chill Time Stop (30s • 5% HP)", cdLabel: "❄️ Chill Time Stop" },
+          { uid: "upg_titan_clock", btn: btnAbilityUltraTimeStop, cdKey: "ultraTimeStopCd", label: "⌛ Ultra Time Stop (30s)", cdLabel: "⌛ Ultra Time Stop" },
+          { uid: "titan_clock", btn: btnAbilityTimeStop, cdKey: "timeStopCd", label: "⏱️ Time Stop (20s)", cdLabel: "⏱️ Time Stop" },
+          { uid: "future_large_clock", btn: btnAbilityFutureTimeStop, cdKey: "futureTimeStopCd", label: "⏱️ Future Time Stop (10s)", cdLabel: "⏱️ Future Time Stop" }
+        ];
+        let shownTsCount = 0;
+        for (const ts of tsDefs) {
+          const hasUnit = battle.towers.some(t => t.unitId === ts.uid);
+          const showBtn = hasUnit && shownTsCount < 3;
+          ts.btn.classList.toggle("hidden", !showBtn);
+          if (showBtn) {
+            shownTsCount++;
+            const cd = battle[ts.cdKey] || 0;
+            ts.btn.disabled = cd > 0 || battle.enemies.length === 0;
+            ts.btn.textContent = cd > 0 ? `${ts.cdLabel} (${Math.ceil(cd)}s)` : ts.label;
+          }
         }
 
 
@@ -2395,6 +2419,49 @@
             <circle cx="16" cy="11.5" r="2" fill="#334155"/><circle cx="16" cy="15.5" r="2" fill="#334155"/>
             <ellipse cx="16" cy="5.5" rx="6" ry="3.8" fill="#e879f9" stroke="#581c87" stroke-width="1"/>
             <circle cx="14" cy="5.5" r="1" fill="#fff"/><circle cx="18" cy="5.5" r="1" fill="#fff"/>
+          </svg>`;
+        }
+        if (u.id === "future_large_clock") {
+          list[0].name = "Chrono Trench Cannon";
+          list[0].kind = "chrono";
+          list.push({ name: "Temporal Gauntlet", dmg: baseDmg * 0.8, range: baseRng * 0.88, rate: Math.max(0.28, baseRate * 1.15), color: "#fb923c", kind: "slash", aoe: true, splash: 80, slow: 0.55, stun: 0.85 });
+        }
+        if (u.id === "golden_future_large_clock") {
+          list[0].name = "Gilded Chrono Barrage";
+          list[0].kind = "chrono";
+          list.push({ name: "Golden Clockwork Smash", dmg: baseDmg * 0.9, range: baseRng * 0.92, rate: Math.max(0.26, baseRate * 1.12), color: "#fde047", kind: "slash", aoe: true, splash: 95, slow: 0.65, stun: 1.0 });
+        }
+        if (u.id === "rainbow_future_large_clock") {
+          list[0].name = "Prismatic Chrono Beam";
+          list[0].kind = "beam";
+          list.push({ name: "Spectrum Time Cleave", dmg: baseDmg * 0.95, range: baseRng * 0.95, rate: Math.max(0.24, baseRate * 1.1), color: "#38bdf8", kind: "slash", aoe: true, splash: 110, slow: 0.7, stun: 1.15 });
+        }
+        if (u.id === "future_large_clock" || u.id === "golden_future_large_clock" || u.id === "rainbow_future_large_clock") {
+          const coat = u.id === "golden_future_large_clock" ? "#a16207" : u.id === "rainbow_future_large_clock" ? "#e879f9" : "#0f172a";
+          const trim = u.id === "golden_future_large_clock" ? "#fef08a" : u.id === "rainbow_future_large_clock" ? "#38bdf8" : "#f59e0b";
+          const dial = u.id === "golden_future_large_clock" ? "#451a03" : u.id === "rainbow_future_large_clock" ? "#f8fafc" : "#090d16";
+          const hand = u.id === "rainbow_future_large_clock" ? "#0f172a" : "#fef08a";
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="3" y="13" width="6" height="8" rx="1.5" fill="${trim}"/>
+            <rect x="23" y="13" width="6" height="8" rx="1.5" fill="${trim}"/>
+            <rect x="8" y="14" width="16" height="14" rx="2" fill="${coat}" stroke="${trim}" stroke-width="1"/>
+            <polygon points="16,2 22,5 22,12 16,15 10,12 10,5" fill="${trim}" stroke="#fef08a" stroke-width="0.9"/>
+            <polygon points="16,3.5 20.5,5.8 20.5,11.2 16,13.5 11.5,11.2 11.5,5.8" fill="${dial}"/>
+            <line x1="16" y1="8.5" x2="16" y2="5.2" stroke="${hand}" stroke-width="1.2"/>
+            <line x1="16" y1="8.5" x2="18.5" y2="10" stroke="${hand}" stroke-width="1.1"/>
+          </svg>`;
+        }
+        if (u.id === "chill_clock_guy") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <polygon points="13,1 16,0 19,1 19,8 13,8" fill="#eab308" stroke="#fef08a" stroke-width="0.8"/>
+            <polygon points="3,13 9,10 11,15 4,17" fill="#facc15" stroke="#fef08a" stroke-width="0.8"/>
+            <polygon points="29,13 23,10 21,15 28,17" fill="#facc15" stroke="#fef08a" stroke-width="0.8"/>
+            <rect x="9" y="13" width="14" height="11" rx="2.5" fill="#0f172a" stroke="#facc15" stroke-width="1"/>
+            <circle cx="16" cy="18" r="2.8" fill="#38bdf8" stroke="#facc15" stroke-width="1"/>
+            <circle cx="16" cy="8.5" r="4.8" fill="#facc15" stroke="#fef08a" stroke-width="0.9"/>
+            <circle cx="16" cy="8.5" r="3.4" fill="#f8fafc"/>
+            <circle cx="14.8" cy="8" r="0.6" fill="#0f172a"/><circle cx="17.2" cy="8" r="0.6" fill="#0f172a"/>
+            <path d="M14.6 9.8 Q16 10.6 17.4 9.7" stroke="#0f172a" stroke-width="0.7" fill="none"/>
           </svg>`;
         }
         if (u.id === "golden_titan_speaker") {
@@ -2579,9 +2646,7 @@
         const capW = Math.min(n, 35);
         let gems = n > 35 ? (n - 35) * 100 : 0;
         for (let w = 1; w <= capW; w++) gems += 10 + Math.floor(w / 2) * 5;
-        const q = Math.floor(n / 5), r = n % 5;
-        let xp = 6 * n + 35 * q * (q - 1) / 2 + 19 * q;
-        for (let i = 1; i <= r; i++) xp += Math.floor((5 * q + i) * 7 / 5);
+        const xp = 25 * n + Math.floor(5 * n * (n + 1) / 2);
         return { coins, gems, xp };
       }
 
@@ -2702,13 +2767,59 @@
         const isClk = (u.cat === "Clock" || u.id.includes("clock"));
         const isDrl = (u.cat === "Drill" || u.id.includes("drill"));
 
+        const DEFAULT_WEAPONS = {
+          cameraman: { name: "Pulse Pistol", kind: "bolt" },
+          speakerman: { name: "Bass Shockwave", kind: "wave" },
+          plunger_cam: { name: "Dual Plunger Strike", kind: "slash" },
+          cam_turret: { name: "Sentry Autocannon", kind: "bolt" },
+          scout_speaker: { name: "Sonic Pulse", kind: "wave" },
+          wrench_cam: { name: "Heavy Wrench Bash", kind: "slash" },
+          flash_cam: { name: "Strobe Flash Beam", kind: "beam" },
+          mini_speaker: { name: "Treble Chirp", kind: "wave" },
+          tv_man: { name: "Hypno Screen Beam", kind: "beam" },
+          knife_speaker: { name: "Shadow Twin Daggers", kind: "slash" },
+          laser_cam: { name: "Precision Laser", kind: "beam" },
+          twin_cam: { name: "Twin Energy Blasters", kind: "bolt" },
+          shield_cam: { name: "Riot Shock Baton", kind: "slash" },
+          jetpack_cam: { name: "Aerial Carbine", kind: "bolt" },
+          sonic_speaker: { name: "Supersonic Boom", kind: "wave" },
+          clockman: { name: "Chrono Bolt", kind: "chrono" },
+          large_cam: { name: "Heavy Plasma Rifle", kind: "bolt" },
+          large_speaker: { name: "Subwoofer Blast", kind: "wave" },
+          tv_woman: { name: "Crimson Fire Beam", kind: "beam" },
+          speakerwoman: { name: "Sonic Katana", kind: "slash" },
+          drillman: { name: "Spinning Drill Saw", kind: "saw" },
+          camerawoman: { name: "Rail Pistol", kind: "bolt" },
+          large_tv: { name: "Blinding Tri-Screen", kind: "beam" },
+          cam_heli: { name: "Chopper Rocket Pod", kind: "rocket" },
+          alarm_clock: { name: "Alarm Shockwave", kind: "chrono" },
+          corrupted_cam: { name: "Glitch Arc Lightning", kind: "lightning" },
+          astro_speaker: { name: "Astro Sonic Cannon", kind: "wave" },
+          spider_cam: { name: "Quad-Leg Laser", kind: "beam" },
+          sniper_cam: { name: "High-Caliber Sniper", kind: "bolt" },
+          heavy_cam: { name: "Heavy Rocket Launcher", kind: "rocket" },
+          laser_tv: { name: "Twin Optical Lasers", kind: "beam" },
+          plasma_speaker: { name: "Plasma Bass Cannon", kind: "wave" },
+          chrono_guard: { name: "Chrono Halberd", kind: "slash" },
+          chief_clock: { name: "Grandfather Time Pulse", kind: "chrono" },
+          octopus_vip: { name: "Abyssal Ink Bolt", kind: "bolt" },
+          forcefield_speaker: { name: "Aegis Sonic Pulse", kind: "wave" },
+          forcefield_cam: { name: "Barrier Blaster", kind: "bolt" },
+          large_forcefield_cam: { name: "Shield Rocket Cannon", kind: "rocket" },
+          dj_speaker: { name: "Turntable Bass Drop", kind: "wave" },
+          announcer_cam: { name: "Megaphone Shockwave", kind: "wave" }
+        };
+        const defW = DEFAULT_WEAPONS[u.id] || {
+          name: isTV ? "Screen Beam" : isSpk ? "Sonic Wave" : isClk ? "Chrono Pulse" : isDrl ? "Drill Saw" : "Energy Bolt",
+          kind: isTV ? "beam" : isSpk ? "wave" : isClk ? "chrono" : isDrl ? "saw" : "bolt"
+        };
         const list = [{
-          name: "Primary",
+          name: defW.name,
           dmg: baseDmg,
           range: baseRng,
           rate: baseRate,
           color: u.color,
-          kind: isTV ? "beam" : isSpk ? "wave" : "bolt",
+          kind: defW.kind,
           splash: u.splash || 0,
           aoe: !!u.aoe,
           slow: u.slow || 0,
@@ -2885,6 +2996,90 @@
           });
         }
 
+        if (u.id === "chill_clock_guy") {
+          list[0].name = "Big Ben Chrono Pulse";
+          list[0].kind = "chrono";
+          list[0].aoe = true;
+          list[0].splash = 110;
+          list[0].color = "#facc15";
+          list.push({
+            name: "Chill Gauntlet Smash",
+            dmg: baseDmg * 0.9,
+            range: baseRng * 0.9,
+            rate: Math.max(0.28, baseRate * 1.15),
+            color: "#38bdf8",
+            kind: "slash",
+            aoe: true,
+            splash: 95,
+            slow: 0.7,
+            stun: 1.1
+          });
+        }
+        if (u.id === "titan_cam") {
+          list[0].name = "Shoulder Railgun";
+          list[0].kind = "bolt";
+          list.push({ name: "Core Flame Beam", dmg: baseDmg * 0.65, range: baseRng * 0.85, rate: Math.max(0.3, baseRate * 1.2), color: "#60a5fa", kind: "beam", aoe: false, splash: 45, slow: 0.25, stun: 0 });
+        }
+        if (u.id === "titan_speaker") {
+          list[0].name = "Arm Plasma Blaster";
+          list[0].kind = "bolt";
+          list.push({ name: "Titan Sonic Roar", dmg: baseDmg * 0.7, range: baseRng * 1.05, rate: Math.max(0.32, baseRate * 1.3), color: "#fb7185", kind: "wave", aoe: true, splash: 95, slow: 0.35, stun: 0.35 });
+        }
+        if (u.id === "titan_tv") {
+          list[0].name = "Purple Hypno Beam";
+          list[0].kind = "beam";
+          list.push({ name: "Energy Blade Slash", dmg: baseDmg * 0.8, range: baseRng * 0.85, rate: Math.max(0.32, baseRate * 1.15), color: "#c084fc", kind: "slash", aoe: true, splash: 85, slow: 0.4, stun: 0.5 });
+        }
+        if (u.id === "upg_titan_cam") {
+          list[0].name = "Upgraded Core Beam";
+          list[0].kind = "beam";
+          list.push({ name: "Hammer Smash", dmg: baseDmg * 0.85, range: baseRng * 0.85, rate: Math.max(0.3, baseRate * 1.2), color: "#38bdf8", kind: "slash", aoe: true, splash: 95, slow: 0.45, stun: 0.65 });
+        }
+        if (u.id === "upg_titan_speaker") {
+          list[0].name = "Dual Arm Blasters";
+          list[0].kind = "rocket";
+          list.push({ name: "Hyper Sonic Wave", dmg: baseDmg * 0.8, range: baseRng * 1.05, rate: Math.max(0.26, baseRate * 1.25), color: "#f43f5e", kind: "wave", aoe: true, splash: 110, slow: 0.4, stun: 0.45 });
+        }
+        if (u.id === "upg_titan_tv") {
+          list[0].name = "Tri-Blade Cleave";
+          list[0].kind = "slash";
+          list.push({ name: "Void Core Beam", dmg: baseDmg * 0.9, range: baseRng * 1.1, rate: Math.max(0.28, baseRate * 1.15), color: "#a855f7", kind: "beam", aoe: false, splash: 90, slow: 0.5, stun: 0.6 });
+        }
+        if (u.id === "titan_drill") {
+          list[0].name = "Mega Drill Saw";
+          list[0].kind = "saw";
+          list.push({ name: "Seismic Slam", dmg: baseDmg * 0.85, range: baseRng * 0.95, rate: Math.max(0.34, baseRate * 1.25), color: "#f59e0b", kind: "wave", aoe: true, splash: 100, slow: 0.45, stun: 0.7 });
+        }
+        if (u.id === "titan_clock") {
+          list[0].name = "Golden Chrono Pulse";
+          list[0].kind = "chrono";
+          list.push({ name: "Time Blade Cleave", dmg: baseDmg * 0.85, range: baseRng * 0.9, rate: Math.max(0.3, baseRate * 1.2), color: "#fde047", kind: "slash", aoe: true, splash: 95, slow: 0.6, stun: 0.9 });
+        }
+        if (u.id === "tri_titan") {
+          list[0].name = "Tri-Core Beam";
+          list[0].kind = "beam";
+          list.push({ name: "Gravity Slash", dmg: baseDmg * 0.9, range: baseRng * 1.05, rate: Math.max(0.28, baseRate * 1.15), color: "#c084fc", kind: "slash", aoe: true, splash: 115, slow: 0.5, stun: 0.75 });
+        }
+        if (u.id === "golden_tv_titan") {
+          list[0].name = "Golden Screen Beam";
+          list[0].kind = "beam";
+          list.push({ name: "Gilded Blade", dmg: baseDmg * 0.85, range: baseRng * 0.95, rate: Math.max(0.28, baseRate * 1.15), color: "#facc15", kind: "slash", aoe: true, splash: 105, slow: 0.5, stun: 0.7 });
+        }
+        if (u.id === "titan_santa_tv") {
+          list[0].name = "Festive Screen Laser";
+          list[0].kind = "beam";
+          list.push({ name: "Gift Rocket Barrage", dmg: baseDmg * 0.8, range: baseRng * 1.1, rate: Math.max(0.32, baseRate * 1.2), color: "#ef4444", kind: "rocket", aoe: false, splash: 90, slow: 0.45, stun: 0.3 });
+        }
+        if (u.id === "titan_forcefield_man") {
+          list[0].name = "Prismatic Twin Blades";
+          list[0].kind = "slash";
+          list.push({ name: "Aegis Core Beam", dmg: baseDmg * 0.9, range: baseRng * 1.1, rate: Math.max(0.24, baseRate * 1.1), color: "#22d3ee", kind: "beam", aoe: false, splash: 85, slow: 0.5, stun: 0.65 });
+        }
+        if (u.id === "titan_forcefield_woman") {
+          list[0].name = "Amethyst Energy Blades";
+          list[0].kind = "slash";
+          list.push({ name: "Barrier Pulse", dmg: baseDmg * 0.85, range: baseRng * 1.05, rate: Math.max(0.24, baseRate * 1.15), color: "#e879f9", kind: "wave", aoe: true, splash: 105, slow: 0.45, stun: 0.5 });
+        }
         if (u.id === "dj_tv") {
           list[0].name = "Subwoofer Void Pulse";
           list[0].kind = "wave";
@@ -3322,6 +3517,10 @@
         if ((battle.cashSurgeCd || 0) > 0) battle.cashSurgeCd = Math.max(0, battle.cashSurgeCd - simDt);
         if (battle.timeStopCd > 0) battle.timeStopCd = Math.max(0, battle.timeStopCd - simDt);
         if (battle.ultraTimeStopCd > 0) battle.ultraTimeStopCd = Math.max(0, battle.ultraTimeStopCd - simDt);
+        if (battle.chillTimeStopCd > 0) battle.chillTimeStopCd = Math.max(0, battle.chillTimeStopCd - simDt);
+        if (battle.futureTimeStopCd > 0) battle.futureTimeStopCd = Math.max(0, battle.futureTimeStopCd - simDt);
+        if (battle.goldenTimeStopCd > 0) battle.goldenTimeStopCd = Math.max(0, battle.goldenTimeStopCd - simDt);
+        if (battle.rainbowTimeStopCd > 0) battle.rainbowTimeStopCd = Math.max(0, battle.rainbowTimeStopCd - simDt);
         if (battle.timeStopActive > 0) battle.timeStopActive = Math.max(0, battle.timeStopActive - simDt);
 
         if (battle.waveActive) {
@@ -3534,8 +3733,38 @@
                 const stunBudget = { left: 5 };
 
                 const effDmg = w.dmg * dmgMult;
-                if (w.aoe) {
-                  if (w.kind === "beam" && battle.beams.length < 18) battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.14 });
+                if (w.kind === "lightning") {
+                  const chain = [target];
+                  for (let ci = 0; ci < 3; ci++) {
+                    const prevE = chain[chain.length - 1];
+                    let bestNext = null, bestD2 = 125 * 125;
+                    for (const ce of enemies) {
+                      if (ce._dead || ce.hp <= 0 || chain.includes(ce)) continue;
+                      const d2 = (ce.x - prevE.x) ** 2 + (ce.y - prevE.y) ** 2;
+                      if (d2 < bestD2) { bestD2 = d2; bestNext = ce; }
+                    }
+                    if (!bestNext) break;
+                    chain.push(bestNext);
+                  }
+                  let prevX = t.x, prevY = t.y;
+                  chain.forEach((ce, idxC) => {
+                    if (battle.beams.length < 24) battle.beams.push({ x1: prevX, y1: prevY, x2: ce.x, y2: ce.y, color: w.color, life: 0.16, isLightning: true });
+                    prevX = ce.x; prevY = ce.y;
+                    ce.hp -= effDmg * (idxC === 0 ? 1 : 0.75) + (u.id === "admin_overlord" ? ce.maxHp * 0.04 : 0);
+                    ce.lastHitBy = t;
+                    if (w.slow) { ce.slowTimer = Math.max(ce.slowTimer, 2.0); ce.slowFactor = Math.max(ce.slowFactor || 0, w.slow); }
+                    if (w.stun) applyEnemyStun(ce, w.stun, stunBudget);
+                  });
+                } else if (w.aoe && w.kind !== "saw" && w.kind !== "rocket" && w.kind !== "bolt") {
+                  if (battle.beams.length < 24) {
+                    if (w.kind === "wave" || w.kind === "chrono") {
+                      battle.beams.push({ isRing: true, x1: t.x, y1: t.y, r: Math.min(w.range, w.splash || w.range * 0.7), color: w.color, life: 0.24, maxLife: 0.24 });
+                    } else if (w.kind === "slash") {
+                      battle.beams.push({ isSlash: true, x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.18, maxLife: 0.18 });
+                    } else {
+                      battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.14 });
+                    }
+                  }
                   for (const e of candidates) {
                     e.hp -= effDmg + (u.id === "admin_overlord" ? e.maxHp * 0.04 : 0);
                     e.lastHitBy = t;
@@ -3543,7 +3772,16 @@
                     if (w.stun) applyEnemyStun(e, w.stun, stunBudget);
                   }
 
-                } else if (w.kind === "beam") {
+                } else if (w.kind === "beam" || w.kind === "slash" || w.kind === "wave" || w.kind === "chrono") {
+                  if (battle.beams.length < 24) {
+                    if (w.kind === "wave" || w.kind === "chrono") {
+                      battle.beams.push({ isRing: true, x1: t.x, y1: t.y, r: Math.min(w.range, w.splash || 95), color: w.color, life: 0.24, maxLife: 0.24 });
+                    } else if (w.kind === "slash") {
+                      battle.beams.push({ isSlash: true, x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.18, maxLife: 0.18 });
+                    } else {
+                      battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.14 });
+                    }
+                  }
                   if (battle.beams.length < 18) battle.beams.push({ x1: t.x, y1: t.y, x2: target.x, y2: target.y, color: w.color, life: 0.14 });
                   if (w.splash > 0) {
                     spawnSparks(target.x, target.y, w.color, 4);
@@ -4657,6 +4895,71 @@
             const blade = new THREE.Mesh(new THREE.BoxGeometry(1.5, 14, 3.2), bladeMat);
             blade.position.set(side * 13.8, 5.5, 6); blade.rotation.x = 0.45;
             body.add(shOrb, arm, wOrb, blade);
+          }
+        } else if (u.id === "future_large_clock" || u.id === "golden_future_large_clock" || u.id === "rainbow_future_large_clock") {
+          const isGoldF = u.id === "golden_future_large_clock";
+          const isRainF = u.id === "rainbow_future_large_clock";
+          const coatMat = new THREE.MeshStandardMaterial({ color: isGoldF ? 0xa16207 : isRainF ? 0xec4899 : 0x0f172a, metalness: isGoldF ? 0.65 : 0.35, roughness: 0.35 });
+          const trimMat = new THREE.MeshStandardMaterial({ color: isGoldF ? 0xfacc15 : isRainF ? 0xa3e635 : 0xf59e0b, metalness: 0.65, roughness: 0.25 });
+          const legMat = new THREE.MeshStandardMaterial({ color: isGoldF ? 0x78350f : isRainF ? 0x7e22ce : 0x020617, metalness: 0.4, roughness: 0.4 });
+          const dialMat = new THREE.MeshStandardMaterial({ color: isGoldF ? 0x451a03 : isRainF ? 0xf8fafc : 0x090d16, roughness: 0.4 });
+          const accentGlow = new THREE.MeshBasicMaterial({ color: isGoldF ? 0xfef08a : isRainF ? 0x38bdf8 : 0xfb923c });
+          const handMat = new THREE.MeshBasicMaterial({ color: isRainF ? 0x0f172a : 0xfef08a });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 11, 5.5), legMat); l1.position.set(-3.8, 5.5, 0); l1.castShadow = true;
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 11, 5.5), legMat); l2.position.set(3.8, 5.5, 0); l2.castShadow = true;
+          const coat = new THREE.Mesh(new THREE.BoxGeometry(15, 13.5, 9), coatMat); coat.position.set(0, 17, 0); coat.castShadow = true;
+          const belt = new THREE.Mesh(new THREE.BoxGeometry(15.5, 2, 9.4), trimMat); belt.position.set(0, 12.2, 0.2);
+          const p1 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 1.8), accentGlow); p1.position.set(-3.2, 12.6, 5.1);
+          const p2 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 1.8), trimMat); p2.position.set(-0.4, 12.6, 5.1);
+          // Octagonal Clock Head
+          const frame = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 4.5, 8), trimMat);
+          frame.rotation.x = Math.PI / 2; frame.position.set(0, 29, 0.3); frame.castShadow = true;
+          const dial = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.4, 1.2, 8), dialMat);
+          dial.rotation.x = Math.PI / 2; dial.position.set(0, 29, 2.3);
+          const hMin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3.2, 0.4), handMat); hMin.position.set(0.3, 30.2, 3.1); hMin.rotation.z = -0.25;
+          const hHr = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.3, 0.4), handMat); hHr.position.set(1.0, 28.2, 3.1); hHr.rotation.z = 0.85;
+          body.add(l1, l2, coat, belt, p1, p2, frame, dial, hMin, hHr);
+          for (const side of [-1, 1]) {
+            const pauldron = new THREE.Mesh(new THREE.BoxGeometry(7.2, 5.5, 7.8), isRainF ? trimMat : coatMat);
+            pauldron.position.set(side * 10.5, 22.5, 0); pauldron.rotation.z = side * -0.2;
+            const cyl = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 4.5, 10), accentGlow);
+            cyl.position.set(side * 10.2, 26.8, 0);
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(4.8, 9, 4.8), isRainF ? accentGlow : trimMat);
+            arm.position.set(side * 10.5, 15.5, 0.6);
+            body.add(pauldron, cyl, arm);
+          }
+        } else if (u.id === "chill_clock_guy") {
+          const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.72, roughness: 0.24 });
+          const deepGold = new THREE.MeshStandardMaterial({ color: 0xca8a04, metalness: 0.65, roughness: 0.3 });
+          const hoodieMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
+          const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.65 });
+          const faceMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+          const cyanGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          const darkInk = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 11, 5.5), pantsMat); l1.position.set(-3.8, 5.5, 0); l1.castShadow = true;
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 11, 5.5), pantsMat); l2.position.set(3.8, 5.5, 0); l2.castShadow = true;
+          const claw1 = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.4, 7.8), goldMat); claw1.position.set(-3.8, 1.2, 1.0);
+          const claw2 = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.4, 7.8), goldMat); claw2.position.set(3.8, 1.2, 1.0);
+          const tasset = new THREE.Mesh(new THREE.BoxGeometry(5.5, 6.5, 1.8), goldMat); tasset.position.set(0, 9.5, 3.2);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(14.5, 12.5, 9), hoodieMat); torso.position.set(0, 17.5, 0); torso.castShadow = true;
+          const coreRim = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.65, 8, 16), goldMat); coreRim.position.set(0, 18.2, 4.7);
+          const coreGlow = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.0, 14), cyanGlow);
+          coreGlow.rotation.x = Math.PI / 2; coreGlow.position.set(0, 18.2, 4.6);
+          const hood = new THREE.Mesh(new THREE.BoxGeometry(9.2, 9.2, 8.2), goldMat); hood.position.set(0, 28, 0.3); hood.castShadow = true;
+          const face = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 1.4, 16), faceMat);
+          face.rotation.x = Math.PI / 2; face.position.set(0, 28, 4.2);
+          const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.4), darkInk); eyeL.position.set(-1.1, 28.6, 4.9);
+          const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.4), darkInk); eyeR.position.set(1.1, 28.6, 4.9);
+          const tower = new THREE.Mesh(new THREE.BoxGeometry(6.5, 14, 4.5), deepGold); tower.position.set(0, 35, -3.2);
+          const spire = new THREE.Mesh(new THREE.ConeGeometry(4.2, 7.5, 4), goldMat); spire.position.set(0, 45.5, -3.2); spire.rotation.y = Math.PI / 4;
+          body.add(l1, l2, claw1, claw2, tasset, torso, coreRim, coreGlow, hood, face, eyeL, eyeR, tower, spire);
+          for (const side of [-1, 1]) {
+            const pauldron = new THREE.Mesh(new THREE.BoxGeometry(7.5, 5.5, 8), goldMat);
+            pauldron.position.set(side * 10.5, 23.2, 0); pauldron.rotation.z = side * -0.22;
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(4.5, 7.5, 4.5), hoodieMat); arm.position.set(side * 10.2, 18, 0.3);
+            const gauntlet = new THREE.Mesh(new THREE.BoxGeometry(5.2, 6, 5.2), goldMat); gauntlet.position.set(side * 10.4, 12.5, 1.0);
+            const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 7, 10), deepGold); tank.position.set(side * 5.8, 32, -3.5);
+            body.add(pauldron, arm, gauntlet, tank);
           }
         } else if (u.id === "golden_titan_speaker") {
           // Golden Speakerman Titan (image_2eb23e.png): Gleaming metallic gold Titan armor, spiked golden pauldrons, navy under-armor, star belt, golden speaker head & gauntlets
@@ -6229,7 +6532,21 @@
           }
         }
         for (const bm of (battle.beams || [])) {
-          if (bm.isRing) continue;
+          if (bm.isRing) {
+            let mesh = tBeamMeshes.get(bm);
+            if (!mesh) {
+              const p = toWorld(bm.x1, bm.y1);
+              mesh = new THREE.Mesh(gc.wave, getSharedColorMat(bm.color));
+              mesh.position.set(p.x, 8, p.z);
+              mesh.rotation.x = Math.PI / 2;
+              tWorldGroup.add(mesh);
+              tBeamMeshes.set(bm, mesh);
+            }
+            const prog = 1 - Math.max(0, bm.life / (bm.maxLife || 0.24));
+            const s = 0.6 + prog * ((bm.r || 90) / 28);
+            mesh.scale.set(s, s, 1);
+            continue;
+          }
           let mesh = tBeamMeshes.get(bm);
           if (!mesh) {
             const a = toWorld(bm.x1, bm.y1), b = toWorld(bm.x2, bm.y2);
@@ -6566,6 +6883,24 @@
 
         for (const e of battle.enemies) drawToiletEnemy(e);
 
+        for (const b of (battle.beams || [])) {
+          bCtx.save();
+          bCtx.globalAlpha = Math.max(0, b.life / (b.maxLife || 0.18));
+          bCtx.strokeStyle = b.color;
+          if (b.isRing) {
+            const prog = 1 - Math.max(0, b.life / (b.maxLife || 0.24));
+            bCtx.lineWidth = 3.5;
+            bCtx.beginPath(); bCtx.arc(b.x1, b.y1, 12 + prog * (b.r || 90), 0, Math.PI * 2); bCtx.stroke();
+          } else if (b.isSlash) {
+            const ang = Math.atan2(b.y2 - b.y1, b.x2 - b.x1);
+            bCtx.lineWidth = 5;
+            bCtx.beginPath(); bCtx.arc(b.x2, b.y2, 26, ang - 0.9, ang + 0.9); bCtx.stroke();
+          } else {
+            bCtx.lineWidth = b.isWave ? 5 : (b.isLightning ? 2.5 : 3);
+            bCtx.beginPath(); bCtx.moveTo(b.x1, b.y1); bCtx.lineTo(b.x2, b.y2); bCtx.stroke();
+          }
+          bCtx.restore();
+        }
         for (const p of battle.projectiles) {
           bCtx.fillStyle = p.color;
           bCtx.beginPath(); bCtx.arc(p.x, p.y, 3.6, 0, Math.PI * 2); bCtx.fill();
@@ -6632,6 +6967,51 @@
         showToast("⌛ ULTRA TIME STOP! Enemies frozen for 30s!");
         updateBattleHUD();
       }
+      function triggerChillTimeStopAbility() {
+        if (!battle || battle.ended || (battle.chillTimeStopCd || 0) > 0 || battle.enemies.length === 0) return;
+        battle.chillTimeStopCd = 250;
+        battle.timeStopActive = Math.max(battle.timeStopActive || 0, 30);
+        battle.enemies.forEach(e => {
+          e.stunTimer = Math.max(e.stunTimer || 0, 30);
+          e.hp -= e.maxHp * 0.05;
+        });
+        AudioSys.beep(840, 0.28, "sine", 0.1);
+        showToast("❄️ CHILL TIME STOP! Frozen 30s & dealt 5% Max HP!");
+        updateBattleHUD();
+      }
+      function triggerFutureTimeStopAbility() {
+        if (!battle || battle.ended || (battle.futureTimeStopCd || 0) > 0 || battle.enemies.length === 0) return;
+        battle.futureTimeStopCd = 120;
+        battle.timeStopActive = Math.max(battle.timeStopActive || 0, 10);
+        battle.enemies.forEach(e => { e.stunTimer = Math.max(e.stunTimer || 0, 10); });
+        AudioSys.beep(760, 0.2, "triangle", 0.09);
+        showToast("⏱️ FUTURE TIME STOP! Enemies frozen for 10s!");
+        updateBattleHUD();
+      }
+      function triggerGoldenTimeStopAbility() {
+        if (!battle || battle.ended || (battle.goldenTimeStopCd || 0) > 0 || battle.enemies.length === 0) return;
+        battle.goldenTimeStopCd = 180;
+        battle.timeStopActive = Math.max(battle.timeStopActive || 0, 20);
+        battle.enemies.forEach(e => {
+          e.stunTimer = Math.max(e.stunTimer || 0, 20);
+          e.hp -= e.maxHp * 0.10;
+        });
+        AudioSys.beep(940, 0.26, "triangle", 0.1);
+        showToast("👑 GOLDEN TIME STOP! Frozen 20s & dealt 10% Max HP!");
+        updateBattleHUD();
+      }
+      function triggerRainbowTimeStopAbility() {
+        if (!battle || battle.ended || (battle.rainbowTimeStopCd || 0) > 0 || battle.enemies.length === 0) return;
+        battle.rainbowTimeStopCd = 100;
+        battle.timeStopActive = Math.max(battle.timeStopActive || 0, 20);
+        battle.enemies.forEach(e => {
+          e.stunTimer = Math.max(e.stunTimer || 0, 20);
+          e.hp -= e.maxHp * 0.05;
+        });
+        AudioSys.beep(990, 0.26, "sine", 0.1);
+        showToast("🌈 RAINBOW TIME STOP! Frozen 20s & dealt 5% Max HP!");
+        updateBattleHUD();
+      }
 
 
       btnAbilityEmergency.addEventListener("click", triggerEmergencyAbility);
@@ -6639,6 +7019,10 @@
       btnAbilityCashSurge.addEventListener("click", triggerCashSurgeAbility);
       btnAbilityTimeStop.addEventListener("click", triggerTimeStopAbility);
       btnAbilityUltraTimeStop.addEventListener("click", triggerUltraTimeStopAbility);
+      btnAbilityChillTimeStop.addEventListener("click", triggerChillTimeStopAbility);
+      btnAbilityFutureTimeStop.addEventListener("click", triggerFutureTimeStopAbility);
+      btnAbilityGoldenTimeStop.addEventListener("click", triggerGoldenTimeStopAbility);
+      btnAbilityRainbowTimeStop.addEventListener("click", triggerRainbowTimeStopAbility);
 
       btnSpeed.addEventListener("click", () => {
         if (!battle) return;
