@@ -1124,7 +1124,7 @@
         { id:"mewing_tv", name:"Mewing TV Man", cat:"TV", rarity:"legendary", cost:960, dmg:185, range:205, rate:0.52, air:true, splash:60, aoe:true, slow:0.55, stun:1.2, farm:0, color:"#e879f9", head:"#f8fafc", suit:"#f8fafc", desc:"LEGENDARY: Iconic white suit & mewing screen glare stuns & slows waves." },
         { id:"leprechaun_cam", name:"Leprechaun Cameraman", cat:"Camera", rarity:"legendary", cost:1020, dmg:210, range:225, rate:0.42, air:true, splash:40, aoe:true, slow:0.35, stun:0, farm:0, color:"#22c55e", head:"#4ade80", suit:"#16a34a", desc:"LEGENDARY: Fires a piercing emerald green laser through all toilets in range!" },
         { id:"laser_gun_cam", name:"Laser Gun Cameraman", cat:"Camera", rarity:"legendary", cost:990, dmg:195, range:235, rate:0.34, air:true, splash:45, aoe:false, slow:0.25, stun:0, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#0f172a", desc:"LEGENDARY: Heavy blue laser rifle blasts rapid cyan-blue beams." },
-        { id:"sigma_drill", name:"Sigma Drillman", cat:"Drill", rarity:"mythic", cost:1750, dmg:1350, range:205, rate:0.36, air:true, splash:65, aoe:true, slow:0.45, stun:6.0, farm:0, color:"#4ade80", head:"#1e293b", suit:"#090d16", desc:"MYTHIC: Fancy tuxedo Drillman! Distracts/stuns toilets for 6s, flexes $ aura & deals ~45k max DPS." },
+        { id:"sigma_drill", name:"Sigma Drillman", cat:"Drill", rarity:"mythic", cost:1750, dmg:1350, range:205, rate:0.36, air:true, splash:65, aoe:true, slow:0.45, stun:1.2, farm:0, color:"#4ade80", head:"#1e293b", suit:"#090d16", desc:"MYTHIC: Fancy tuxedo Drillman! Distracts/stuns toilets for 1.2s, flexes $ aura & deals ~45k max DPS." },
         { id:"upg_titan_tv", name:"Upgraded Titan TV Man", cat:"Titan", rarity:"mythic", cost:1580, dmg:290, range:230, rate:0.48, air:true, splash:75, aoe:true, slow:0.55, stun:1.0, farm:0, color:"#a855f7", head:"#f3e8ff", suit:"#111827", titan:true, desc:"Triple-screen overload & core blade devastation." },
         { id:"astro_core", limited:true, name:"Hyper Upgraded Titan Speakerman", cat:"Exclusive", rarity:"exclusive", cost:2400, dmg:540, range:270, rate:0.35, air:false, splash:95, aoe:true, slow:0.7, stun:1.2, farm:0, color:"#ff3b1d", head:"#18181b", suit:"#b91c1c", titan:true, desc:"EXCLUSIVE: Hypercharged crimson plasma blasters & sonic shockwaves." },
         { id:"green_laser_cam", name:"Green Laser Cameraman", cat:"Exclusive", rarity:"exclusive", cost:500, dmg:440, range:230, rate:0.18, air:true, splash:65, aoe:true, slow:0.55, stun:0.15, farm:0, color:"#22c55e", head:"#1e293b", suit:"#0f172a", desc:"EXCLUSIVE: Costs $500! High-DPS emerald plasma laser melts early & mid waves with moderate slow & light stun." },
@@ -1146,7 +1146,7 @@
         { id:"dj_speaker", shopOnly:true, crateOnly:"boosters_crate", limited:true, name:"DJ Speakerman", cat:"Speaker", rarity:"exclusive", cost:550, dmg:35, range:180, rate:0.55, air:false, splash:35, aoe:true, slow:0.2, stun:0, buffDmg:0.15, farm:0, color:"#f43f5e", head:"#1e293b", suit:"#0f172a", desc:"BOOSTERS CRATE (Common): Turntable Speakerman boosting nearby allies' damage by +15%!" },
         { id:"announcer_cam", shopOnly:true, crateOnly:"boosters_crate", limited:true, name:"Announcer Cameraman", cat:"Camera", rarity:"exclusive", cost:750, dmg:55, range:195, rate:0.50, air:false, splash:0, aoe:false, slow:0.25, stun:0.2, buffRate:0.20, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#1e293b", desc:"BOOSTERS CRATE: Megaphone Cameraman boosting nearby allies' cooldown speed by +20%!" },
         { id:"dj_tv", limited:true, name:"DJ TV Man", cat:"Exclusive", rarity:"exclusive", cost:1450, dmg:140, range:215, rate:0.45, air:true, splash:55, aoe:true, slow:0.45, stun:0.6, buffDmg:0.50, buffRate:0.50, buffRange:0.30, farm:0, color:"#c084fc", head:"#e879f9", suit:"#3b0764", desc:"LIMITED EXCLUSIVE BOOSTER: +50% DMG, +50% Speed (50% cooldown reduction) & +30% Range aura to nearby allies!" },
-        { id:"admin_overlord", shopOnly:true, adminOnly:true, name:"ADMIN OVERLORD", cat:"Admin", rarity:"unobtainable", cost:5000, dmg:45000, range:450, rate:0.08, air:true, splash:220, aoe:true, slow:0.9, stun:3.0, buffDmg:0.75, buffRate:0.85, buffRange:0.35, farm:0, color:"#ff2a55", head:"#18181b", suit:"#090d16", titan:true, desc:"UNOBTAINABLE (Admin Panel Only): System Ban-Hammer (Boss %HP shred & instant-delete), Command Console Gauntlet, Shoulder Spike Pylons, Corrupted Core Beam & Admin Override Aura (+75% DMG, +85% Speed, +35% Range)." }
+        { id:"admin_overlord", shopOnly:true, adminOnly:true, name:"ADMIN OVERLORD", cat:"Admin", rarity:"unobtainable", cost:5000, dmg:675000, range:450, rate:0.08, air:true, splash:220, aoe:true, slow:0.9, stun:3.0, buffDmg:0.75, buffRate:0.85, buffRange:0.35, farm:0, color:"#ff2a55", head:"#18181b", suit:"#090d16", titan:true, desc:"UNOBTAINABLE (Admin Panel Only): System Ban-Hammer (Boss %HP shred & instant-delete), Command Console Gauntlet, Shoulder Spike Pylons, Corrupted Core Beam & Admin Override Aura (+75% DMG, +85% Speed, +35% Range)." }
       ];
 
       const UNIT_BY_ID = Object.fromEntries(UNITS.map(u => [u.id, u]));
@@ -1482,6 +1482,19 @@
         return owned;
       }
 
+      function positionUnitTooltip(clientX, clientY) {
+        const rect = unitHoverTip.getBoundingClientRect();
+        const w = rect.width || 240;
+        const h = rect.height || 160;
+        const x = Math.max(10, Math.min(window.innerWidth - w - 12, clientX + 14));
+        const flipUp = clientY > window.innerHeight * 0.58 || (clientY - 20 + h > window.innerHeight - 10);
+        const y = flipUp
+          ? Math.max(10, clientY - h - 16)
+          : Math.max(10, Math.min(window.innerHeight - h - 10, clientY - 20));
+        unitHoverTip.style.left = x + "px";
+        unitHoverTip.style.top = y + "px";
+      }
+
       function showUnitTooltip(u, clientX, clientY, isShiny = false) {
         if (document.body.classList.contains("mobile-mode")) return;
         const hiddenAdmin = !!(u.adminOnly && !save.unlocked.includes(u.id));
@@ -1491,13 +1504,12 @@
               <strong class="rarity-unobtainable">???</strong>
               <span style="text-transform:uppercase;font-size:9px;" class="rarity-unobtainable">UNOBTAINABLE</span>
             </div>
-            <div style="color:#cbd5e1;margin-bottom:4px;">Cost: <strong>$???</strong> • DMG: <strong>???</strong> • RNG: <strong>???</strong> • Rate: <strong>???</strong></div>
+            <div style="color:#cbd5e1;margin-bottom:4px;">Cost: <strong>$???</strong> • DMG: <strong>???</strong> • DPS: <strong>???</strong> • RNG: <strong>???</strong></div>
             <div class="trait-row" style="margin-bottom:4px;"><span class="trait-tag">???</span></div>
             <div style="color:var(--muted);font-size:10px;">UNDISCOVERED: Unobtainable unit.</div>
           `;
           unitHoverTip.classList.remove("hidden");
-          unitHoverTip.style.left = Math.min(window.innerWidth - 242, clientX + 14) + "px";
-          unitHoverTip.style.top = Math.min(window.innerHeight - 140, Math.max(10, clientY - 20)) + "px";
+          positionUnitTooltip(clientX, clientY);
           return;
         }
         const feats = getUnitFeatures(u).map(f => `<span class="trait-tag">${f}</span>`).join(" ");
@@ -1506,23 +1518,29 @@
         const existsCount = normOwned + shinyOwned;
         const dmgVal = isShiny ? Math.round(u.dmg * 1.35) : u.dmg;
         const farmVal = isShiny ? Math.round(u.farm * 1.25) : u.farm;
+        const dpsVal = (u.dmg > 0 && u.rate > 0)
+          ? Math.round(getUnitWeapons({ unitId: u.id, dmg: dmgVal, range: u.range, rate: u.rate, farm: farmVal, isShiny, level: 1 }, u).reduce((sum, w) => sum + w.dmg / Math.max(0.05, w.rate), 0))
+          : 0;
+        const statParts = [`Cost: <strong>$${u.cost.toLocaleString()}</strong>`];
+        if (u.farm > 0) statParts.push(`Income: <strong style="color:#facc15;">+$${farmVal.toLocaleString()}/wave</strong>`);
+        if (u.dmg > 0 && u.rate > 0) {
+          statParts.push(`DMG: <strong>${dmgVal.toLocaleString()}</strong>`);
+          statParts.push(`DPS: <strong style="color:#4ade80;">${dpsVal.toLocaleString()}</strong>`);
+          statParts.push(`RNG: <strong>${u.range}</strong>`);
+          statParts.push(`Rate: <strong>${u.rate}s</strong>`);
+        }
         unitHoverTip.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
             <strong class="rarity-${u.rarity}">${isShiny ? '<span class="shiny-badge">✨ SHINY</span> ' : ""}${u.name}</strong>
             <span style="text-transform:uppercase;font-size:9px;" class="rarity-${u.rarity}">${u.rarity}</span>
           </div>
-          <div style="color:#cbd5e1;margin-bottom:4px;">
-            Cost: <strong>$${u.cost}</strong> • ${u.farm ? `Income: <strong>+$${farmVal}/wave</strong>` : `DMG: <strong>${dmgVal}</strong> • RNG: <strong>${u.range}</strong> • Rate: <strong>${u.rate}s</strong>`}
-          </div>
+          <div style="color:#cbd5e1;margin-bottom:4px;line-height:1.35;">${statParts.join(" • ")}</div>
           <div class="trait-row" style="margin-bottom:4px;">${feats}</div>
           <div style="color:#7dd3fc;font-size:10px;font-weight:700;margin-bottom:3px;">Exists (Your Save): ${existsCount.toLocaleString()} (✨${shinyOwned} Shiny)</div>
           <div style="color:var(--muted);font-size:10px;">${isShiny ? "SHINY BONUS: +35% DMG / +25% Farm! " : ""}${u.desc}</div>
         `;
         unitHoverTip.classList.remove("hidden");
-        const x = Math.min(window.innerWidth - 242, clientX + 14);
-        const y = Math.min(window.innerHeight - 140, Math.max(10, clientY - 20));
-        unitHoverTip.style.left = x + "px";
-        unitHoverTip.style.top = y + "px";
+        positionUnitTooltip(clientX, clientY);
       }
 
       function hideUnitTooltip() {
@@ -1650,7 +1668,7 @@
               <div style="color:var(--muted);font-size:10px;">${u.cat} • <span class="rarity-${u.rarity}" style="text-transform:uppercase;font-weight:800;">${u.rarity}</span> • $${u.cost} ${u.farm ? `• +$${u.farm}/wave` : `• DMG ${u.dmg}`}</div>
               <div style="color:#cbd5e1;font-size:10.5px;line-height:1.35;">${u.desc}</div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px;gap:8px;">
-                <span style="font-size:10.5px;color:${owned > 0 ? "#4ade80" : "#94a3b8"};font-weight:700;">Owned: x${owned}</span>
+                <span style="font-size:10.5px;color:${owned > 0 ? "#4ade80" : "#94a3b8"};font-weight:700;">Owned: x${owned}${isGem ? ` <span style="color:#fde047;font-size:9.5px;">• ✨ ${Math.round(SHINY_CHANCE * 100)}% Shiny</span>` : ""}</span>
                 <button class="btn ${isGem ? "primary" : "amber"} buy-shop-unit-btn" data-uid="${u.id}" ${canAfford ? "" : "disabled"} style="padding:5px 10px;font-weight:800;">
                   Buy ${offer.price.toLocaleString()} ${isGem ? "💎" : "🪙"}
                 </button>
@@ -1679,16 +1697,27 @@
               if (save.credits < offer.price) { showToast("Not enough Coins!"); return; }
               save.credits -= offer.price;
             }
+            const isShiny = isGem && (adminForceShiny || (Math.random() < SHINY_CHANCE));
             if (!save.unlocked.includes(u.id)) save.unlocked.push(u.id);
             if (!save.unitCounts) save.unitCounts = {};
-            save.unitCounts[u.id] = (save.unitCounts[u.id] || 0) + 1;
+            if (!save.shinyCounts) save.shinyCounts = {};
+            if (isShiny) {
+              save.shinyCounts[u.id] = (save.shinyCounts[u.id] || 0) + 1;
+            } else {
+              save.unitCounts[u.id] = (save.unitCounts[u.id] || 0) + 1;
+            }
             writeSave();
             renderLobbyStats();
             renderUnitShop();
             renderInventory();
             renderIndex();
-            AudioSys.beep(620, 0.12, "triangle", 0.08);
-            showToast(`Purchased ${u.name} for ${offer.price.toLocaleString()} ${isGem ? "💎" : "🪙"}!`);
+            if (isShiny) {
+              AudioSys.beep(880, 0.18, "triangle", 0.1);
+              showToast(`✨ SHINY! Purchased ✨ Shiny ${u.name} for ${offer.price.toLocaleString()} 💎!`);
+            } else {
+              AudioSys.beep(620, 0.12, "triangle", 0.08);
+              showToast(`Purchased ${u.name} for ${offer.price.toLocaleString()} ${isGem ? "💎" : "🪙"}!`);
+            }
           });
         });
       }
@@ -2203,10 +2232,14 @@
         const m = MODES[modeId] || MODES.normal;
         if (resumeData) {
           battle = resumeData;
+          if (!Array.isArray(battle.loadout)) {
+            battle.loadout = Array.isArray(save.loadout) ? [...save.loadout] : [];
+          }
         } else {
           battle = {
             modeId,
             mapId: modeId === "endless" ? "void" : (selectedMapId === "void" ? "city" : selectedMapId),
+            loadout: Array.isArray(save.loadout) ? [...save.loadout] : [],
             cash: m.startCash + (save.endlessRank || 0) * 35,
             hp: m.hp,
             maxHp: m.hp,
@@ -2447,7 +2480,8 @@
           save.loadout = UNITS.filter(u => u.starter).map(u => u.id).slice(0, cap);
           writeSave();
         }
-        let equipped = save.loadout.slice(0, cap).map(entry => {
+        const activeLoadout = (battle && Array.isArray(battle.loadout)) ? battle.loadout : save.loadout;
+        let equipped = activeLoadout.slice(0, cap).map(entry => {
           const p = parseLoadoutEntry(entry);
           const u = p ? UNITS.find(x => x.id === p.unitId) : null;
           return u ? { entry, u, isShiny: p.isShiny } : null;
@@ -7076,8 +7110,9 @@
         }
         if (slotNum !== null) {
           const cap = getMaxSlots();
-          if (slotNum <= cap && save.loadout[slotNum - 1]) {
-            const uid = save.loadout[slotNum - 1];
+          const activeLoadout = (battle && Array.isArray(battle.loadout)) ? battle.loadout : save.loadout;
+          if (slotNum <= cap && activeLoadout[slotNum - 1]) {
+            const uid = activeLoadout[slotNum - 1];
             selectedUnitId = (selectedUnitId === uid) ? null : uid;
             selectedTower = null; sellConfirmArmed = false; inspector.classList.add("hidden"); renderDock();
           }
