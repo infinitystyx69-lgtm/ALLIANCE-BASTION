@@ -907,6 +907,7 @@
           <button class="ability-btn hidden" id="btnAbilityFutureTimeStop" style="border-color:#fb923c;color:#fed7aa;">⏱️ Future Time Stop (10s)</button>
           <button class="ability-btn hidden" id="btnAbilityGoldenTimeStop" style="border-color:#facc15;color:#fef08a;">👑 Golden Time Stop (20s • 10% HP)</button>
           <button class="ability-btn hidden" id="btnAbilityRainbowTimeStop" style="border-color:#e879f9;color:#f5d0fe;">🌈 Rainbow Time Stop (20s • 5% HP)</button>
+          <button class="ability-btn hidden" id="btnAbilityAstralRift" style="border-color:#818cf8;color:#c7d2fe;">🌌 Astral Rift</button>
         </div>
 
         <div class="inspector hidden" id="inspector">
@@ -923,7 +924,10 @@
         </div>
       </div>
 
-      <div class="unit-dock" id="dockUnits"></div>
+      <div class="unit-dock" id="dockUnits">
+        <div id="dockBtns" style="display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-width:0;overflow-x:auto;"></div>
+        <div id="dockPlacementPill" title="Units Placed / Placement Limit" style="flex-shrink:0;padding:6px 11px;border-radius:10px;background:var(--panel-2);border:1.5px solid rgba(56,189,248,0.45);font-size:12px;font-weight:900;color:#7dd3fc;white-space:nowrap;">0/10</div>
+      </div>
     </div>
   </div>
 
@@ -967,7 +971,7 @@
           <button class="adm-tile" id="admShinyAll"><span>✨ Grant All Shiny</span><span class="adm-sub">+1 Shiny of every unit</span></button>
           <button class="adm-tile" id="admShinyToggle"><span>🎲 Shiny Odds: 1%</span><span class="adm-sub">Toggle 100% shiny rolls</span></button>
           <button class="adm-tile" id="admLuckToggle"><span>🍀 Roll Luck: Normal</span><span class="adm-sub">Boost rare/mythic/godly odds</span></button>
-          <button class="adm-tile" id="admRankUp"><span>♾️ +5 Endless Ranks</span><span class="adm-sub">Unlock slots &amp; abilities</span></button>
+          <button class="adm-tile" id="admRankUp"><span>♾️ +25 Endless Ranks</span><span class="adm-sub">Unlock slots, limits &amp; abilities</span></button>
           <button class="adm-tile" id="admOverlordNormal" style="border-color:rgba(244,63,94,0.55);"><span>👑 ADMIN OVERLORD (Normal)</span><span class="adm-sub">Grant 1 Unobtainable unit (max 1)</span></button>
           <button class="adm-tile" id="admOverlordShiny" style="border-color:rgba(251,191,36,0.65);"><span>✨ ADMIN OVERLORD (Shiny)</span><span class="adm-sub">Grant 1 Shiny Unobtainable (max 1)</span></button>
         </div>
@@ -978,6 +982,7 @@
           <button class="adm-tile" id="admMaxAll"><span>⚡ Max All Units</span><span class="adm-sub">Upgrade placed units to Lv 3</span></button>
           <button class="adm-tile" id="admSkipWave"><span>⏭ Skip +1 Wave</span><span class="adm-sub">Advance wave immediately</span></button>
           <button class="adm-tile" id="admGodMode"><span>🛡️ God Mode (9999 HP)</span><span class="adm-sub">Fortify Alliance HQ</span></button>
+          <button class="adm-tile" id="admInfPlacement"><span>♾️ Infinite Placement: OFF</span><span class="adm-sub">Bypass unit placement limit</span></button>
           <button class="adm-tile" id="admClearEnemies"><span>💥 Nuke Active Toilets</span><span class="adm-sub">Clear current threats</span></button>
           <button class="adm-tile" id="admSpawnBoss"><span>👑 Spawn Astro Boss</span><span class="adm-sub">Deploy 5,000 HP test boss</span></button>
           <div class="adm-tile" style="grid-column: span 2; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:8px; cursor:default;">
@@ -1419,6 +1424,11 @@
         if (save.endlessRank >= 5) return 6;
         return 5;
       }
+      function getPlacementLimit() {
+        if (adminInfinitePlacement) return Infinity;
+        const base = (battle && battle.modeId === "endless") ? 15 : 10;
+        return base + Math.floor((save.endlessRank || 0) / 10);
+      }
       function getXpForNextRank(rank) {
         return Math.floor(120 + rank * 45 + Math.pow(rank, 1.35) * 4);
       }
@@ -1449,6 +1459,7 @@
 
       let adminForceShiny = false;
       let adminLuckBoost = false;
+      let adminInfinitePlacement = false;
       const SHINY_CHANCE = 0.01;
 
       function parseLoadoutEntry(entry) {
@@ -1498,6 +1509,7 @@
       const btnAbilityFutureTimeStop = document.getElementById("btnAbilityFutureTimeStop");
       const btnAbilityGoldenTimeStop = document.getElementById("btnAbilityGoldenTimeStop");
       const btnAbilityRainbowTimeStop = document.getElementById("btnAbilityRainbowTimeStop");
+      const btnAbilityAstralRift = document.getElementById("btnAbilityAstralRift");
       const TIME_STOP_UNIT_IDS = new Set(["titan_clock", "upg_titan_clock", "chill_clock_guy", "future_large_clock", "golden_future_large_clock", "rainbow_future_large_clock"]);
 
       const inspector = document.getElementById("inspector");
@@ -2349,6 +2361,7 @@
             futureTimeStopCd: 0,
             goldenTimeStopCd: 0,
             rainbowTimeStopCd: 0,
+            astralRiftCd: 0,
             timeStopActive: 0,
             ended: false
           };
@@ -2446,6 +2459,23 @@
           }
         }
 
+
+        const hasPhantomTitan = battle.towers.some(t => t.unitId === "phantom_titan_tv");
+        btnAbilityAstralRift.classList.toggle("hidden", !hasPhantomTitan);
+        if (hasPhantomTitan) {
+          const cd = battle.astralRiftCd || 0;
+          btnAbilityAstralRift.disabled = cd > 0 || battle.enemies.length === 0;
+          btnAbilityAstralRift.textContent = cd > 0 ? `🌌 Astral Rift (${Math.ceil(cd)}s)` : "🌌 Astral Rift";
+        }
+
+        const pill = document.getElementById("dockPlacementPill");
+        if (pill) {
+          const lim = getPlacementLimit();
+          const limStr = lim === Infinity ? "∞" : lim;
+          pill.textContent = `${battle.towers.length}/${limStr}`;
+          pill.style.borderColor = (lim !== Infinity && battle.towers.length >= lim) ? "rgba(239,68,68,0.75)" : "rgba(56,189,248,0.45)";
+          pill.style.color = (lim !== Infinity && battle.towers.length >= lim) ? "#fca5a5" : "#7dd3fc";
+        }
 
         // Keep open unit inspector stats, boosted damage, kills & upgrade button live
         if (selectedTower && !inspector.classList.contains("hidden")) {
@@ -2573,7 +2603,7 @@
           list[0].aoe = true;
           list[0].color = "#38bdf8";
           list.push({ name: "Phantom Screen Glare", dmg: baseDmg * 0.88, range: baseRng * 1.1, rate: Math.max(0.24, baseRate * 0.95), color: "#a855f7", kind: "beam", aoe: false, splash: 120, slow: 0.75, stun: 0.9 });
-          list.push({ name: "Astral Rift Summon", dmg: baseDmg * 1.6, range: baseRng * 1.15, rate: 5.5, color: "#818cf8", kind: "chrono", aoe: true, splash: 165, slow: 0.8, stun: 1.5, knockback: 2 });
+          list.push({ name: "Astral Rift Summon", dmg: baseDmg * 1.6, range: baseRng * 1.15, rate: 22.0, color: "#818cf8", kind: "chrono", aoe: true, splash: 165, slow: 0.8, stun: 1.5, knockback: 1 });
         }
         if (u.id === "scientist_cam_1337") {
           return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
@@ -2711,7 +2741,7 @@
           const u = p ? UNITS.find(x => x.id === p.unitId) : null;
           return u ? { entry, u, isShiny: p.isShiny } : null;
         }).filter(Boolean);
-        const du = document.getElementById("dockUnits");
+        const du = document.getElementById("dockBtns") || document.getElementById("dockUnits");
         if (equipped.length === 0) {
           du.innerHTML = `<div style="color:var(--muted);font-size:11px;padding:8px 14px;font-weight:700;">No units equipped (0/${cap})</div>`;
           return;
@@ -3651,7 +3681,7 @@
           e.x = pts[0].x; e.y = pts[0].y; e.wp = 1;
           battle.floatTexts.push({ x: e.x, y: e.y - 16, text: "FLUSHED!", life: 1.0, color: "#38bdf8" });
         });
-        battle.emergencyCd = 25;
+        battle.emergencyCd = 60;
         AudioSys.beep(320, 0.25, "sine", 0.09);
         showToast(`Sent ${targets.length} leading toilets back to start!`);
         updateBattleHUD();
@@ -3722,6 +3752,7 @@
         if (battle.futureTimeStopCd > 0) battle.futureTimeStopCd = Math.max(0, battle.futureTimeStopCd - simDt);
         if (battle.goldenTimeStopCd > 0) battle.goldenTimeStopCd = Math.max(0, battle.goldenTimeStopCd - simDt);
         if (battle.rainbowTimeStopCd > 0) battle.rainbowTimeStopCd = Math.max(0, battle.rainbowTimeStopCd - simDt);
+        if (battle.astralRiftCd > 0) battle.astralRiftCd = Math.max(0, battle.astralRiftCd - simDt);
         if (battle.timeStopActive > 0) battle.timeStopActive = Math.max(0, battle.timeStopActive - simDt);
 
         if (battle.waveActive) {
@@ -4050,7 +4081,7 @@
                       const ptsKb = getPathPoints();
                       e.wp = Math.max(1, (e.wp || 1) - w.knockback);
                       e.x = ptsKb[e.wp - 1].x; e.y = ptsKb[e.wp - 1].y;
-                      e._kbCd = 2.5;
+                      e._kbCd = 6.0;
                     }
                   }
 
@@ -7512,6 +7543,22 @@
         showToast("👑 GOLDEN TIME STOP! Frozen 20s & dealt 10% Max HP!");
         updateBattleHUD();
       }
+      function triggerAstralRiftAbility() {
+        if (!battle || battle.ended || (battle.astralRiftCd || 0) > 0 || battle.enemies.length === 0) return;
+        const pts = getPathPoints();
+        const sorted = [...battle.enemies].sort((a, b) => (b.wp - a.wp) || (b.x - a.x)).slice(0, 5);
+        sorted.forEach(e => {
+          spawnSparks(e.x, e.y, "#818cf8", 8);
+          e.wp = Math.max(1, (e.wp || 1) - 3);
+          e.x = pts[e.wp - 1].x; e.y = pts[e.wp - 1].y;
+          e.hp -= e.maxHp * 0.08;
+          battle.floatTexts.push({ x: e.x, y: e.y - 18, text: "🌌 ASTRAL RIFT!", life: 1.0, color: "#c084fc" });
+        });
+        battle.astralRiftCd = 45;
+        AudioSys.beep(520, 0.25, "sine", 0.09);
+        showToast(`🌌 Astral Rift warped ${sorted.length} toilets backward!`);
+        updateBattleHUD();
+      }
       function triggerRainbowTimeStopAbility() {
         if (!battle || battle.ended || (battle.rainbowTimeStopCd || 0) > 0 || battle.enemies.length === 0) return;
         battle.rainbowTimeStopCd = 100;
@@ -7535,6 +7582,7 @@
       btnAbilityFutureTimeStop.addEventListener("click", triggerFutureTimeStopAbility);
       btnAbilityGoldenTimeStop.addEventListener("click", triggerGoldenTimeStopAbility);
       btnAbilityRainbowTimeStop.addEventListener("click", triggerRainbowTimeStopAbility);
+      btnAbilityAstralRift.addEventListener("click", triggerAstralRiftAbility);
 
       btnSpeed.addEventListener("click", () => {
         if (!battle) return;
@@ -7644,6 +7692,11 @@
         const u = pEntry ? UNITS.find(un => un.id === pEntry.unitId) : null;
         if (!u) return;
         if (battle.cash < u.cost) { showToast("Not enough cash!"); return; }
+        const placeLim = getPlacementLimit();
+        if (battle.towers.length >= placeLim) {
+          showToast(`Placement limit reached (${battle.towers.length}/${placeLim})!`);
+          return;
+        }
         if (u.maxPlace && battle.towers.filter(t => t.unitId === u.id).length >= u.maxPlace) {
           showToast(`Max ${u.maxPlace} ${u.name} per battle!`);
           return;
@@ -7891,7 +7944,7 @@
       });
       document.getElementById("admRankUp").addEventListener("click", () => {
         if (!adminUnlocked) return;
-        save.endlessRank += 5; checkRank100Unlock(); writeSave(); renderLobbyStats(); renderModeCards(); renderInventory();
+        save.endlessRank += 25; checkRank100Unlock(); writeSave(); renderLobbyStats(); renderModeCards(); renderInventory();
         if (battle) { renderDock(); updateBattleHUD(); }
         showToast(`Endless Rank: ${save.endlessRank}`);
       });
@@ -7956,6 +8009,15 @@
       document.getElementById("admWarpWaveBtn").addEventListener("click", warpToWave);
       document.getElementById("admWarpWaveInput").addEventListener("keydown", e => {
         if (e.key === "Enter") { e.preventDefault(); warpToWave(); }
+      });
+      document.getElementById("admInfPlacement").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        adminInfinitePlacement = !adminInfinitePlacement;
+        const btn = document.getElementById("admInfPlacement");
+        btn.querySelector("span").textContent = `♾️ Infinite Placement: ${adminInfinitePlacement ? "ON" : "OFF"}`;
+        btn.classList.toggle("active-toggle", adminInfinitePlacement);
+        if (battle) { renderDock(); updateBattleHUD(); }
+        showToast(`Infinite Placement ${adminInfinitePlacement ? "ENABLED (∞)" : "DISABLED"}`);
       });
       document.getElementById("admGodMode").addEventListener("click", () => {
         if (!adminUnlocked || !battle) return;
