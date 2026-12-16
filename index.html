@@ -37,22 +37,25 @@
     .hidden { display: none !important; }
 
     .app {
+      position: fixed;
+      inset: 0;
       width: 100%;
+      height: 100%;
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      position: relative;
       overflow: hidden;
     }
 
     .topbar {
-      height: 52px;
+      min-height: 52px;
       background: rgba(12, 16, 28, 0.95);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
+      flex-wrap: wrap;
+      padding: 4px 12px;
       gap: 8px;
       z-index: 30;
       flex-shrink: 0;
@@ -452,7 +455,9 @@
     .ability-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .unit-dock {
+      position: relative;
       height: 78px;
+      min-height: 78px;
       background: rgba(12, 16, 28, 0.96);
       border-top: 1px solid var(--border);
       display: flex;
@@ -460,9 +465,10 @@
       justify-content: center;
       padding: 6px 10px;
       gap: 6px;
-      z-index: 20;
+      z-index: 30;
       flex-shrink: 0;
-      overflow: hidden;
+      overflow-x: auto;
+      overflow-y: hidden;
     }
 
     .deploy-btn {
@@ -865,6 +871,7 @@
             </div>
             <div class="loadout-slots" id="loadoutSlots"></div>
           </div>
+          <div style="margin:8px 0 6px;"><input type="search" id="inventorySearch" placeholder="🔍 Search owned units (name, category, rarity)..." style="width:100%;max-width:420px;padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:12px;outline:none;" /></div>
           <div class="filter-row" id="inventoryFilters"></div>
           <div class="armory-grid" id="inventoryGrid"></div>
         </div>
@@ -877,6 +884,7 @@
               <div style="font-size:12px;color:var(--muted);">All <span class="js-unit-count">47</span> units across Common to Ultimate. Hover any unit for stats, traits &amp; Exists count.</div>
             </div>
           </div>
+          <div style="margin:8px 0 6px;"><input type="search" id="indexSearch" placeholder="🔍 Search all units (name, category, rarity)..." style="width:100%;max-width:420px;padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:12px;outline:none;" /></div>
           <div class="filter-row" id="indexFilters"></div>
           <div class="armory-grid" id="indexGrid"></div>
         </div>
@@ -1075,18 +1083,18 @@
       // =========================================================
       const UNITS = [
         // COMMON (5)
-        { id:"cameraman", name:"Cameraman", cat:"Camera", rarity:"common", cost:80, dmg:14, range:115, rate:0.45, air:false, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#cbd5e1", head:"#e2e8f0", suit:"#1e293b", starter:true, desc:"Frontline Alliance scout with rapid pulse blaster." },
-        { id:"speakerman", name:"Speakerman", cat:"Speaker", rarity:"common", cost:110, dmg:16, range:105, rate:0.55, air:false, splash:0, aoe:true, slow:0, stun:0, farm:0, color:"#f87171", head:"#334155", suit:"#1e293b", starter:true, desc:"Emits 360° AOE bass shockwaves." },
-        { id:"plunger_cam", name:"Plunger Cameraman", cat:"Camera", rarity:"common", cost:130, dmg:24, range:90, rate:0.42, air:false, splash:0, aoe:false, slow:0, stun:0.35, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#0f172a", starter:true, desc:"Melee plunger strike stuns toilets briefly." },
-        { id:"cam_turret", name:"Camera Sentry", cat:"Camera", rarity:"common", cost:150, dmg:18, range:155, rate:0.35, air:true, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#94a3b8", head:"#cbd5e1", suit:"#334155", starter:true, desc:"Automated anti-air & ground sentry." },
-        { id:"cam_hq_farm", name:"Camera HQ Farm", cat:"Farm", rarity:"common", cost:250, dmg:0, range:65, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:125, color:"#eab308", head:"#fde047", suit:"#334155", starter:true, desc:"FARM: Generates +$125 per wave." },
+        { id:"cameraman", name:"Cameraman", cat:"Camera", rarity:"common", cost:75, dmg:32, range:130, rate:0.36, air:false, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#cbd5e1", head:"#e2e8f0", suit:"#1e293b", starter:true, desc:"Frontline Alliance scout with rapid pulse blaster." },
+        { id:"speakerman", name:"Speakerman", cat:"Speaker", rarity:"common", cost:100, dmg:34, range:125, rate:0.45, air:false, splash:0, aoe:true, slow:0, stun:0, farm:0, color:"#f87171", head:"#334155", suit:"#1e293b", starter:true, desc:"Emits 360° AOE bass shockwaves." },
+        { id:"plunger_cam", name:"Plunger Cameraman", cat:"Camera", rarity:"common", cost:120, dmg:52, range:105, rate:0.34, air:false, splash:0, aoe:false, slow:0, stun:0.55, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#0f172a", starter:true, desc:"Melee plunger strike stuns toilets briefly." },
+        { id:"cam_turret", name:"Camera Sentry", cat:"Camera", rarity:"common", cost:140, dmg:38, range:175, rate:0.26, air:true, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#94a3b8", head:"#cbd5e1", suit:"#334155", starter:true, desc:"Automated anti-air & ground sentry." },
+        { id:"cam_hq_farm", name:"Camera HQ Farm", cat:"Farm", rarity:"common", cost:220, dmg:0, range:65, rate:0, air:false, splash:0, aoe:false, slow:0, stun:0, farm:240, color:"#eab308", head:"#fde047", suit:"#334155", starter:true, desc:"FARM: Generates +$240 per wave." },
         { id:"scout_speaker", name:"Scout Speakerman", cat:"Speaker", rarity:"common", cost:95, dmg:13, range:120, rate:0.34, air:false, splash:0, aoe:true, slow:0, stun:0, farm:0, color:"#fb923c", head:"#475569", suit:"#1e293b", desc:"Fast-firing starter Speakerman with rapid bass pulses." },
         { id:"wrench_cam", name:"Mechanic Cameraman", cat:"Camera", rarity:"common", cost:125, dmg:22, range:95, rate:0.45, air:false, splash:0, aoe:false, slow:0.25, stun:0, farm:0, color:"#60a5fa", head:"#cbd5e1", suit:"#334155", desc:"Heavy-wrench frontline Cameraman that slows toilets." },
         { id:"flash_cam", name:"Flashlight Cameraman", cat:"Camera", rarity:"common", cost:105, dmg:15, range:130, rate:0.4, air:false, splash:0, aoe:false, slow:0.2, stun:0, farm:0, color:"#fde047", head:"#e2e8f0", suit:"#1e293b", desc:"Bright spotlight beam slows advancing toilets." },
         { id:"mini_speaker", name:"Mini Speakerman", cat:"Speaker", rarity:"common", cost:85, dmg:12, range:95, rate:0.35, air:false, splash:0, aoe:true, slow:0, stun:0, farm:0, color:"#f87171", head:"#475569", suit:"#111827", desc:"Compact, fast-firing AOE bass unit." },
 
         // UNCOMMON (5)
-        { id:"tv_man", name:"TV Man", cat:"TV", rarity:"uncommon", cost:190, dmg:22, range:130, rate:0.75, air:false, splash:0, aoe:true, slow:0.35, stun:0.4, farm:0, color:"#c084fc", head:"#a855f7", suit:"#1e1b4b", starter:true, desc:"Purple screen AOE slows & stuns toilets." },
+        { id:"tv_man", name:"TV Man", cat:"TV", rarity:"uncommon", cost:175, dmg:48, range:145, rate:0.55, air:false, splash:0, aoe:true, slow:0.45, stun:0.6, farm:0, color:"#c084fc", head:"#a855f7", suit:"#1e1b4b", starter:true, desc:"Purple screen AOE slows & stuns toilets." },
         { id:"knife_speaker", name:"Dark Speakerman", cat:"Speaker", rarity:"uncommon", cost:180, dmg:32, range:105, rate:0.38, air:false, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#ef4444", head:"#1e293b", suit:"#090d16", desc:"Dual-blade & sonic burst specialist." },
         { id:"laser_cam", name:"Laser Cameraman", cat:"Camera", rarity:"uncommon", cost:210, dmg:26, range:150, rate:0.4, air:true, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#1e293b", desc:"High-precision laser hits ground & air." },
         { id:"twin_cam", name:"Twin-Blaster Cameraman", cat:"Camera", rarity:"uncommon", cost:205, dmg:20, range:165, rate:0.28, air:true, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#38bdf8", head:"#f1f5f9", suit:"#0f172a", desc:"Dual-pistol Alliance marksman that targets air & ground." },
@@ -1168,6 +1176,11 @@
         { id:"dj_speaker", shopOnly:true, crateOnly:"boosters_crate", limited:true, name:"DJ Speakerman", cat:"Speaker", rarity:"exclusive", cost:550, dmg:35, range:180, rate:0.55, air:false, splash:35, aoe:true, slow:0.2, stun:0, buffDmg:0.15, farm:0, color:"#f43f5e", head:"#1e293b", suit:"#0f172a", desc:"BOOSTERS CRATE (Common): Turntable Speakerman boosting nearby allies' damage by +15%!" },
         { id:"announcer_cam", shopOnly:true, crateOnly:"boosters_crate", limited:true, name:"Announcer Cameraman", cat:"Camera", rarity:"exclusive", cost:750, dmg:55, range:195, rate:0.50, air:false, splash:0, aoe:false, slow:0.25, stun:0.2, buffRate:0.20, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#1e293b", desc:"BOOSTERS CRATE: Megaphone Cameraman boosting nearby allies' cooldown speed by +20%!" },
         { id:"dj_tv", limited:true, name:"DJ TV Man", cat:"Exclusive", rarity:"exclusive", cost:1450, dmg:140, range:215, rate:0.45, air:true, splash:55, aoe:true, slow:0.45, stun:0.6, buffDmg:0.50, buffRate:0.50, buffRange:0.30, farm:0, color:"#c084fc", head:"#e879f9", suit:"#3b0764", desc:"LIMITED EXCLUSIVE BOOSTER: +50% DMG, +50% Speed (50% cooldown reduction) & +30% Range aura to nearby allies!" },
+        { id:"scout_drillman", shopOnly:true, crateOnly:"phantom_crate", limited:true, name:"Scout Drillman", cat:"Drill", rarity:"exclusive", cost:280, dmg:58, range:120, rate:0.34, air:false, splash:25, aoe:false, slow:0.2, stun:0.4, farm:0, color:"#f97316", head:"#ea580c", suit:"#1e293b", desc:"PHANTOM CRATE (50%): Wrist-Mounted Mini Drills + Helmet Bore heavy headbutt strike!" },
+        { id:"plasma_cameraman", shopOnly:true, crateOnly:"phantom_crate", limited:true, name:"Plasma Cameraman", cat:"Camera", rarity:"exclusive", cost:520, dmg:95, range:195, rate:0.20, air:true, splash:30, aoe:false, slow:0.25, stun:0, farm:0, color:"#22c55e", head:"#14532d", suit:"#0f172a", desc:"PHANTOM CRATE (30%): Neon Plasma Minigun rapid fire + Overheated Barrel Burst every 10s!" },
+        { id:"sonic_speakerman", shopOnly:true, crateOnly:"phantom_crate", limited:true, name:"Sonic Speakerman", cat:"Speaker", rarity:"exclusive", cost:950, dmg:260, range:185, rate:0.42, air:true, splash:95, aoe:true, slow:0.4, stun:0.5, farm:0, color:"#ef4444", head:"#7f1d1d", suit:"#18181b", desc:"PHANTOM CRATE (15%): Twin Bass-Cannon Gauntlets (knockback) + Shoulder Speaker Array stun!" },
+        { id:"chrono_clockman", shopOnly:true, crateOnly:"phantom_crate", limited:true, name:"Chrono Clockman", cat:"Clock", rarity:"exclusive", cost:1850, dmg:720, range:220, rate:0.36, air:true, splash:115, aoe:true, slow:0.5, stun:0.8, buffRate:0.12, farm:0, color:"#facc15", head:"#eab308", suit:"#1e1b4b", desc:"PHANTOM CRATE (4.5%): Golden Time-Blade + 3s Temporal Freeze + Gearwork Aura (+12% ally speed)!" },
+        { id:"phantom_titan_tv", shopOnly:true, crateOnly:"phantom_crate", limited:true, stunImmune:true, name:"Phantom Titan TV", cat:"Titan", rarity:"exclusive", cost:4200, dmg:2600, range:285, rate:0.32, air:true, splash:140, aoe:true, slow:0.65, stun:1.2, farm:0, titan:true, color:"#818cf8", head:"#312e81", suit:"#0f172a", desc:"PHANTOM CRATE (0.5%): Ether Energy Spear, Phantom Screen Glare, Astral Rift teleport-back & Starry Ether Cloak (Stun Immune)!" },
         { id:"speaker_repair_drone", limited:true, shopOnly:true, name:"Speaker Repair Drone", cat:"Speaker", rarity:"exclusive", cost:1200, dmg:145, range:215, rate:0.42, air:true, splash:55, aoe:true, slow:0.35, stun:0, repairBlocks:3, farm:0, color:"#10b981", head:"#34d399", suit:"#0f172a", desc:"LIMITED SHOP EXCLUSIVE: Hovering Speaker Drone that wakes stunned allies, restores +3 Blocks every 4.5s & fires Sonic Repair Waves!" },
         { id:"scientist_cam_1337", limited:true, shopOnly:true, name:"Scientist Cameraman 1337", cat:"Exclusive", rarity:"exclusive", cost:3200, dmg:20000, range:250, rate:0.20, air:true, splash:55, aoe:false, slow:0.35, stun:0, farm:3000, color:"#38bdf8", head:"#f8fafc", suit:"#f8fafc", desc:"LIMITED SHOP EXCLUSIVE (30k 💎): White-coat Scientist Cameraman wielding the 1337 Beam Cannon (100k starting DPS) + $3,000/wave Farm!" },
         { id:"admin_overlord", shopOnly:true, adminOnly:true, name:"ADMIN OVERLORD", cat:"Admin", rarity:"unobtainable", cost:5000, dmg:675000, range:450, rate:0.08, air:true, splash:220, aoe:true, slow:0.9, stun:3.0, buffDmg:0.75, buffRate:0.85, buffRange:0.35, farm:0, color:"#ff2a55", head:"#18181b", suit:"#090d16", titan:true, desc:"UNOBTAINABLE (Admin Panel Only): System Ban-Hammer (Boss %HP shred & instant-delete), Command Console Gauntlet, Shoulder Spike Pylons, Corrupted Core Beam & Admin Override Aura (+75% DMG, +85% Speed, +35% Range)." }
@@ -1241,6 +1254,19 @@
             dj_speaker: 70,
             announcer_cam: 29.5,
             dj_tv: 0.5
+          }
+        },
+        {
+          id: "phantom_crate", name: "Phantom Crate", icon: "👻", cost: 500,
+          desc: "Limited Exclusive Crate: Scout Drillman (50%), Plasma Cameraman (30%), Sonic Speakerman (15%), Chrono Clockman (4.5%) & Phantom Titan TV (0.5%)!",
+          poolFilter: u => u.crateOnly === "phantom_crate",
+          odds: { exclusive: 100 },
+          unitWeights: {
+            scout_drillman: 50,
+            plasma_cameraman: 30,
+            sonic_speakerman: 15,
+            chrono_clockman: 4.5,
+            phantom_titan_tv: 0.5
           }
         }
       ];
@@ -1582,6 +1608,8 @@
       // =========================================================
       let selectedMode = "normal";
       let armoryFilter = "All";
+      let inventorySearchQuery = "";
+      let indexSearchQuery = "";
       let lobbyTime = 0;
 
       function renderLobbyStats() {
@@ -1990,8 +2018,10 @@
           : f === "Drill" ? (u.cat === "Drill" || u.id.includes("drill"))
           : u.cat === f);
         const entries = [];
+        const invQ = (inventorySearchQuery || "").trim().toLowerCase();
         UNITS.forEach(u => {
           if (!matchesCat(u, armoryFilter)) return;
+          if (invQ && !(u.name + " " + u.cat + " " + u.rarity + " " + (u.desc || "")).toLowerCase().includes(invQ)) return;
           if ((save.shinyCounts[u.id] || 0) > 0) entries.push({ u, isShiny: true, count: save.shinyCounts[u.id] });
           if ((save.unitCounts[u.id] || 0) > 0) entries.push({ u, isShiny: false, count: save.unitCounts[u.id] });
         });
@@ -2094,17 +2124,25 @@
         }));
 
         const isLim = u => !!u.limited;
-        const list = UNITS.filter(u => indexFilter === "All"
-          || (indexFilter === "Unobtainable" ? u.rarity === "unobtainable"
-          : indexFilter === "Ultimate" ? u.rarity === "ultimate"
-          : indexFilter === "Exclusive" ? (u.cat === "Exclusive" || u.rarity === "exclusive")
-          : indexFilter === "Limited" ? isLim(u)
-          : indexFilter === "Boosters" ? (u.buffRate > 0 || u.buffDmg > 0 || u.buffRange > 0)
-          : indexFilter === "Farm" ? (u.cat === "Farm" || u.farm > 0)
-          : indexFilter === "Titan" ? (u.cat === "Titan" || !!u.titan)
-          : indexFilter === "Clock" ? (u.cat === "Clock" || u.id.includes("clock"))
-          : indexFilter === "Drill" ? (u.cat === "Drill" || u.id.includes("drill"))
-          : u.cat === indexFilter));
+        const idxQ = (indexSearchQuery || "").trim().toLowerCase();
+        const list = UNITS.filter(u => {
+          const catOk = indexFilter === "All"
+            || (indexFilter === "Unobtainable" ? u.rarity === "unobtainable"
+            : indexFilter === "Ultimate" ? u.rarity === "ultimate"
+            : indexFilter === "Exclusive" ? (u.cat === "Exclusive" || u.rarity === "exclusive")
+            : indexFilter === "Limited" ? isLim(u)
+            : indexFilter === "Boosters" ? (u.buffRate > 0 || u.buffDmg > 0 || u.buffRange > 0)
+            : indexFilter === "Farm" ? (u.cat === "Farm" || u.farm > 0)
+            : indexFilter === "Titan" ? (u.cat === "Titan" || !!u.titan)
+            : indexFilter === "Clock" ? (u.cat === "Clock" || u.id.includes("clock"))
+            : indexFilter === "Drill" ? (u.cat === "Drill" || u.id.includes("drill"))
+            : u.cat === indexFilter);
+          if (!catOk) return false;
+          if (!idxQ) return true;
+          const hiddenAdmin = !!(u.adminOnly && !save.unlocked.includes(u.id));
+          if (hiddenAdmin) return "unobtainable ???".includes(idxQ);
+          return (u.name + " " + u.cat + " " + u.rarity + " " + (u.desc || "")).toLowerCase().includes(idxQ);
+        });
         list.sort((a, b) => (RARITY_SORT_ORDER[a.rarity] ?? 99) - (RARITY_SORT_ORDER[b.rarity] ?? 99));
         const grid = document.getElementById("indexGrid");
         grid.innerHTML = list.map(u => {
@@ -2326,9 +2364,16 @@
         battleControls.classList.remove("hidden");
         headerContext.textContent = m.name.toUpperCase();
 
-        resizeBattleCanvas();
         renderDock();
         updateBattleHUD();
+        try {
+          resizeBattleCanvas();
+        } catch (err) {
+          use3D = false;
+          console.warn("Battle canvas resize fallback:", err);
+          resizeBattleCanvas();
+        }
+        if (!resumeData && typeof saveBattleState === "function") saveBattleState();
       }
 
       function resizeBattleCanvas() {
@@ -2448,11 +2493,87 @@
             <circle cx="14" cy="5.5" r="1" fill="#fff"/><circle cx="18" cy="5.5" r="1" fill="#fff"/>
           </svg>`;
         }
-        if (u.id === "scientist_cam_1337") {
-          list[0].name = "1337 Beam Cannon";
-          list[0].kind = "beam";
-          list[0].aoe = false;
+        if (u.id === "scout_drillman") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="8" y="13" width="16" height="14" rx="2.5" fill="#ea580c" stroke="#1e293b" stroke-width="1"/>
+            <polygon points="1,19 7,17 7,21" fill="#cbd5e1"/><polygon points="31,19 25,17 25,21" fill="#cbd5e1"/>
+            <circle cx="16" cy="9" r="5" fill="#f97316" stroke="#1e293b" stroke-width="1"/>
+            <polygon points="14,4 16,0 18,4" fill="#94a3b8"/>
+            <rect x="12" y="7.5" width="8" height="3" rx="1" fill="#38bdf8"/>
+          </svg>`;
+        }
+        if (u.id === "plasma_cameraman") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="8" y="14" width="15" height="13" rx="2" fill="#0f172a" stroke="#22c55e" stroke-width="1"/>
+            <rect x="9" y="4" width="13" height="9" rx="1.5" fill="#1e293b" stroke="#22c55e" stroke-width="1"/>
+            <circle cx="17.5" cy="8.5" r="2.4" fill="#4ade80"/>
+            <rect x="14" y="18" width="16" height="4.5" rx="1.5" fill="#14532d" stroke="#4ade80" stroke-width="0.9"/>
+          </svg>`;
+        }
+        if (u.id === "sonic_speakerman") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="3" y="11" width="6" height="11" rx="1.5" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.9"/>
+            <rect x="23" y="11" width="6" height="11" rx="1.5" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.9"/>
+            <rect x="8" y="13" width="16" height="14" rx="2.5" fill="#18181b" stroke="#ef4444" stroke-width="1"/>
+            <circle cx="16" cy="19" r="3" fill="#ef4444"/>
+            <rect x="9.5" y="3" width="13" height="9.5" rx="1.5" fill="#991b1b" stroke="#fca5a5" stroke-width="1"/>
+            <circle cx="16" cy="7.8" r="2.6" fill="#090d16" stroke="#ef4444" stroke-width="0.8"/>
+          </svg>`;
+        }
+        if (u.id === "chrono_clockman") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="8" y="14" width="16" height="14" rx="2" fill="#1e1b4b" stroke="#facc15" stroke-width="1"/>
+            <circle cx="16" cy="8.5" r="5.5" fill="#eab308" stroke="#fef08a" stroke-width="1"/>
+            <circle cx="16" cy="8.5" r="3.8" fill="#fef3c7"/>
+            <line x1="16" y1="8.5" x2="16" y2="5.5" stroke="#451a03" stroke-width="1.2"/>
+            <line x1="16" y1="8.5" x2="18.5" y2="8.5" stroke="#451a03" stroke-width="1.1"/>
+            <line x1="25" y1="9" x2="29" y2="25" stroke="#fde047" stroke-width="2"/>
+          </svg>`;
+        }
+        if (u.id === "phantom_titan_tv") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="7" y="13" width="18" height="15" rx="2.5" fill="#1e1b4b" stroke="#818cf8" stroke-width="1"/>
+            <circle cx="16" cy="19" r="2.8" fill="#38bdf8"/>
+            <rect x="8" y="3" width="16" height="10" rx="2" fill="#0f172a" stroke="#818cf8" stroke-width="1.1"/>
+            <polygon points="11,6.5 14,8 11,9.5" fill="#38bdf8"/><polygon points="21,6.5 18,8 21,9.5" fill="#38bdf8"/>
+            <line x1="28" y1="2" x2="28" y2="28" stroke="#38bdf8" stroke-width="1.8"/>
+            <polygon points="28,0 26,5 30,5" fill="#c084fc"/>
+          </svg>`;
+        }
+        if (u.id === "scout_drillman") {
+          list[0].name = "Wrist-Mounted Mini Drills";
+          list[0].kind = "saw";
+          list[0].color = "#f97316";
+          list.push({ name: "Helmet Bore", dmg: baseDmg * 1.45, range: baseRng * 0.9, rate: Math.max(0.7, baseRate * 3.2), color: "#fbbf24", kind: "slash", aoe: false, splash: 35, slow: 0.25, stun: 0.6 });
+        }
+        if (u.id === "plasma_cameraman") {
+          list[0].name = "Neon Plasma Minigun";
+          list[0].kind = "bolt";
+          list[0].color = "#22c55e";
+          list.push({ name: "Overheated Barrel Burst", dmg: baseDmg * 7.5, range: baseRng * 1.05, rate: 10.0, color: "#4ade80", kind: "rocket", aoe: true, splash: 95, slow: 0.35, stun: 0.4 });
+        }
+        if (u.id === "sonic_speakerman") {
+          list[0].name = "Twin Bass-Cannon Gauntlets";
+          list[0].kind = "wave";
+          list[0].aoe = true;
+          list[0].knockback = 1;
+          list[0].color = "#ef4444";
+          list.push({ name: "Shoulder Speaker Array", dmg: baseDmg * 0.72, range: baseRng * 0.95, rate: Math.max(0.45, baseRate * 1.6), color: "#fca5a5", kind: "wave", aoe: true, splash: 110, slow: 0.45, stun: 0.7 });
+        }
+        if (u.id === "chrono_clockman") {
+          list[0].name = "Golden Time-Blade";
+          list[0].kind = "slash";
+          list[0].aoe = true;
+          list[0].color = "#facc15";
+          list.push({ name: "Temporal Freeze", dmg: baseDmg * 0.85, range: baseRng, rate: 6.5, color: "#fef08a", kind: "chrono", aoe: true, splash: 150, slow: 0.7, stun: 3.0 });
+        }
+        if (u.id === "phantom_titan_tv") {
+          list[0].name = "Ether Energy Spear";
+          list[0].kind = "slash";
+          list[0].aoe = true;
           list[0].color = "#38bdf8";
+          list.push({ name: "Phantom Screen Glare", dmg: baseDmg * 0.88, range: baseRng * 1.1, rate: Math.max(0.24, baseRate * 0.95), color: "#a855f7", kind: "beam", aoe: false, splash: 120, slow: 0.75, stun: 0.9 });
+          list.push({ name: "Astral Rift Summon", dmg: baseDmg * 1.6, range: baseRng * 1.15, rate: 5.5, color: "#818cf8", kind: "chrono", aoe: true, splash: 165, slow: 0.8, stun: 1.5, knockback: 2 });
         }
         if (u.id === "scientist_cam_1337") {
           return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
@@ -2465,12 +2586,6 @@
           </svg>`;
         }
         if (u.id === "speaker_repair_drone") {
-          list[0].name = "Sonic Repair Wave";
-          list[0].kind = "wave";
-          list[0].aoe = true;
-          list[0].color = "#34d399";
-        }
-        if (u.id === "speaker_repair_drone") {
           return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
             <rect x="4" y="10" width="7" height="10" rx="2" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
             <rect x="21" y="10" width="7" height="10" rx="2" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
@@ -2478,21 +2593,6 @@
             <circle cx="16" cy="14.5" r="3" fill="#34d399"/>
             <path d="M12 22 L16 28 L20 22" fill="rgba(52,211,153,0.45)"/>
           </svg>`;
-        }
-        if (u.id === "future_large_clock") {
-          list[0].name = "Chrono Trench Cannon";
-          list[0].kind = "chrono";
-          list.push({ name: "Temporal Gauntlet", dmg: baseDmg * 0.8, range: baseRng * 0.88, rate: Math.max(0.28, baseRate * 1.15), color: "#fb923c", kind: "slash", aoe: true, splash: 80, slow: 0.55, stun: 0.85 });
-        }
-        if (u.id === "golden_future_large_clock") {
-          list[0].name = "Gilded Chrono Barrage";
-          list[0].kind = "chrono";
-          list.push({ name: "Golden Clockwork Smash", dmg: baseDmg * 0.9, range: baseRng * 0.92, rate: Math.max(0.26, baseRate * 1.12), color: "#fde047", kind: "slash", aoe: true, splash: 95, slow: 0.65, stun: 1.0 });
-        }
-        if (u.id === "rainbow_future_large_clock") {
-          list[0].name = "Prismatic Chrono Beam";
-          list[0].kind = "beam";
-          list.push({ name: "Spectrum Time Cleave", dmg: baseDmg * 0.95, range: baseRng * 0.95, rate: Math.max(0.24, baseRate * 1.1), color: "#38bdf8", kind: "slash", aoe: true, splash: 110, slow: 0.7, stun: 1.15 });
         }
         if (u.id === "future_large_clock" || u.id === "golden_future_large_clock" || u.id === "rainbow_future_large_clock") {
           const coat = u.id === "golden_future_large_clock" ? "#a16207" : u.id === "rainbow_future_large_clock" ? "#e879f9" : "#0f172a";
@@ -3223,6 +3323,34 @@
           });
         }
 
+        if (u.id === "scientist_cam_1337") {
+          list[0].name = "1337 Beam Cannon";
+          list[0].kind = "beam";
+          list[0].aoe = false;
+          list[0].color = "#38bdf8";
+        }
+        if (u.id === "speaker_repair_drone") {
+          list[0].name = "Sonic Repair Wave";
+          list[0].kind = "wave";
+          list[0].aoe = true;
+          list[0].color = "#34d399";
+        }
+        if (u.id === "future_large_clock") {
+          list[0].name = "Chrono Trench Cannon";
+          list[0].kind = "chrono";
+          list.push({ name: "Temporal Gauntlet", dmg: baseDmg * 0.8, range: baseRng * 0.88, rate: Math.max(0.28, baseRate * 1.15), color: "#fb923c", kind: "slash", aoe: true, splash: 80, slow: 0.55, stun: 0.85 });
+        }
+        if (u.id === "golden_future_large_clock") {
+          list[0].name = "Gilded Chrono Barrage";
+          list[0].kind = "chrono";
+          list.push({ name: "Golden Clockwork Smash", dmg: baseDmg * 0.9, range: baseRng * 0.92, rate: Math.max(0.26, baseRate * 1.12), color: "#fde047", kind: "slash", aoe: true, splash: 95, slow: 0.65, stun: 1.0 });
+        }
+        if (u.id === "rainbow_future_large_clock") {
+          list[0].name = "Prismatic Chrono Beam";
+          list[0].kind = "beam";
+          list.push({ name: "Spectrum Time Cleave", dmg: baseDmg * 0.95, range: baseRng * 0.95, rate: Math.max(0.24, baseRate * 1.1), color: "#38bdf8", kind: "slash", aoe: true, splash: 110, slow: 0.7, stun: 1.15 });
+        }
+
         if (u.id === "komodo_titan_speaker") {
           list[0].name = "Komodo Plasma Cannon";
           list[0].dmg = baseDmg * 1.1;
@@ -3640,6 +3768,7 @@
           if (e.stunImmunity > 0) e.stunImmunity -= simDt;
           if (e.stunTimer > 0) { e.stunTimer -= simDt; continue; }
           if (e.stunCastPause > 0) e.stunCastPause = Math.max(0, e.stunCastPause - simDt);
+          if (e._kbCd > 0) e._kbCd = Math.max(0, e._kbCd - simDt);
           if (e.stunAttackCd > 0) e.stunAttackCd = Math.max(0, e.stunAttackCd - simDt);
           if (e.slowTimer > 0) e.slowTimer -= simDt; else e.slowFactor = 0;
           if (e.stunPower > 0 && (e.stunAttackCd || 0) <= 0 && battle.towers.length > 0) {
@@ -3664,6 +3793,10 @@
                 }
               }
               const tu = UNITS.find(x => x.id === stunTarget.unitId);
+              if (tu && tu.stunImmune) {
+                stunTarget.blockFlash = 0.65;
+                battle.floatTexts.push({ x: stunTarget.x, y: stunTarget.y - 24, text: "✨ CLOAK IMMUNE!", life: 0.9, color: "#c084fc" });
+              } else {
               if (stunTarget.maxBlocks === undefined) { stunTarget.maxBlocks = getUnitMaxBlocks(tu); stunTarget.blocks = stunTarget.maxBlocks; }
               if (stunTarget.blocks >= e.stunPower) {
                 stunTarget.blocks -= e.stunPower;
@@ -3675,6 +3808,7 @@
                 stunTarget.stunTimer = e.stunDur || 4.0;
                 stunTarget.blockShowTimer = 2.8;
                 battle.floatTexts.push({ x: stunTarget.x, y: stunTarget.y - 24, text: "💤 STUNNED!", life: 1.0, color: "#f87171" });
+              }
               }
             }
           }
@@ -3910,6 +4044,12 @@
                     e.lastHitBy = t;
                     if (w.slow) { e.slowTimer = Math.max(e.slowTimer, 2.0); e.slowFactor = Math.max(e.slowFactor || 0, w.slow); }
                     if (w.stun) applyEnemyStun(e, w.stun, stunBudget);
+                    if (w.knockback > 0 && !e.boss && (e._kbCd || 0) <= 0) {
+                      const ptsKb = getPathPoints();
+                      e.wp = Math.max(1, (e.wp || 1) - w.knockback);
+                      e.x = ptsKb[e.wp - 1].x; e.y = ptsKb[e.wp - 1].y;
+                      e._kbCd = 2.5;
+                    }
                   }
 
                 } else if (w.kind === "beam" || w.kind === "slash" || w.kind === "wave" || w.kind === "chrono") {
@@ -4699,6 +4839,12 @@
       let _projVec = null;
       const _projOut = { x: 0, y: 0, visible: false };
       function projectToScreen(wx, wy, wz) {
+        if (!use3D || !tCamera || typeof THREE === "undefined") {
+          _projOut.x = wx + battleW * 0.5;
+          _projOut.y = wz + battleH * 0.5;
+          _projOut.visible = true;
+          return _projOut;
+        }
         if (!_projVec) _projVec = new THREE.Vector3();
         _projVec.set(wx, wy, wz).project(tCamera);
         _projOut.x = (_projVec.x * 0.5 + 0.5) * battleW;
@@ -5198,6 +5344,92 @@
             const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 7, 10), deepGold); tank.position.set(side * 5.8, 32, -3.5);
             body.add(pauldron, arm, gauntlet, tank);
           }
+        } else if (u.id === "scout_drillman") {
+          const suitM = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.45 });
+          const darkM = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+          const drillM = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.2 });
+          const visorM = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 7, 3.5), suitM); l1.position.set(-2.3, 3.5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 7, 3.5), suitM); l2.position.set(2.3, 3.5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(8.5, 8.5, 5.5), suitM); torso.position.y = 11;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(3.5, 12, 10), suitM); head.position.set(0, 17.5, 0);
+          const visor = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.8, 1.5), visorM); visor.position.set(0, 17.5, 3.0);
+          const topDrill = new THREE.Mesh(new THREE.ConeGeometry(1.5, 4.2, 8), drillM); topDrill.position.set(0, 22, 0);
+          body.add(l1, l2, torso, head, visor, topDrill);
+          for (const side of [-1, 1]) {
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(2.6, 5.5, 2.6), darkM); arm.position.set(side * 5.8, 11, 0.5);
+            const wDrill = new THREE.Mesh(new THREE.ConeGeometry(1.4, 5.0, 8), drillM);
+            wDrill.rotation.x = Math.PI / 2; wDrill.position.set(side * 5.8, 9.5, 4.2);
+            body.add(arm, wDrill);
+          }
+        } else if (u.id === "plasma_cameraman") {
+          const darkM = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.4 });
+          const greenGlow = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 8, 3.8), darkM); l1.position.set(-2.4, 4, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 8, 3.8), darkM); l2.position.set(2.4, 4, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(9, 9.5, 6), darkM); torso.position.y = 12.5;
+          const core = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 1), greenGlow); core.position.set(0, 13.5, 3.1);
+          const head = new THREE.Mesh(new THREE.BoxGeometry(6.5, 5.2, 7.5), darkM); head.position.set(0, 20.5, 0.5);
+          const lens = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 1.4, 14), greenGlow);
+          lens.rotation.x = Math.PI / 2; lens.position.set(0, 20.5, 4.4);
+          const gun = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 11, 10), darkM);
+          gun.rotation.x = Math.PI / 2; gun.position.set(3.5, 11, 5.5);
+          const gunGlow = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 11.4, 10), greenGlow);
+          gunGlow.rotation.x = Math.PI / 2; gunGlow.position.set(3.5, 11, 5.6);
+          body.add(l1, l2, torso, core, head, lens, gun, gunGlow);
+        } else if (u.id === "sonic_speakerman") {
+          const redM = new THREE.MeshStandardMaterial({ color: 0x991b1b, metalness: 0.6, roughness: 0.3 });
+          const darkM = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.5, roughness: 0.4 });
+          const redGlow = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 9.5, 5), redM); l1.position.set(-3.2, 4.75, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 9.5, 5), redM); l2.position.set(3.2, 4.75, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(12, 11, 7.5), darkM); torso.position.y = 15;
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.2, 14), redGlow);
+          core.rotation.x = Math.PI / 2; core.position.set(0, 15.5, 3.9);
+          const head = new THREE.Mesh(new THREE.BoxGeometry(8.5, 7.5, 6.5), redM); head.position.set(0, 24.5, 0);
+          const cone = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 1.2, 14), darkM);
+          cone.rotation.x = Math.PI / 2; cone.position.set(0, 24.5, 3.4);
+          body.add(l1, l2, torso, core, head, cone);
+          for (const side of [-1, 1]) {
+            const sh = new THREE.Mesh(new THREE.BoxGeometry(4, 6.5, 4.5), redM); sh.position.set(side * 7.8, 22, 0);
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(3.8, 7.5, 4.2), redM); arm.position.set(side * 8.5, 13, 1.2);
+            const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 2, 12), redGlow);
+            muzzle.rotation.x = Math.PI / 2; muzzle.position.set(side * 8.5, 10, 3.8);
+            body.add(sh, arm, muzzle);
+          }
+        } else if (u.id === "chrono_clockman") {
+          const goldM = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.75, roughness: 0.25 });
+          const navyM = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.45 });
+          const dialM = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 10, 4.5), goldM); l1.position.set(-3, 5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 10, 4.5), goldM); l2.position.set(3, 5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(11.5, 11.5, 7), goldM); torso.position.y = 15.5;
+          const cape = new THREE.Mesh(new THREE.BoxGeometry(12, 15, 1.2), navyM); cape.position.set(0, 12, -4.2); cape.rotation.x = 0.14;
+          const head = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 3.6, 16), goldM);
+          head.rotation.x = Math.PI / 2; head.position.set(0, 25.5, 0);
+          const face = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 3.8, 16), dialM);
+          face.rotation.x = Math.PI / 2; face.position.set(0, 25.5, 0.1);
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(1.2, 14, 0.5), goldM);
+          blade.position.set(-8.5, 11, 4.5); blade.rotation.x = 0.7;
+          body.add(l1, l2, torso, cape, head, face, blade);
+        } else if (u.id === "phantom_titan_tv") {
+          const indigoM = new THREE.MeshStandardMaterial({ color: 0x312e81, metalness: 0.65, roughness: 0.28 });
+          const armorM = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.35 });
+          const cyanGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          const purpleGlow = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(6, 13, 6.5), armorM); l1.position.set(-4.5, 6.5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(6, 13, 6.5), armorM); l2.position.set(4.5, 6.5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(16, 14.5, 10), indigoM); torso.position.y = 20;
+          const cape = new THREE.Mesh(new THREE.BoxGeometry(17, 22, 1.4), purpleGlow); cape.position.set(0, 16, -6); cape.rotation.x = 0.18;
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 1.4, 16), cyanGlow);
+          core.rotation.x = Math.PI / 2; core.position.set(0, 21, 5.2);
+          const tvHead = new THREE.Mesh(new THREE.BoxGeometry(14, 10.5, 7.5), armorM); tvHead.position.set(0, 32.5, 0);
+          const screen = new THREE.Mesh(new THREE.BoxGeometry(11.6, 8.2, 1), indigoM); screen.position.set(0, 32.5, 3.9);
+          const eyeL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.4, 1.2), cyanGlow); eyeL.position.set(-2.8, 33, 4.1);
+          const eyeR = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.4, 1.2), cyanGlow); eyeR.position.set(2.8, 33, 4.1);
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 34, 10), indigoM); shaft.position.set(11.5, 18, 2.5);
+          const spearTip = new THREE.Mesh(new THREE.ConeGeometry(2.4, 7.5, 6), cyanGlow); spearTip.position.set(11.5, 37, 2.5);
+          body.add(l1, l2, torso, cape, core, tvHead, screen, eyeL, eyeR, shaft, spearTip);
         } else if (u.id === "golden_titan_speaker") {
           // Golden Speakerman Titan (image_2eb23e.png): Gleaming metallic gold Titan armor, spiked golden pauldrons, navy under-armor, star belt, golden speaker head & gauntlets
           const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.72, roughness: 0.22 });
@@ -7212,6 +7444,14 @@
           if (tab === "inventory") renderInventory();
           if (tab === "index") renderIndex();
         });
+      });
+      document.getElementById("inventorySearch").addEventListener("input", e => {
+        inventorySearchQuery = e.target.value;
+        renderInventory();
+      });
+      document.getElementById("indexSearch").addEventListener("input", e => {
+        indexSearchQuery = e.target.value;
+        renderIndex();
       });
 
       document.getElementById("btnLaunchBattle").addEventListener("click", () => startNewBattle(selectedMode));
