@@ -1188,6 +1188,14 @@
         { id:"phantom_titan_tv", shopOnly:true, crateOnly:"phantom_crate", limited:true, stunImmune:true, name:"Phantom Titan TV", cat:"Titan", rarity:"exclusive", cost:4200, dmg:3900, range:285, rate:0.29, air:true, splash:140, aoe:true, slow:0.65, stun:1.2, farm:0, titan:true, color:"#818cf8", head:"#312e81", suit:"#0f172a", desc:"PHANTOM CRATE (0.5%): Ether Energy Spear, Phantom Screen Glare, Astral Rift teleport-back & Starry Ether Cloak (Stun Immune)!" },
         { id:"speaker_repair_drone", limited:true, shopOnly:true, name:"Speaker Repair Drone", cat:"Speaker", rarity:"exclusive", cost:1200, dmg:218, range:215, rate:0.38, air:true, splash:55, aoe:true, slow:0.35, stun:0, repairBlocks:3, farm:0, color:"#10b981", head:"#34d399", suit:"#0f172a", desc:"LIMITED SHOP EXCLUSIVE: Hovering Speaker Drone that wakes stunned allies, restores +3 Blocks every 4.5s & fires Sonic Repair Waves!" },
         { id:"scientist_cam_1337", limited:true, shopOnly:true, name:"Scientist Cameraman 1337", cat:"Exclusive", rarity:"exclusive", cost:3200, dmg:30000, range:250, rate:0.18, air:true, splash:55, aoe:false, slow:0.35, stun:0, farm:4200, color:"#38bdf8", head:"#f8fafc", suit:"#f8fafc", desc:"LIMITED SHOP EXCLUSIVE (30k 💎): White-coat Scientist Cameraman wielding the 1337 Beam Cannon (100k starting DPS) + $3,000/wave Farm!" },
+        { id:"patrol_cameraman", name:"Patrol Cameraman", cat:"Camera", rarity:"uncommon", cost:120, dmg:45, range:145, rate:0.36, air:false, splash:0, aoe:false, slow:0, stun:0, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#1e293b", desc:"Tactical patrol unit armed with a Standard Blue Plasma Pistol for early-wave defense." },
+        { id:"heavy_speakerman", name:"Heavy Speakerman", cat:"Speaker", rarity:"rare", cost:240, dmg:85, range:135, rate:0.40, air:false, splash:55, aoe:true, slow:0.25, stun:0.2, farm:0, color:"#ef4444", head:"#7f1d1d", suit:"#991b1b", desc:"Dual Wrist Sound Blasters fire short-range acoustic bursts with light knockback." },
+        { id:"recon_tv_man", name:"Recon TV Man", cat:"TV", rarity:"epic", cost:420, dmg:135, range:185, rate:0.20, air:true, splash:0, aoe:false, slow:0.3, stun:0.25, farm:0, color:"#a855f7", head:"#581c87", suit:"#18181b", desc:"Stealth Recon TV Man with a Compact Purple Energy SMG that rapid-fires void rounds." },
+        { id:"vulcan_drillman", name:"Vulcan Drillman", cat:"Drill", rarity:"legendary", cost:880, dmg:380, range:175, rate:0.38, air:false, splash:85, aoe:true, slow:0.2, stun:0.45, farm:0, color:"#f59e0b", head:"#64748b", suit:"#d97706", desc:"Steel Bore Arm Drill + Shoulder Mortar Cannon launching explosive splash shells." },
+        { id:"galactic_clockman", name:"Galactic Clockman", cat:"Clock", rarity:"mythic", cost:2100, dmg:1150, range:225, rate:0.34, air:true, splash:115, aoe:true, slow:0.35, stun:0.7, farm:0, color:"#c084fc", head:"#eab308", suit:"#1e1b4b", desc:"Cosmic Eclipse Scythe, 4s Galactic Time-Stop & Starlight Rune Ring slowing aura." },
+        { id:"knife_upg_titan_speaker", name:"Knife Upgraded Titan Speakerman", cat:"Titan", rarity:"godly", cost:3400, dmg:2200, range:255, rate:0.25, air:true, splash:95, aoe:true, slow:0.4, stun:0.65, farm:0, titan:true, color:"#ef4444", head:"#450a0a", suit:"#7f1d1d", desc:"Twin Crimson Plasma Knives, Triple Subwoofer Shoulder Cannons (knockback) & Hyper-Core Chest Beam!" },
+        { id:"futuristic_cameraman", name:"Futuristic Cameraman", cat:"Camera", rarity:"godly", cost:3200, dmg:2500, range:295, rate:0.28, air:true, splash:65, aoe:false, slow:0.3, stun:0.5, stunImmune:true, farm:0, color:"#38bdf8", head:"#e2e8f0", suit:"#334155", desc:"Heavy Rail-Cannon, Multi-Lens Tactical Visor & Kinetic Energy Riot Shield (Stun Immune)!" },
+        { id:"tv_emperor", name:"TV Emperor", cat:"Titan", rarity:"ultimate", cost:5200, dmg:5400, range:315, rate:0.24, air:true, splash:155, aoe:true, slow:0.65, stun:1.1, buffDmg:0.25, buffRange:0.20, globalAura:true, farm:0, titan:true, color:"#a855f7", head:"#3b0764", suit:"#1e1b4b", desc:"ULTIMATE: Royal Energy Greatsword, Imperial Screen Glare (% HP drain), Floating Screen Drones & map-wide Sovereign Aura!" },
         { id:"admin_overlord", shopOnly:true, adminOnly:true, name:"ADMIN OVERLORD", cat:"Admin", rarity:"unobtainable", cost:5000, dmg:1012500, range:450, rate:0.08, air:true, splash:220, aoe:true, slow:0.9, stun:3.0, buffDmg:0.75, buffRate:0.85, buffRange:0.35, farm:0, color:"#ff2a55", head:"#18181b", suit:"#090d16", titan:true, desc:"UNOBTAINABLE (Admin Panel Only): System Ban-Hammer (Boss %HP shred & instant-delete), Command Console Gauntlet, Shoulder Spike Pylons, Corrupted Core Beam & Admin Override Aura (+75% DMG, +85% Speed, +35% Range)." }
       ];
 
@@ -2523,6 +2531,129 @@
             <circle cx="14" cy="5.5" r="1" fill="#fff"/><circle cx="18" cy="5.5" r="1" fill="#fff"/>
           </svg>`;
         }
+        if (u.id === "patrol_cameraman") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="8" y="14" width="16" height="14" rx="2" fill="#1e293b" stroke="#090d16" stroke-width="1"/>
+            <rect x="9" y="4" width="14" height="9" rx="1.5" fill="#e2e8f0" stroke="#090d16" stroke-width="1"/>
+            <circle cx="19" cy="8.5" r="2.5" fill="#38bdf8"/>
+            <rect x="21" y="19" width="9" height="3.5" rx="1" fill="#38bdf8"/>
+          </svg>`;
+        }
+        if (u.id === "heavy_speakerman") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="7" y="14" width="18" height="14" rx="2.5" fill="#991b1b" stroke="#18181b" stroke-width="1"/>
+            <rect x="8" y="3" width="16" height="10" rx="2" fill="#7f1d1d" stroke="#ef4444" stroke-width="1"/>
+            <circle cx="16" cy="8" r="2.8" fill="#090d16" stroke="#ef4444" stroke-width="1"/>
+            <rect x="2" y="16" width="5" height="9" rx="1" fill="#ef4444"/><rect x="25" y="16" width="5" height="9" rx="1" fill="#ef4444"/>
+          </svg>`;
+        }
+        if (u.id === "recon_tv_man") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="8" y="14" width="16" height="14" rx="2" fill="#18181b" stroke="#581c87" stroke-width="1"/>
+            <rect x="8" y="4" width="16" height="10" rx="2" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
+            <rect x="11" y="6.5" width="10" height="4.5" rx="1" fill="#a855f7"/>
+            <rect x="15" y="18" width="14" height="3.5" rx="1" fill="#7e22ce"/>
+          </svg>`;
+        }
+        if (u.id === "vulcan_drillman") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="20" y="6" width="9" height="5" rx="1" fill="#475569"/>
+            <rect x="7" y="14" width="16" height="14" rx="2.5" fill="#d97706" stroke="#1e293b" stroke-width="1"/>
+            <circle cx="15" cy="9" r="5" fill="#64748b" stroke="#1e293b" stroke-width="1"/>
+            <polygon points="22,19 31,21.5 22,24" fill="#cbd5e1" stroke="#f59e0b" stroke-width="0.9"/>
+          </svg>`;
+        }
+        if (u.id === "galactic_clockman") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <circle cx="16" cy="9" r="7.5" fill="none" stroke="#c084fc" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+            <rect x="8" y="14" width="16" height="14" rx="2" fill="#1e1b4b" stroke="#c084fc" stroke-width="1"/>
+            <circle cx="16" cy="9" r="5" fill="#eab308" stroke="#fef08a" stroke-width="1"/>
+            <circle cx="16" cy="9" r="3.4" fill="#090d16"/>
+            <path d="M25 6 Q31 12 25 18" stroke="#c084fc" stroke-width="2" fill="none"/>
+          </svg>`;
+        }
+        if (u.id === "knife_upg_titan_speaker") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="2" y="11" width="6" height="11" rx="1" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.9"/>
+            <rect x="24" y="11" width="6" height="11" rx="1" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.9"/>
+            <rect x="8" y="13" width="16" height="14" rx="2" fill="#450a0a" stroke="#ef4444" stroke-width="1"/>
+            <circle cx="16" cy="19" r="3" fill="#f97316"/>
+            <rect x="9" y="3" width="14" height="9" rx="1.5" fill="#7f1d1d" stroke="#ef4444" stroke-width="1"/>
+            <polygon points="3,22 7,22 5,30" fill="#ef4444"/><polygon points="25,22 29,22 27,30" fill="#ef4444"/>
+          </svg>`;
+        }
+        if (u.id === "futuristic_cameraman") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <rect x="8" y="13" width="15" height="14" rx="2.5" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
+            <circle cx="15" cy="19" r="2.4" fill="#38bdf8"/>
+            <rect x="9" y="3" width="13" height="9" rx="1.5" fill="#cbd5e1" stroke="#38bdf8" stroke-width="1"/>
+            <circle cx="16" cy="7.5" r="2.3" fill="#38bdf8"/>
+            <rect x="23" y="12" width="6" height="14" rx="2" fill="rgba(56,189,248,0.45)" stroke="#38bdf8" stroke-width="1.2"/>
+          </svg>`;
+        }
+        if (u.id === "tv_emperor") {
+          return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
+            <polygon points="9,4 12,1 16,4 20,1 23,4 23,6 9,6" fill="#facc15"/>
+            <rect x="7" y="13" width="18" height="15" rx="2.5" fill="#1e1b4b" stroke="#facc15" stroke-width="1.1"/>
+            <circle cx="16" cy="19" r="2.8" fill="#a855f7"/>
+            <rect x="8" y="5" width="16" height="9" rx="1.5" fill="#0f172a" stroke="#facc15" stroke-width="1"/>
+            <polygon points="11,8 14,9.5 11,11" fill="#facc15"/><polygon points="21,8 18,9.5 21,11" fill="#facc15"/>
+            <line x1="28" y1="6" x2="28" y2="28" stroke="#c084fc" stroke-width="2"/>
+          </svg>`;
+        }
+        if (u.id === "patrol_cameraman") {
+          list[0].name = "Standard Blue Plasma Pistol";
+          list[0].kind = "bolt";
+          list[0].color = "#38bdf8";
+        }
+        if (u.id === "heavy_speakerman") {
+          list[0].name = "Dual Wrist Sound Blasters";
+          list[0].kind = "wave";
+          list[0].aoe = true;
+          list[0].knockback = 1;
+          list[0].color = "#ef4444";
+        }
+        if (u.id === "recon_tv_man") {
+          list[0].name = "Compact Purple Energy SMG";
+          list[0].kind = "bolt";
+          list[0].color = "#a855f7";
+        }
+        if (u.id === "vulcan_drillman") {
+          list[0].name = "Steel Bore Arm Drill";
+          list[0].kind = "saw";
+          list[0].aoe = false;
+          list[0].color = "#f59e0b";
+          list.push({ name: "Shoulder Mortar Cannon", dmg: baseDmg * 1.35, range: baseRng * 1.25, rate: Math.max(0.8, baseRate * 2.4), color: "#fb923c", kind: "rocket", aoe: true, splash: 95, slow: 0.3, stun: 0.5 });
+        }
+        if (u.id === "galactic_clockman") {
+          list[0].name = "Cosmic Eclipse Scythe";
+          list[0].kind = "slash";
+          list[0].aoe = true;
+          list[0].color = "#c084fc";
+          list.push({ name: "Galactic Time-Stop", dmg: baseDmg * 0.9, range: baseRng, rate: 8.5, color: "#e879f9", kind: "chrono", aoe: true, splash: 155, slow: 0.55, stun: 4.0 });
+        }
+        if (u.id === "knife_upg_titan_speaker") {
+          list[0].name = "Twin Crimson Plasma Knives";
+          list[0].kind = "slash";
+          list[0].aoe = true;
+          list[0].color = "#ef4444";
+          list.push({ name: "Triple Subwoofer Shoulder Cannons", dmg: baseDmg * 0.8, range: baseRng * 1.05, rate: Math.max(0.38, baseRate * 1.5), color: "#f97316", kind: "wave", aoe: true, splash: 130, slow: 0.45, stun: 0.6, knockback: 1 });
+          list.push({ name: "Hyper-Core Chest Beam", dmg: baseDmg * 1.15, range: baseRng * 1.15, rate: Math.max(0.28, baseRate * 1.1), color: "#ff2a55", kind: "beam", aoe: false, splash: 80, slow: 0.4, stun: 0.5 });
+        }
+        if (u.id === "futuristic_cameraman") {
+          list[0].name = "Heavy Rail-Cannon";
+          list[0].kind = "bolt";
+          list[0].color = "#38bdf8";
+          list.push({ name: "Multi-Lens Tactical Visor", dmg: baseDmg * 0.85, range: baseRng * 1.2, rate: Math.max(0.24, baseRate * 0.95), color: "#22d3ee", kind: "beam", aoe: false, splash: 70, slow: 0.35, stun: 0.55 });
+        }
+        if (u.id === "tv_emperor") {
+          list[0].name = "Royal Energy Greatsword";
+          list[0].kind = "slash";
+          list[0].aoe = true;
+          list[0].color = "#facc15";
+          list.push({ name: "Imperial Screen Glare", dmg: baseDmg * 0.95, range: baseRng * 1.12, rate: Math.max(0.26, baseRate * 1.05), color: "#c084fc", kind: "beam", aoe: false, splash: 135, slow: 0.7, stun: 1.0, pctHp: 0.025 });
+          list.push({ name: "Floating Shoulder Screen Drones", dmg: baseDmg * 0.72, range: baseRng * 1.18, rate: Math.max(0.18, baseRate * 0.8), color: "#a855f7", kind: "lightning", aoe: false, splash: 60, slow: 0.4, stun: 0.4 });
+        }
         if (u.id === "scout_drillman") {
           return `<svg width="28" height="28" viewBox="0 0 32 32" style="display:block;">
             <rect x="8" y="13" width="16" height="14" rx="2.5" fill="#ea580c" stroke="#1e293b" stroke-width="1"/>
@@ -2834,7 +2965,7 @@
         const capW = Math.min(n, 33);
         let gems = n > 33 ? (n - 33) * 75 : 0;
         for (let w = 1; w <= capW; w++) gems += Math.min(75, 8 + Math.floor(w / 2) * 4);
-        const xp = 25 * n + Math.floor(5 * n * (n + 1) / 2);
+        const xp = 50 * n + 5 * n * (n + 1);
         return { coins, gems, xp };
       }
 
@@ -3522,7 +3653,7 @@
         for (let i = 0; i < towers.length; i++) {
           const other = towers[i];
           const ou = UNIT_BY_ID[other.unitId];
-          if (ou && (ou.buffRate || ou.buffRange || ou.buffDmg) && Math.hypot(other.x - t.x, other.y - t.y) <= other.range) {
+          if (ou && (ou.buffRate || ou.buffRange || ou.buffDmg) && (ou.globalAura || Math.hypot(other.x - t.x, other.y - t.y) <= other.range)) {
             if (other.unitId === "admin_overlord") {
               if (ou.buffRate) admRate += ou.buffRate;
               if (ou.buffRange) admRange += ou.buffRange;
@@ -3689,16 +3820,18 @@
 
       function triggerSmiteAbility() {
         if (!battle || save.endlessRank < 20 || battle.smiteCd > 0 || battle.enemies.length === 0) return;
-        const targets = [...battle.enemies].sort((a, b) => b.hp - a.hp).slice(0, 8);
-        const smiteDmg = 650 + battle.wave * 95;
+        const targets = [...battle.enemies].sort((a, b) => b.hp - a.hp).slice(0, 16);
+        const baseSmite = 8500 + battle.wave * 1500;
         targets.forEach(e => {
+          const smiteDmg = Math.max(baseSmite, Math.round(e.maxHp * 0.25));
           e.hp -= smiteDmg;
-          spawnSparks(e.x, e.y, "#fde047", 10);
-          battle.floatTexts.push({ x: e.x, y: e.y - 18, text: `⚡-${smiteDmg}`, life: 1.1, color: "#fde047" });
+          e.stunTimer = Math.max(e.stunTimer || 0, 2.5);
+          spawnSparks(e.x, e.y, "#fde047", 12);
+          battle.floatTexts.push({ x: e.x, y: e.y - 18, text: `⚡-${formatNum(smiteDmg)}`, life: 1.1, color: "#fde047" });
         });
-        battle.smiteCd = 35;
-        AudioSys.beep(780, 0.22, "sawtooth", 0.10);
-        showToast("Orbital Smite deployed!");
+        battle.smiteCd = 22;
+        AudioSys.beep(780, 0.24, "sawtooth", 0.11);
+        showToast(`⚡ Orbital Smite struck ${targets.length} toilets!`);
         updateBattleHUD();
       }
 
@@ -4057,7 +4190,7 @@
                   chain.forEach((ce, idxC) => {
                     if (battle.beams.length < 24) battle.beams.push({ x1: prevX, y1: prevY, x2: ce.x, y2: ce.y, color: w.color, life: 0.16, isLightning: true });
                     prevX = ce.x; prevY = ce.y;
-                    ce.hp -= effDmg * (idxC === 0 ? 1 : 0.75) + (u.id === "admin_overlord" ? ce.maxHp * 0.04 : 0);
+                    ce.hp -= effDmg * (idxC === 0 ? 1 : 0.75) + (u.id === "admin_overlord" ? ce.maxHp * 0.04 : 0) + (w.pctHp ? ce.maxHp * w.pctHp : 0);
                     ce.lastHitBy = t;
                     if (w.slow) { ce.slowTimer = Math.max(ce.slowTimer, 2.0); ce.slowFactor = Math.max(ce.slowFactor || 0, w.slow); }
                     if (w.stun) applyEnemyStun(ce, w.stun, stunBudget);
@@ -4073,7 +4206,7 @@
                     }
                   }
                   for (const e of candidates) {
-                    e.hp -= effDmg + (u.id === "admin_overlord" ? e.maxHp * 0.04 : 0);
+                    e.hp -= effDmg + (u.id === "admin_overlord" ? e.maxHp * 0.04 : 0) + (w.pctHp ? e.maxHp * w.pctHp : 0);
                     e.lastHitBy = t;
                     if (w.slow) { e.slowTimer = Math.max(e.slowTimer, 2.0); e.slowFactor = Math.max(e.slowFactor || 0, w.slow); }
                     if (w.stun) applyEnemyStun(e, w.stun, stunBudget);
@@ -4102,14 +4235,14 @@
                       const e = enemies[ei];
                       const sdx = e.x - target.x, sdy = e.y - target.y;
                       if (sdx * sdx + sdy * sdy <= sp2) {
-                        e.hp -= effDmg + (u.id === "admin_overlord" ? e.maxHp * 0.04 : 0);
+                        e.hp -= effDmg + (u.id === "admin_overlord" ? e.maxHp * 0.04 : 0) + (w.pctHp ? e.maxHp * w.pctHp : 0);
                         e.lastHitBy = t;
                         if (w.slow) { e.slowTimer = Math.max(e.slowTimer, 2.0); e.slowFactor = Math.max(e.slowFactor || 0, w.slow); }
                         if (w.stun) applyEnemyStun(e, w.stun, stunBudget);
                       }
                     }
                   } else {
-                    target.hp -= effDmg + (u.id === "admin_overlord" ? target.maxHp * 0.04 : 0);
+                    target.hp -= effDmg + (u.id === "admin_overlord" ? target.maxHp * 0.04 : 0) + (w.pctHp ? target.maxHp * w.pctHp : 0);
                     target.lastHitBy = t;
                     if (w.slow) { target.slowTimer = Math.max(target.slowTimer, 2.0); target.slowFactor = Math.max(target.slowFactor || 0, w.slow); }
                     if (w.stun) applyEnemyStun(target, w.stun, stunBudget);
@@ -5376,6 +5509,110 @@
             const gauntlet = new THREE.Mesh(new THREE.BoxGeometry(5.2, 6, 5.2), goldMat); gauntlet.position.set(side * 10.4, 12.5, 1.0);
             const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 7, 10), deepGold); tank.position.set(side * 5.8, 32, -3.5);
             body.add(pauldron, arm, gauntlet, tank);
+          }
+        } else if (u.id === "patrol_cameraman") {
+          const suitM = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+          const headM = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 });
+          const cyanG = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(3, 7.5, 3.5), suitM); l1.position.set(-2.2, 3.75, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(3, 7.5, 3.5), suitM); l2.position.set(2.2, 3.75, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(8, 8.5, 5), suitM); torso.position.y = 11.5;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(6, 4.5, 6.8), headM); head.position.set(0, 18.8, 0.5);
+          const lens = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1.2, 12), cyanG); lens.rotation.x = Math.PI / 2; lens.position.set(0, 18.8, 4.1);
+          const pistol = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 5.5), cyanG); pistol.position.set(5, 10.5, 3.5);
+          body.add(l1, l2, torso, head, lens, pistol);
+        } else if (u.id === "heavy_speakerman") {
+          const redM = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 });
+          const darkM = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.5 });
+          const redG = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 8, 4), darkM); l1.position.set(-2.5, 4, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 8, 4), darkM); l2.position.set(2.5, 4, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(9.5, 9, 6), redM); torso.position.y = 12.5;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(8.5, 5.5, 5.5), redM); head.position.set(0, 20, 0);
+          const cone = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1, 12), darkM); cone.rotation.x = Math.PI / 2; cone.position.set(0, 20, 2.9);
+          body.add(l1, l2, torso, head, cone);
+          for (const side of [-1, 1]) {
+            const bl = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 5.5, 10), redG); bl.rotation.x = Math.PI / 2; bl.position.set(side * 6.2, 10.5, 2.8);
+            body.add(bl);
+          }
+        } else if (u.id === "recon_tv_man") {
+          const coatM = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.55 });
+          const purpG = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 8, 3.6), coatM); l1.position.set(-2.3, 4, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 8, 3.6), coatM); l2.position.set(2.3, 4, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(8.5, 9.5, 5.5), coatM); torso.position.y = 12.5;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(8, 6, 5.5), coatM); head.position.set(0, 20.5, 0);
+          const visor = new THREE.Mesh(new THREE.BoxGeometry(5.5, 2.6, 1), purpG); visor.position.set(0, 20.5, 2.9);
+          const smg = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 7.5), purpG); smg.position.set(3.5, 12, 4.5);
+          body.add(l1, l2, torso, head, visor, smg);
+        } else if (u.id === "vulcan_drillman") {
+          const yelM = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4 });
+          const steelM = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4, 8.5, 4.5), steelM); l1.position.set(-2.8, 4.25, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4, 8.5, 4.5), steelM); l2.position.set(2.8, 4.25, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(10.5, 10, 6.5), yelM); torso.position.y = 13.5;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(3.6, 12, 10), steelM); head.position.set(0, 21.5, 0);
+          const drill = new THREE.Mesh(new THREE.ConeGeometry(2.0, 7.5, 10), steelM); drill.rotation.x = Math.PI / 2; drill.position.set(6.8, 12, 5.2);
+          const mortar = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.0, 7, 10), steelM); mortar.rotation.x = Math.PI / 3; mortar.position.set(-5.5, 20.5, 0);
+          body.add(l1, l2, torso, head, drill, mortar);
+        } else if (u.id === "galactic_clockman") {
+          const darkM = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.5, roughness: 0.35 });
+          const goldM = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.7, roughness: 0.25 });
+          const purpG = new THREE.MeshBasicMaterial({ color: 0xc084fc });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 10, 4.5), darkM); l1.position.set(-3, 5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 10, 4.5), darkM); l2.position.set(3, 5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(11.5, 11.5, 7), darkM); torso.position.y = 15.5;
+          const head = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 3.2, 16), goldM); head.rotation.x = Math.PI / 2; head.position.set(0, 25.5, 0);
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.55, 8, 24), purpG); halo.position.set(0, 25.5, -1.2);
+          const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 22, 8), goldM); staff.position.set(8.5, 15, 2);
+          const blade = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.7, 6, 12, Math.PI), purpG); blade.position.set(8.5, 25.5, 2);
+          body.add(l1, l2, torso, head, halo, staff, blade);
+        } else if (u.id === "knife_upg_titan_speaker") {
+          const redM = new THREE.MeshStandardMaterial({ color: 0x991b1b, metalness: 0.6, roughness: 0.3 });
+          const darkM = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.45 });
+          const glowM = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 12, 6), redM); l1.position.set(-4.2, 6, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 12, 6), redM); l2.position.set(4.2, 6, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(15.5, 13.5, 9.5), darkM); torso.position.y = 18.5;
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 1.4, 14), glowM); core.rotation.x = Math.PI / 2; core.position.set(0, 19, 4.9);
+          const head = new THREE.Mesh(new THREE.BoxGeometry(10.5, 9, 7.5), redM); head.position.set(0, 30, 0);
+          body.add(l1, l2, torso, core, head);
+          for (const side of [-1, 1]) {
+            const sh = new THREE.Mesh(new THREE.BoxGeometry(5, 8, 6), redM); sh.position.set(side * 10.5, 26, 0);
+            const knife = new THREE.Mesh(new THREE.ConeGeometry(1.4, 11, 4), glowM); knife.rotation.x = Math.PI / 2; knife.position.set(side * 10.5, 12, 6);
+            body.add(sh, knife);
+          }
+        } else if (u.id === "futuristic_cameraman") {
+          const whiteM = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.3 });
+          const darkM = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.35 });
+          const cyanG = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 10.5, 5), whiteM); l1.position.set(-3.2, 5.25, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 10.5, 5), whiteM); l2.position.set(3.2, 5.25, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(12.5, 12, 7.5), whiteM); torso.position.y = 16;
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1.2, 12), cyanG); core.rotation.x = Math.PI / 2; core.position.set(0, 16.5, 3.9);
+          const head = new THREE.Mesh(new THREE.BoxGeometry(8, 6.5, 8), darkM); head.position.set(0, 26, 0.5);
+          const lens = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1.2, 12), cyanG); lens.rotation.x = Math.PI / 2; lens.position.set(0, 26, 4.7);
+          const rail = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 14, 10), darkM); rail.rotation.x = Math.PI / 2; rail.position.set(8, 13, 5.5);
+          const shield = new THREE.Mesh(new THREE.BoxGeometry(1.6, 15, 9), cyanG); shield.position.set(-8.5, 15, 3);
+          body.add(l1, l2, torso, core, head, lens, rail, shield);
+        } else if (u.id === "tv_emperor") {
+          const royM = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.6, roughness: 0.28 });
+          const goldM = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.2 });
+          const purpG = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+          const l1 = new THREE.Mesh(new THREE.BoxGeometry(6, 13, 6.5), royM); l1.position.set(-4.5, 6.5, 0);
+          const l2 = new THREE.Mesh(new THREE.BoxGeometry(6, 13, 6.5), royM); l2.position.set(4.5, 6.5, 0);
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(16, 14.5, 10), royM); torso.position.y = 20;
+          const cape = new THREE.Mesh(new THREE.BoxGeometry(18, 22, 1.4), purpG); cape.position.set(0, 16, -6); cape.rotation.x = 0.18;
+          const tvHead = new THREE.Mesh(new THREE.BoxGeometry(14, 10.5, 7.5), royM); tvHead.position.set(0, 32.5, 0);
+          const crown = new THREE.Mesh(new THREE.ConeGeometry(4.5, 5, 5), goldM); crown.position.set(0, 40.5, 0);
+          const eyeL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.4, 1.2), goldM); eyeL.position.set(-2.8, 33, 4.1);
+          const eyeR = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.4, 1.2), goldM); eyeR.position.set(2.8, 33, 4.1);
+          const sword = new THREE.Mesh(new THREE.BoxGeometry(1.6, 26, 0.7), purpG); sword.position.set(11.5, 18, 3.5);
+          body.add(l1, l2, torso, cape, tvHead, crown, eyeL, eyeR, sword);
+          for (const side of [-1, 1]) {
+            const drone = new THREE.Mesh(new THREE.BoxGeometry(4.5, 3.2, 2.2), purpG);
+            drone.position.set(side * 12, 34, 1);
+            body.add(drone);
           }
         } else if (u.id === "scout_drillman") {
           const suitM = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.45 });
